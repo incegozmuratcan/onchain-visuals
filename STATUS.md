@@ -20,8 +20,8 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 | Chain | Token | Instant alert |
 | --- | --- | --- |
 | Polygon | native USDC | >= $10M, unchanged |
-| Arbitrum | native USDC `0xaf88…5831` | >= $5M |
-| Arbitrum | USDT0 `0xFd08…Cbb9` | >= $5M, Tether Safe only |
+| Arbitrum | native USDC `0xaf88…5831` | >= $10M, same as Polygon |
+| Arbitrum | USDT0 `0xFd08…Cbb9` | >= $10M, Tether Safe only |
 | Ethereum, Solana, Tron | USDC / USDT | off |
 
 - No Polygon USDT. Only treasury issuance. Bridge mints and burns are excluded (CCTP, Gateway, and the USDT0 OFT contracts). Polygon and Arbitrum post per transaction. There is no site page yet.
@@ -42,7 +42,7 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 ## Son yapılanlar
 
 - 2026-11-30: Günlük USDC/USDT basım-yakım kartı (Ethereum 04:00, Solana 05:00, Tron 06:00 TR). Cron oluşturulmadı.
-- 2026-11-30: Ethereum, Solana ve Tron anlık uyarı kapatıldı. Polygon aynı. Arbitrum anlık uyarı eklendi ($5M, native USDC + USDT0). Cron oluşturulmadı.
+- 2026-11-30: Ethereum, Solana ve Tron anlık uyarı kapatıldı. Polygon aynı. Arbitrum anlık uyarı eklendi ($10M, native USDC + USDT0). Cron oluşturulmadı.
 - 2026-11-25: mint/burn Solana/Tron bekleme 30->5 dk; tüm kartlar 2x render
 - 2026-11-24: Stablecoin supply weekly and monthly cards (7D / 1M), captions, handles, and the 4-hour same-day gate for Chain Revenue and stablecoin.
 

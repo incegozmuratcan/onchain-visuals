@@ -64,8 +64,8 @@ test("thresholds match the approved table and skip Polygon USDT", () => {
   assert.equal(THRESHOLDS_USD.solana.USDC, 250_000_000);
   assert.equal(THRESHOLDS_USD.polygon.USDC, 10_000_000);
   assert.equal(THRESHOLDS_USD.polygon.USDT, undefined);
-  assert.equal(THRESHOLDS_USD.arbitrum.USDC, 5_000_000);
-  assert.equal(THRESHOLDS_USD.arbitrum.USDT0, 5_000_000);
+  assert.equal(THRESHOLDS_USD.arbitrum.USDC, 10_000_000);
+  assert.equal(THRESHOLDS_USD.arbitrum.USDT0, 10_000_000);
   assert.deepEqual([...INSTANT_CHAINS].sort(), ["arbitrum", "polygon"]);
   const below = acceptsEvent({
     chain: "ethereum", token: "USDC", kind: "mint", amountUsd: 99_999_999,
@@ -125,7 +125,7 @@ test("bridge minters and messengers are excluded on every watched chain", () => 
   ));
   assert.equal(acceptsEvent(treasuryMint).ok, true);
   const oftMint = {
-    chain: "arbitrum", token: "USDT0", kind: "mint", amountUsd: 5_000_000, txHash: "0xoft",
+    chain: "arbitrum", token: "USDT0", kind: "mint", amountUsd: 10_000_000, txHash: "0xoft",
     minter: ARBITRUM_USDT0_SAFE,
     accounts: ["0x14e4a1b13bf7f943c8ff7c51fb60fa964a298d92"],
   };
