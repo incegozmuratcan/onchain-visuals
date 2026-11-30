@@ -2,10 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { importTs } from "./load-ts.mjs";
-import { renderCardHtml, APPROVED_CARD_CSS } from "../lib/mint-burn/card.mjs";
+import { renderCardHtml, renderDailyCardHtml, APPROVED_CARD_CSS, DAILY_CARD_CSS } from "../lib/mint-burn/card.mjs";
 import { FIXED_LOGOS, planMintBurnLogos } from "../lib/mint-burn/logos.mjs";
-import { readSecrets, redactUrl, scanAll, scanEthereumUsdt, scanPolygonUsdc, scanSolana, scanTronUsdt, setEtherscanPace } from "../lib/mint-burn/sources.mjs";
+import { readSecrets, redactUrl, scanAll, scanEthereumUsdt, scanJobNames, scanPolygonUsdc, scanSolana, scanTronUsdt, setEtherscanPace } from "../lib/mint-burn/sources.mjs";
 import {
+  ARBITRUM_USDT0_SAFE,
+  SOLANA_USDT_AUTHORITY,
+  SOLANA_USDT_TOKEN_ACCOUNT,
+  INSTANT_CHAINS,
   QUIET_MS,
   THRESHOLDS_USD,
   TOKEN_CONTRACTS,
@@ -14,19 +18,25 @@ import {
   TREASURY_MINTERS,
   acceptsEvent,
   buildCaption,
+  buildDailyCaption,
+  decideDaily,
   emptyState,
   exampleAlerts,
   formatFooterDate,
   formatHeroAmount,
+  formatSignedHero,
   formatTxTime,
+  heroFontSize,
   ingestEvents,
   markAlert,
+  markDaily,
   parseEvmLog,
   parseHeliusTransaction,
   parseTronEvent,
   readyAlerts,
   shortenHash,
   spellUsd,
+  summarizeDay,
 } from "../lib/mint-burn/rules.mjs";
 
 const handles = await importTs("../lib/share/chain-x-handles.ts");
@@ -56,6 +66,9 @@ test("thresholds match the approved table and skip Polygon USDT", () => {
   assert.equal(THRESHOLDS_USD.solana.USDC, 250_000_000);
   assert.equal(THRESHOLDS_USD.polygon.USDC, 10_000_000);
   assert.equal(THRESHOLDS_USD.polygon.USDT, undefined);
+  assert.equal(THRESHOLDS_USD.arbitrum.USDC, 10_000_000);
+  assert.equal(THRESHOLDS_USD.arbitrum.USDT0, 10_000_000);
+  assert.deepEqual([...INSTANT_CHAINS].sort(), ["arbitrum", "polygon"]);
   const below = acceptsEvent({
     chain: "ethereum", token: "USDC", kind: "mint", amountUsd: 99_999_999,
     txHash: "0x1", minter: TREASURY_MINTERS.ethereum, to: TREASURIES.ethereum,
@@ -74,8 +87,9 @@ test("thresholds match the approved table and skip Polygon USDT", () => {
     for (const [token, threshold] of Object.entries(tokens)) {
       const event = {
         chain, token, kind: "burn", amountUsd: threshold, txHash: "0xburn",
-        burner: token === "USDC" ? TREASURIES[chain] : null,
-        minter: token === "USDC" ? TREASURY_MINTERS[chain] : null,
+        burner: token === "USDC" ? TREASURIES[chain] : token === "USDT0" ? ARBITRUM_USDT0_SAFE : chain === "solana" && token === "USDT" ? SOLANA_USDT_AUTHORITY : null,
+        minter: token === "USDC" ? TREASURY_MINTERS[chain] : token === "USDT0" ? ARBITRUM_USDT0_SAFE : chain === "solana" && token === "USDT" ? SOLANA_USDT_AUTHORITY : null,
+        to: chain === "solana" && token === "USDT" ? SOLANA_USDT_AUTHORITY : undefined,
       };
       assert.equal(acceptsEvent(event).ok, true, `${chain} ${token} burn`);
       assert.equal(acceptsEvent({ ...event, amountUsd: threshold - 1 }).ok, false);
@@ -113,6 +127,13 @@ test("bridge minters and messengers are excluded on every watched chain", () => 
     "0xpoly",
   ));
   assert.equal(acceptsEvent(treasuryMint).ok, true);
+  const oftMint = {
+    chain: "arbitrum", token: "USDT0", kind: "mint", amountUsd: 10_000_000, txHash: "0xoft",
+    minter: ARBITRUM_USDT0_SAFE,
+    accounts: ["0x14e4a1b13bf7f943c8ff7c51fb60fa964a298d92"],
+  };
+  assert.equal(acceptsEvent(oftMint).reason, "bridge");
+  assert.equal(acceptsEvent({ ...oftMint, txHash: "0xsafe", accounts: [] }).ok, true);
   const elsewhere = parseEvmLog("ethereum", "USDC", evmLog(
     "ethereum", "USDC", TOPICS.mint,
     [padAddress(TREASURY_MINTERS.ethereum), padAddress("0x1111111111111111111111111111111111111111")],
@@ -207,9 +228,38 @@ test("Solana treasury mints group, and CCTP program ids are excluded", () => {
     }],
   }, "burn");
   assert.equal(v1, null);
+  const usdtMint = parseHeliusTransaction({
+    signature: "usdtmint",
+    timestamp: 1_700_000_000,
+    feePayer: SOLANA_USDT_AUTHORITY,
+    accountData: [{ account: SOLANA_USDT_AUTHORITY }],
+    tokenTransfers: [{
+      mint: TOKEN_CONTRACTS.solana.USDT,
+      fromUserAccount: "",
+      toUserAccount: SOLANA_USDT_AUTHORITY,
+      toTokenAccount: SOLANA_USDT_TOKEN_ACCOUNT,
+      tokenAmount: 250_000_000,
+    }],
+  }, "mint", "USDT");
+  assert.equal(acceptsEvent(usdtMint).ok, true);
+  const usdtTransfer = parseHeliusTransaction({
+    signature: "usdtmove",
+    timestamp: 1_700_000_000,
+    feePayer: SOLANA_USDT_AUTHORITY,
+    accountData: [{ account: SOLANA_USDT_AUTHORITY }],
+    tokenTransfers: [{
+      mint: TOKEN_CONTRACTS.solana.USDT,
+      fromUserAccount: "SomeOtherWallet11111111111111111111111111111",
+      toUserAccount: SOLANA_USDT_AUTHORITY,
+      tokenAmount: 250_000_000,
+    }],
+  }, "mint", "USDT");
+  assert.equal(usdtTransfer, null);
 });
 
 test("Solana and Tron wait 5 minutes and then post one group; Ethereum posts per tx", () => {
+  const legacy = { chains: new Set(["ethereum", "solana", "tron", "polygon"]) };
+  const open = (state, now, mode) => readyAlerts(state, now, mode, legacy);
   const start = Date.parse("2026-11-23T19:00:00Z");
   const solana = (minute, hash) => ({
     chain: "solana", token: "USDC", kind: "mint", amountUsd: 250_000_000,
@@ -235,26 +285,27 @@ test("Solana and Tron wait 5 minutes and then post one group; Ethereum posts per
     },
   ]);
   assert.equal(QUIET_MS, 5 * 60 * 1000);
-  assert.equal(readyAlerts(state, start + QUIET_MS - 1, "live").length, 2);
-  assert.equal(readyAlerts(state, start + 20 * 60_000, "live").length, 4);
-  assert.equal(readyAlerts(state, start + 10 * 60_000 + QUIET_MS - 1, "live").filter((alert) => alert.chain === "solana").length, 0);
-  const ready = readyAlerts(state, start + 10 * 60_000 + QUIET_MS, "live");
+  assert.equal(readyAlerts(state, start + 20 * 60_000, "live").length, 0);
+  assert.equal(open(state, start + QUIET_MS - 1, "live").length, 2);
+  assert.equal(open(state, start + 20 * 60_000, "live").length, 4);
+  assert.equal(open(state, start + 10 * 60_000 + QUIET_MS - 1, "live").filter((alert) => alert.chain === "solana").length, 0);
+  const ready = open(state, start + 10 * 60_000 + QUIET_MS, "live");
   const grouped = ready.find((alert) => alert.chain === "solana");
   assert.equal(grouped.count, 2);
   assert.equal(grouped.amountUsd, 500_000_000);
   assert.equal(ready.filter((alert) => alert.chain === "ethereum").length, 2);
   state = ingestEvents(state, [solana(39, "c")]);
-  assert.equal(readyAlerts(state, start + 40 * 60_000, "live").some((alert) => alert.chain === "solana"), false);
-  const later = readyAlerts(state, start + 39 * 60_000 + QUIET_MS, "live").find((alert) => alert.chain === "solana");
+  assert.equal(open(state, start + 40 * 60_000, "live").some((alert) => alert.chain === "solana"), false);
+  const later = open(state, start + 39 * 60_000 + QUIET_MS, "live").find((alert) => alert.chain === "solana");
   assert.equal(later.count, 3);
-  const burned = readyAlerts(state, start + QUIET_MS, "live").find((alert) => alert.chain === "tron");
+  const burned = open(state, start + QUIET_MS, "live").find((alert) => alert.chain === "tron");
   assert.equal(burned.count, 2);
   assert.equal(burned.kind, "burn");
   const marked = markAlert(state, later, "dry-run", { at: "2026-11-23T20:00:00Z" });
-  assert.equal(readyAlerts(marked, start + 39 * 60_000 + QUIET_MS, "dry-run").some((alert) => alert.chain === "solana"), false);
-  assert.equal(readyAlerts(marked, start + 39 * 60_000 + QUIET_MS, "live").some((alert) => alert.chain === "solana"), true);
+  assert.equal(open(marked, start + 39 * 60_000 + QUIET_MS, "dry-run").some((alert) => alert.chain === "solana"), false);
+  assert.equal(open(marked, start + 39 * 60_000 + QUIET_MS, "live").some((alert) => alert.chain === "solana"), true);
   const lived = markAlert(marked, later, "live", { at: "2026-11-23T20:10:00Z" });
-  assert.equal(readyAlerts(lived, start + 39 * 60_000 + QUIET_MS, "live").some((alert) => alert.chain === "solana"), false);
+  assert.equal(open(lived, start + 39 * 60_000 + QUIET_MS, "live").some((alert) => alert.chain === "solana"), false);
 });
 
 test("captions, hashes, and times follow the approved wording", () => {
@@ -280,6 +331,8 @@ test("captions, hashes, and times follow the approved wording", () => {
   assert.equal(handles.chainXHandle("Solana"), "solana");
   assert.equal(handles.chainXHandle("Ethereum"), "ethereum");
   assert.equal(handles.chainXHandle("Polygon"), "0xPolygon");
+  assert.equal(handles.chainXHandle("Arbitrum"), "arbitrum");
+  assert.equal(handles.chainXHandle("Bitcoin"), null);
 });
 
 test("the card keeps the approved CSS and the single, grouped, and burn variants", () => {
@@ -360,7 +413,7 @@ test("logo order is approved, cache, fixed, DefiLlama, then an initial", () => {
   assert.equal(llamaOnly.choices.find((row) => row.slug === "usdc").source, "defillama");
   const initial = planMintBurnLogos({ dbAvailable: true, approvedUrlBySlug: {}, cache: {}, images: {} });
   assert.equal(initial.choices.find((row) => row.slug === "ethereum").source, "initial");
-  assert.equal(initial.choices.length, 6);
+  assert.equal(initial.choices.length, 7);
 });
 
 test("secret redaction and the workflow stay dry-run and unscheduled", async () => {
@@ -667,13 +720,15 @@ test("a tron failure keeps its cursor, logs a redacted body, and a keyless 429 c
   try {
     mode = "isolate";
     install();
+    const legacyChains = { chains: new Set(["ethereum", "polygon", "tron", "solana"]) };
+    assert.deepEqual(scanJobNames(), ["polygon-usdc", "arbitrum-usdc", "arbitrum-usdt0"]);
     const scanned = await scanAll({
       cursors: {
         "tron-usdt": tronCursor,
         "solana-usdc-mint": { signature: "old-mint-signature", timestampMs: 1, primed: true },
         "solana-usdc-burn": { signature: "old-burn-signature", timestampMs: 1, primed: true },
       },
-    }, secrets);
+    }, secrets, legacyChains);
     assert.deepEqual(scanned.cursors["tron-usdt"], tronCursor);
     assert.equal(scanned.cursors["solana-usdc-mint"].signature, "new-solana-signature");
     assert.equal(scanned.cursors["solana-usdc-burn"].signature, "new-solana-signature");
@@ -725,9 +780,9 @@ test("a tron failure keeps its cursor, logs a redacted body, and a keyless 429 c
     install();
     const previous = { cursors: { "tron-usdt": { ...tronCursor } } };
     await assert.rejects(
-      () => scanAll(previous, secrets),
+      () => scanAll(previous, secrets, legacyChains),
       (error) => {
-        assert.match(error.message, /Mint\/burn scan failed for every source \(ethereum-usdt, ethereum-usdc, polygon-usdc, tron-usdt, solana-usdc-mint, solana-usdc-burn\)/);
+        assert.match(error.message, /Mint\/burn scan failed for every source \(ethereum-usdt, ethereum-usdc, polygon-usdc, tron-usdt, solana-usdc-mint, solana-usdc-burn, solana-usdt-mint, solana-usdt-burn\)/);
         assert.equal(error.message.includes(tronKey), false);
         assert.equal(error.message.includes(etherscanKey), false);
         assert.equal(error.message.includes(heliusKey), false);
@@ -953,7 +1008,7 @@ test("tronscan is the primary tron usdt source and trongrid is the fallback", as
       helius: "helius-secret",
       tronscan: scanKey,
       missing: [],
-    });
+    }, { chains: new Set(["tron"]) });
     assert.equal(tronscanCalls().length, 2);
     assert.equal(calls.some((call) => call.url.includes("trongrid.io")), false);
     assert.deepEqual(wired.events.map((event) => event.txHash), ["shared", "redeem-new", "issue-new"]);
@@ -968,4 +1023,68 @@ test("tronscan is the primary tron usdt source and trongrid is the fallback", as
     console.warn = original.warn;
     setEtherscanPace();
   }
+});
+
+test("daily cards sum the whole UTC day, hide quiet tokens, and do not post twice", () => {
+  const day = "2026-11-30";
+  const open = Date.parse("2026-12-01T01:00:00Z");
+  const early = Date.parse("2026-12-01T00:30:00Z");
+  const late = Date.parse("2026-12-01T09:00:00Z");
+  assert.equal(decideDaily(emptyState(), "ethereum", open, "live").action, "scan");
+  assert.equal(decideDaily(emptyState(), "ethereum", open, "live").date, day);
+  assert.equal(decideDaily(emptyState(), "solana", open, "live").action, "wait");
+  assert.equal(decideDaily(emptyState(), "ethereum", early, "live").action, "wait");
+  assert.equal(decideDaily(emptyState(), "tron", late, "live").action, "skip-late");
+  const filtered = summarizeDay("ethereum", [
+    { chain: "ethereum", token: "USDC", kind: "mint", amountUsd: 1, txHash: "tiny", minter: TREASURY_MINTERS.ethereum, to: TREASURIES.ethereum },
+    { chain: "ethereum", token: "USDC", kind: "mint", amountUsd: 50_000_000, txHash: "bridge", minter: "0xfd78ee919681417d192449715b2594ab58f5d002", to: TREASURIES.ethereum },
+  ]);
+  assert.equal(filtered.tokens.USDC.mint, 1);
+  const solana = {
+    chain: "solana",
+    date: day,
+    minted: 13_000_000_000,
+    burned: 500_000_000,
+    net: 12_500_000_000,
+    tokens: {
+      USDC: { mint: 10_000_000_000, burn: 400_000_000 },
+      USDT: { mint: 3_000_000_000, burn: 100_000_000 },
+    },
+  };
+  assert.equal(solana.minted, 13_000_000_000);
+  assert.equal(solana.burned, 500_000_000);
+  assert.equal(solana.net, 12_500_000_000);
+  assert.equal(buildDailyCaption(solana), [
+    "Solana (@solana) stablecoin supply increased by $12.5 billion on Nov 30, 2026.",
+    "$13 billion was minted and $500 million was burned.",
+    "",
+    "USDC: +$9.6 billion",
+    "USDT: +$2.9 billion",
+  ].join("\n"));
+  assert.equal(formatSignedHero(solana.net), "+$12,500,000,000");
+  assert.equal(heroFontSize(formatSignedHero(solana.net)), 82);
+  assert.ok(heroFontSize("+$100,000,000,000,000") < 82);
+  const html = renderDailyCardHtml(solana, { tokens: { USDC: "usdc.png", USDT: "usdt.png" }, chain: "solana.png" });
+  assert.match(DAILY_CARD_CSS, /width:1200px;height:675px/);
+  assert.match(DAILY_CARD_CSS, /\.name-solana\{font-weight:600;line-height:1\.2/);
+  assert.match(html, /label-solana">SOLANA/);
+  assert.match(html, /\+\$12,500,000,000/);
+  assert.match(html, /Nov 30, 2026 · 24h UTC/);
+  assert.equal(html.includes("http"), false);
+  const tron = summarizeDay("tron", [
+    { chain: "tron", token: "USDT", kind: "burn", amountUsd: 2_000_000_000, txHash: "t1" },
+  ]);
+  tron.date = day;
+  assert.equal(tron.tokens.USDC, undefined);
+  assert.match(buildDailyCaption(tron), /TRON \(@trondao\) stablecoin supply decreased by \$2 billion/);
+  assert.doesNotMatch(buildDailyCaption(tron), /USDC:/);
+  const negative = renderDailyCardHtml({ ...tron, net: -2_000_000_000 }, { tokens: { USDT: "usdt.png" }, chain: "tron.png" });
+  assert.match(negative, /color:#D93A3A/);
+  assert.match(negative, /label-tron">TRON/);
+  assert.doesNotMatch(negative, /usdc\.png/);
+  const state = markDaily(emptyState(), "dry-run", "ethereum", day, "posted");
+  assert.equal(decideDaily(state, "ethereum", open, "dry-run").action, "skip");
+  assert.equal(decideDaily(state, "ethereum", open, "live").action, "scan");
+  const quiet = summarizeDay("ethereum", []);
+  assert.equal(quiet.minted + quiet.burned, 0);
 });

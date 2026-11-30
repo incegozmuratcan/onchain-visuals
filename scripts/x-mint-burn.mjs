@@ -13,20 +13,25 @@ import { copyFile, mkdir, mkdtemp, readFile, rename, writeFile } from "node:fs/p
 import { tmpdir } from "node:os";
 import path from "node:path";
 import ts from "typescript";
-import { renderCardHtml } from "../lib/mint-burn/card.mjs";
+import { renderCardHtml, renderDailyCardHtml } from "../lib/mint-burn/card.mjs";
 import { captureCardHtml } from "../lib/mint-burn/capture.mjs";
 import { DEFILLAMA_LOGOS, FIXED_LOGOS, LOGO_SLUGS, planMintBurnLogos, sniffLogo } from "../lib/mint-burn/logos.mjs";
 import {
+  DAILY_CHAINS,
   buildCaption,
+  buildDailyCaption,
+  decideDaily,
   emptyState,
   ingestEvents,
   markAlert,
+  markDaily,
   markUncertain,
   POSTS_PER_RUN,
   readyAlerts,
   shortenHash,
+  summarizeDay,
 } from "../lib/mint-burn/rules.mjs";
-import { readSecrets, scanAll } from "../lib/mint-burn/sources.mjs";
+import { readSecrets, scanAll, scanDailyChain } from "../lib/mint-burn/sources.mjs";
 
 const root = process.cwd();
 const outDir = path.resolve(process.env.MINT_BURN_OUT || path.join(root, "artifacts", "x-mint-burn"));
@@ -115,6 +120,7 @@ async function approvedUrls() {
     solana: ["solana"],
     polygon: ["polygon"],
     tron: ["tron"],
+    arbitrum: ["arbitrum", "arbitrum-one"],
   };
   try {
     const { neon } = await import("@neondatabase/serverless");
@@ -367,9 +373,144 @@ async function render(state) {
   await writeFile(path.join(outDir, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
 }
 
+function dailyChains() {
+  const raw = String(process.env.MINT_BURN_CHAIN || "all").trim().toLowerCase();
+  if (!raw || raw === "all") return [...DAILY_CHAINS];
+  if (!DAILY_CHAINS.includes(raw)) throw new Error("Daily mint and burn chain must be ethereum, solana, tron, or all.");
+  return [raw];
+}
+
+function assertDailySecret(chain, secrets) {
+  if (chain === "ethereum" && !secrets.etherscan) throw new Error("Mint/burn scan needs ETHERSCAN_API_KEY.");
+  if (chain === "solana" && !secrets.helius) throw new Error("Mint/burn scan needs HELIUS_API_KEY.");
+  if (chain === "tron" && !secrets.tron) throw new Error("Mint/burn scan needs TRONGRID_API_KEY.");
+}
+
+async function scanDaily(state) {
+  const secrets = readSecrets();
+  const mode = liveRequested() ? "live" : "dry-run";
+  const pending = [];
+  const notes = [];
+  for (const chain of dailyChains()) {
+    const decision = decideDaily(state, chain, Date.now(), mode);
+    if (decision.action === "skip" || decision.action === "wait") {
+      notes.push(`${chain} ${decision.date}: ${decision.reason}`);
+      continue;
+    }
+    if (decision.action === "skip-late") {
+      state = markDaily(state, mode, chain, decision.date, "skipped");
+      notes.push(`${chain} ${decision.date}: skipped after 12:00 Europe/Istanbul`);
+      continue;
+    }
+    assertDailySecret(chain, secrets);
+    try {
+      const scanned = await scanDailyChain(chain, decision.date, secrets);
+      if (!scanned.complete) {
+        notes.push(`${chain} ${decision.date}: the day was not fully scanned and will be retried.`);
+        continue;
+      }
+      const summary = { ...summarizeDay(chain, scanned.events), date: decision.date, mode };
+      if (summary.minted + summary.burned <= 0) {
+        state = markDaily(state, mode, chain, decision.date, "empty");
+        notes.push(`${chain} ${decision.date}: no treasury mint or burn.`);
+        continue;
+      }
+      pending.push(summary);
+      notes.push(`${chain} ${decision.date}: ready.`);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "request failed";
+      notes.push(`${chain} ${decision.date}: incomplete. ${detail}`);
+      console.warn(`${chain} daily scan failed and will be retried. ${detail}`);
+    }
+  }
+  state.dailyPending = pending;
+  await saveState(state);
+  writeOutput("render", pending.length ? "true" : "false");
+  await mkdir(outDir, { recursive: true });
+  await writeFile(path.join(outDir, "result.json"), `${JSON.stringify({
+    dryRun: mode !== "live",
+    kind: "daily",
+    posted: false,
+    ready: pending.length,
+    notes,
+  }, null, 2)}\n`);
+  for (const note of notes) console.log(note);
+  return state;
+}
+
+async function renderDaily(state) {
+  const mode = liveRequested() ? "live" : "dry-run";
+  const pending = (state.dailyPending || []).filter((row) => row.mode === mode && !state.daily?.[mode]?.[`${row.chain}:${row.date}`]);
+  if (!pending.length) {
+    await mkdir(outDir, { recursive: true });
+    await writeFile(path.join(outDir, "result.json"), `${JSON.stringify({ dryRun: mode !== "live", kind: "daily", posted: false, reason: "nothing_ready" }, null, 2)}\n`);
+    console.log("No daily mint or burn card is ready.");
+    return;
+  }
+  const plan = await resolveLogos(state);
+  state.logos = plan.cache;
+  const bySlug = new Map(plan.choices.map((choice) => [choice.slug, choice]));
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch({ headless: true });
+  const posted = [];
+  try {
+    for (const summary of pending) {
+      const caption = buildDailyCaption(summary);
+      const work = await mkdtemp(path.join(tmpdir(), "mint-burn-daily-"));
+      const cardDir = path.join(work, "cards");
+      await mkdir(cardDir, { recursive: true });
+      const tokenFiles = {};
+      for (const token of Object.keys(summary.tokens)) {
+        const slug = token === "USDT0" ? "usdt" : token.toLowerCase();
+        const choice = bySlug.get(slug);
+        const file = `${slug}.${extensionFor(choice)}`;
+        await writeLogoFile(choice, path.join(cardDir, file));
+        tokenFiles[token] = file;
+      }
+      const chainChoice = bySlug.get(summary.chain);
+      const chainFile = `${summary.chain}.${extensionFor(chainChoice)}`;
+      await writeLogoFile(chainChoice, path.join(cardDir, chainFile));
+      const html = renderDailyCardHtml(summary, { tokens: tokenFiles, chain: chainFile });
+      const pngName = `daily-${summary.chain}-${summary.date}.png`;
+      const captured = await captureCardHtml(html, path.join(cardDir, "card.png"), browser);
+      await copyFile(path.join(cardDir, "card.png"), path.join(outDir, pngName));
+      const record = { chain: summary.chain, date: summary.date, caption, image: pngName };
+      if (mode === "live") {
+        const tweet = await postImage(captured.png, caption);
+        record.postId = tweet.postId;
+        record.postUrl = tweet.postUrl;
+      }
+      state = markDaily(state, mode, summary.chain, summary.date, "posted");
+      state.logos = plan.cache;
+      await saveState(state);
+      posted.push(record);
+      console.log(caption);
+    }
+  } finally {
+    await browser.close();
+  }
+  await mkdir(outDir, { recursive: true });
+  await writeFile(path.join(outDir, "caption.txt"), `${posted.map((row) => row.caption).join("\n\n")}\n`);
+  await writeFile(path.join(outDir, "result.json"), `${JSON.stringify({
+    dryRun: mode !== "live",
+    kind: "daily",
+    posted: mode === "live",
+    count: posted.length,
+    captions: posted.map((row) => row.caption),
+    cards: posted,
+    logoWarnings: plan.warnings,
+  }, null, 2)}\n`);
+}
+
 async function main() {
   await mkdir(outDir, { recursive: true });
   let state = await loadState();
+  const daily = process.env.MINT_BURN_MODE === "daily" || process.argv.includes("--daily");
+  if (daily) {
+    if (!renderOnly) state = await scanDaily(state);
+    if (!scanOnly) await renderDaily(state);
+    return;
+  }
   if (!renderOnly) state = await scan(state);
   if (!scanOnly) await render(state);
 }

@@ -30,7 +30,8 @@
     "x:chain-stablecoin-supply-weekly": "node scripts/x-stablecoin-supply-period.mjs weekly",
     "x:chain-stablecoin-supply-monthly": "node scripts/x-stablecoin-supply-period.mjs monthly",
     "x:mint-burn": "node scripts/x-mint-burn.mjs",
-    "preview:mint-burn": "node scripts/preview-mint-burn-cards.mjs"
+    "preview:mint-burn": "node scripts/preview-mint-burn-cards.mjs",
+    "preview:mint-burn-daily": "node scripts/preview-daily-mint-burn-cards.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.1",
