@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2026-11-25. Read this and `docs/DESIGN.md` before older history.
+Updated 2026-11-30. Read this and `docs/DESIGN.md` before older history.
 
 ## Live X posts
 
@@ -13,17 +13,19 @@ Updated 2026-11-25. Read this and `docs/DESIGN.md` before older history.
 
 ## Mint / Burn alerts
 
-Kod hazır, canlı değil (onay bekliyor). Workflow `.github/workflows/x-mint-burn.yml` (`X Mint and burn alerts`), `workflow_dispatch` only, dry run by default. cron-job.org is not created. Intended schedule `*/5 * * * *`. No URL in the post. Secrets: `ETHERSCAN_API_KEY`, `TRONGRID_API_KEY`, `HELIUS_API_KEY`. X OAuth secrets are the existing @OnchainVis ones, used only when a live run is requested.
+Kod hazır, canlı değil (onay bekliyor). Workflow `.github/workflows/x-mint-burn.yml` (`X Mint and burn alerts`), `workflow_dispatch` only, dry run by default. cron-job.org is not created. No URL in the post. Secrets: `ETHERSCAN_API_KEY`, `TRONGRID_API_KEY`, `HELIUS_API_KEY`. X OAuth secrets are the existing @OnchainVis ones, used only when a live run is requested.
 
-| Chain | Token | Mint and burn |
+Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute check. Ethereum, Solana, and Tron instant alerts are off. Turn one back on by adding that chain to `INSTANT_CHAINS` in `lib/mint-burn/rules.mjs`.
+
+| Chain | Token | Instant alert |
 | --- | --- | --- |
-| Ethereum | USDC | >= $100M |
-| Ethereum | USDT | >= $250M |
-| Tron | USDT | >= $250M |
-| Solana | USDC | >= $250M |
-| Polygon | native USDC | >= $10M |
+| Polygon | native USDC | >= $10M, unchanged |
+| Arbitrum | native USDC `0xaf88…5831` | >= $5M |
+| Arbitrum | USDT0 `0xFd08…Cbb9` | >= $5M, Tether Safe only |
+| Ethereum, Solana, Tron | USDC / USDT | off |
 
-- No Polygon USDT. Only treasury issuance. Bridge mints and burns are excluded (CCTP V2 TokenMinter `0xfd78EE91…D002` and TokenMessengerV2 `0x28b5a0e9…cf5d`, CCTP V1 TokenMinter per chain including Polygon `0x10f7835F…2D2EC`, GatewayMinter `0x2222222d…C205`). Solana and Tron wait 5 quiet minutes, then one grouped card. Ethereum and Polygon post per transaction. There is no site page yet.
+- No Polygon USDT. Only treasury issuance. Bridge mints and burns are excluded (CCTP, Gateway, and the USDT0 OFT contracts). Polygon and Arbitrum post per transaction. There is no site page yet.
+- Daily cards (`mode: daily`) sum the previous UTC day for Ethereum (04:00 TR), Solana (05:00 TR), and Tron (06:00 TR). No dollar threshold. A day with no treasury mint or burn is not posted. A failed scan retries every 15 minutes until 12:00 TR, then that chain's day is skipped. The same mint-burn `posted-state.json` records the date. cron-job.org jobs are not created.
 
 ## Schedules
 
@@ -39,12 +41,9 @@ Kod hazır, canlı değil (onay bekliyor). Workflow `.github/workflows/x-mint-bu
 
 ## Son yapılanlar
 
+- 2026-11-30: Günlük USDC/USDT basım-yakım kartı (Ethereum 04:00, Solana 05:00, Tron 06:00 TR). Cron oluşturulmadı.
+- 2026-11-30: Ethereum, Solana ve Tron anlık uyarı kapatıldı. Polygon aynı. Arbitrum anlık uyarı eklendi ($5M, native USDC + USDT0). Cron oluşturulmadı.
 - 2026-11-25: mint/burn Solana/Tron bekleme 30->5 dk; tüm kartlar 2x render
-- 2026-11-24: Tron USDT basım/yakım verisi Tronscan'den çekiliyor, TronGrid yedek.
-- 2026-11-24: Mint/burn taramasında bir ağ hata verirse diğerleri devam ediyor; TronGrid 429'da anahtarsız yedek deneme.
-- 2026-11-24: Mint/burn TronGrid ve Helius istekleri de aralıklı atılıyor, 429'da tekrar deneniyor.
-- 2026-11-24: Mint/burn Etherscan istekleri ~400 ms aralıkla atılıyor, 3/sn limit hatasında 2 kez tekrar deneniyor.
-- 2026-11-24: Mint/Burn alert cards, captions, and the dry-run workflow. Not live; cron-job.org is not created.
 - 2026-11-24: Stablecoin supply weekly and monthly cards (7D / 1M), captions, handles, and the 4-hour same-day gate for Chain Revenue and stablecoin.
 
 ## Sıradakiler
@@ -52,8 +51,11 @@ Kod hazır, canlı değil (onay bekliyor). Workflow `.github/workflows/x-mint-bu
 - X bio and banner for @OnchainVis. The banner tagline is cut on mobile, and the title font should match the cards' bold sans-serif (Inter, weight 900).
 - Fix the Farside 403, DefiLlama `/cexs`, and derivatives 402 sources.
 - Possible pie-chart card.
+- USDT/USDC basım uyarıları içerik fikri.
 - VS kıyaslama kartları.
 - Öne Çıkan Hareketler akışı.
+- Base/BNB günlük kartları için ücretsiz veri kaynağı (Alchemy free tier aday).
+- Arbitrum eşiğini gerçek veriyle gözden geçir.
 
 ## Known issues
 

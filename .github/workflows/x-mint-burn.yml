@@ -5,15 +5,22 @@ name: X Mint and burn alerts
 # OAuth 1.0a secrets are present. The post is the image and caption only.
 #
 # cron-job.org is the primary trigger and is not created yet. Do not create
-# that job until the owner says this alert is live.
+# a job until the owner says that alert is live.
 #   POST /repos/incegozmuratcan/onchain-visuals/actions/workflows/x-mint-burn.yml/dispatches
 #   ref: main
-#   inputs: { "dry_run": false }
+#   inputs: { "dry_run": false, "mode": "instant" }
 #
-# Intended cron-job.org schedule, every 5 minutes:
-#   */5 * * * *
-# There is no GitHub cron. A transaction already shared is skipped via this
-# job's posted-state.json. The first run only stores cursors.
+# Instant mode watches Polygon and Arbitrum only. Ethereum, Solana, and Tron
+# instant alerts are off. Intended cron-job.org schedule, Europe/Istanbul, every
+# 5 minutes: */5 * * * * with mode instant.
+#
+# Daily mode posts one previous-UTC-day card per chain. Intended cron-job.org
+# schedules, Europe/Istanbul, every 15 minutes until 11:45, each with dry_run
+# false and mode daily:
+#   ethereum  */15 4-11 * * *   chain ethereum
+#   solana    */15 5-11 * * *   chain solana
+#   tron      */15 6-11 * * *   chain tron
+# A day already recorded in posted-state.json is skipped. There is no GitHub cron.
 
 on:
   workflow_dispatch:
@@ -22,6 +29,22 @@ on:
         description: "Dry run (PNG + caption only). Leave true until live posting is intentional."
         type: boolean
         default: true
+      mode:
+        description: "instant watches Polygon and Arbitrum. daily posts the previous UTC day for one chain."
+        type: choice
+        options:
+          - instant
+          - daily
+        default: instant
+      chain:
+        description: "Daily chain. Ignored for instant."
+        type: choice
+        options:
+          - ethereum
+          - solana
+          - tron
+          - all
+        default: all
 
 permissions:
   contents: read
@@ -35,7 +58,10 @@ jobs:
   mint-burn:
     name: Scan treasury mints and burns
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      MINT_BURN_MODE: ${{ inputs.mode }}
+      MINT_BURN_CHAIN: ${{ inputs.chain }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
