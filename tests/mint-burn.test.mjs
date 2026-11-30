@@ -7,6 +7,8 @@ import { FIXED_LOGOS, planMintBurnLogos } from "../lib/mint-burn/logos.mjs";
 import { readSecrets, redactUrl, scanAll, scanEthereumUsdt, scanJobNames, scanPolygonUsdc, scanSolana, scanTronUsdt, setEtherscanPace } from "../lib/mint-burn/sources.mjs";
 import {
   ARBITRUM_USDT0_SAFE,
+  SOLANA_USDT_AUTHORITY,
+  SOLANA_USDT_TOKEN_ACCOUNT,
   INSTANT_CHAINS,
   QUIET_MS,
   THRESHOLDS_USD,
@@ -85,8 +87,9 @@ test("thresholds match the approved table and skip Polygon USDT", () => {
     for (const [token, threshold] of Object.entries(tokens)) {
       const event = {
         chain, token, kind: "burn", amountUsd: threshold, txHash: "0xburn",
-        burner: token === "USDC" ? TREASURIES[chain] : token === "USDT0" ? ARBITRUM_USDT0_SAFE : null,
-        minter: token === "USDC" ? TREASURY_MINTERS[chain] : token === "USDT0" ? ARBITRUM_USDT0_SAFE : null,
+        burner: token === "USDC" ? TREASURIES[chain] : token === "USDT0" ? ARBITRUM_USDT0_SAFE : chain === "solana" && token === "USDT" ? SOLANA_USDT_AUTHORITY : null,
+        minter: token === "USDC" ? TREASURY_MINTERS[chain] : token === "USDT0" ? ARBITRUM_USDT0_SAFE : chain === "solana" && token === "USDT" ? SOLANA_USDT_AUTHORITY : null,
+        to: chain === "solana" && token === "USDT" ? SOLANA_USDT_AUTHORITY : undefined,
       };
       assert.equal(acceptsEvent(event).ok, true, `${chain} ${token} burn`);
       assert.equal(acceptsEvent({ ...event, amountUsd: threshold - 1 }).ok, false);
@@ -225,6 +228,33 @@ test("Solana treasury mints group, and CCTP program ids are excluded", () => {
     }],
   }, "burn");
   assert.equal(v1, null);
+  const usdtMint = parseHeliusTransaction({
+    signature: "usdtmint",
+    timestamp: 1_700_000_000,
+    feePayer: SOLANA_USDT_AUTHORITY,
+    accountData: [{ account: SOLANA_USDT_AUTHORITY }],
+    tokenTransfers: [{
+      mint: TOKEN_CONTRACTS.solana.USDT,
+      fromUserAccount: "",
+      toUserAccount: SOLANA_USDT_AUTHORITY,
+      toTokenAccount: SOLANA_USDT_TOKEN_ACCOUNT,
+      tokenAmount: 250_000_000,
+    }],
+  }, "mint", "USDT");
+  assert.equal(acceptsEvent(usdtMint).ok, true);
+  const usdtTransfer = parseHeliusTransaction({
+    signature: "usdtmove",
+    timestamp: 1_700_000_000,
+    feePayer: SOLANA_USDT_AUTHORITY,
+    accountData: [{ account: SOLANA_USDT_AUTHORITY }],
+    tokenTransfers: [{
+      mint: TOKEN_CONTRACTS.solana.USDT,
+      fromUserAccount: "SomeOtherWallet11111111111111111111111111111",
+      toUserAccount: SOLANA_USDT_AUTHORITY,
+      tokenAmount: 250_000_000,
+    }],
+  }, "mint", "USDT");
+  assert.equal(usdtTransfer, null);
 });
 
 test("Solana and Tron wait 5 minutes and then post one group; Ethereum posts per tx", () => {
@@ -752,7 +782,7 @@ test("a tron failure keeps its cursor, logs a redacted body, and a keyless 429 c
     await assert.rejects(
       () => scanAll(previous, secrets, legacyChains),
       (error) => {
-        assert.match(error.message, /Mint\/burn scan failed for every source \(ethereum-usdt, ethereum-usdc, polygon-usdc, tron-usdt, solana-usdc-mint, solana-usdc-burn\)/);
+        assert.match(error.message, /Mint\/burn scan failed for every source \(ethereum-usdt, ethereum-usdc, polygon-usdc, tron-usdt, solana-usdc-mint, solana-usdc-burn, solana-usdt-mint, solana-usdt-burn\)/);
         assert.equal(error.message.includes(tronKey), false);
         assert.equal(error.message.includes(etherscanKey), false);
         assert.equal(error.message.includes(heliusKey), false);

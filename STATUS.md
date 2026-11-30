@@ -25,7 +25,7 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 | Ethereum, Solana, Tron | USDC / USDT | off |
 
 - No Polygon USDT. Only treasury issuance. Bridge mints and burns are excluded (CCTP, Gateway, and the USDT0 OFT contracts). Polygon and Arbitrum post per transaction. There is no site page yet.
-- Daily cards (`mode: daily`) sum the previous UTC day for Ethereum (04:00 TR), Solana (05:00 TR), and Tron (06:00 TR). No dollar threshold. A day with no treasury mint or burn is not posted. A failed scan retries every 15 minutes until 12:00 TR, then that chain's day is skipped. The same mint-burn `posted-state.json` records the date. cron-job.org jobs are not created.
+- Daily cards (`mode: daily`) sum the previous UTC day for Ethereum (04:00 TR), Solana (05:00 TR), and Tron (06:00 TR). Solana includes USDC and Tether USDT. No dollar threshold. A day with no treasury mint or burn is not posted. A failed scan retries every 15 minutes until 12:00 TR, then that chain's day is skipped. The same mint-burn `posted-state.json` records the date. cron-job.org jobs are not created.
 
 ## Schedules
 
@@ -41,7 +41,7 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 
 ## Son yapılanlar
 
-- 2026-11-30: Günlük USDC/USDT basım-yakım kartı (Ethereum 04:00, Solana 05:00, Tron 06:00 TR). Cron oluşturulmadı.
+- 2026-11-30: Günlük USDC/USDT kartı (ETH 04:00, SOL 05:00, TRON 06:00). Solana USDT, Tether mint yetkisi. Cron yok.
 - 2026-11-30: Ethereum, Solana ve Tron anlık uyarı kapatıldı. Polygon aynı. Arbitrum anlık uyarı eklendi ($10M, native USDC + USDT0). Cron oluşturulmadı.
 - 2026-11-25: mint/burn Solana/Tron bekleme 30->5 dk; tüm kartlar 2x render
 - 2026-11-24: Stablecoin supply weekly and monthly cards (7D / 1M), captions, handles, and the 4-hour same-day gate for Chain Revenue and stablecoin.
