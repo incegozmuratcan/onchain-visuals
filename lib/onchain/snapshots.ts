@@ -1531,7 +1531,9 @@ export function buildChainRevenuePeriodCard(
   const prior = kind === "weekly" ? previousUtcWeek(range.start) : previousUtcMonth(range.start);
   const assessment = assessChainRevenuePeriod(days, range.start, range.end, now);
   if (!assessment.complete) throw new Error(assessment.message);
-  const priorTop = topChainSlugs(sumChainRevenue(days, prior.start, prior.end));
+  const priorTotals = sumChainRevenue(days, prior.start, prior.end);
+  const priorTop = topChainSlugs(priorTotals);
+  const previousTotal = Object.values(priorTotals).reduce((sum, value) => sum + (Number(value) || 0), 0);
   const ranking = rankChainRevenuePeriod(days, range.start, range.end, chains, priorTop);
   if (ranking.rows.length < 10) {
     throw new Error(`Chain revenue ${range.start} through ${range.end} has ${ranking.rows.length} chains with revenue; the card needs 10.`);
@@ -1594,6 +1596,7 @@ export function buildChainRevenuePeriodCard(
       panelYear: copy.panelYear,
       latestCompletedDate: range.end,
       totalRevenue: ranking.total,
+      previousTotal,
       formattedTotal,
       chainCount: ranking.chainCount,
       leader: {

@@ -4,11 +4,11 @@ Updated 2026-12-01. Read this and `docs/DESIGN.md` before older history.
 
 ## Live X posts
 
-- ETF Daily (v5): one BTC+ETH card. Caption `Here are the Bitcoin and Ethereum ETF flows for {Mon D}.` Site: `/onchain/btc-eth-etf-daily-flowboard`.
-- ETF Weekly (v21): Sunday–Tuesday, previous Mon–Fri week. Caption `Here are the Bitcoin and Ethereum ETF flows for the week of {Mon D} – {Mon D}.` Site: `/onchain/btc-eth-etf-weekly-flowboard`.
-- ETF Monthly: days 1–5, previous Europe/Istanbul month. Caption `Here are the Bitcoin and Ethereum ETF flows for the month of {Month YYYY}.` Site: `/onchain/btc-eth-etf-monthly-flowboard`.
+- ETF Daily (v5): one BTC+ETH card. Caption names both nets on {Mon D} (inflows or outflows, spelled million/billion). No leader fund and no Bitcoin tag. Site: `/onchain/btc-eth-etf-daily-flowboard`.
+- ETF Weekly (v21): Sunday–Tuesday, previous Mon–Fri week. Caption names both nets for the week of {Mon D} – {Mon D}. Site: `/onchain/btc-eth-etf-weekly-flowboard`.
+- ETF Monthly: days 1–5, previous Europe/Istanbul month. Caption names both nets for the month of {Month}. Site: `/onchain/btc-eth-etf-monthly-flowboard`.
 - Chain Revenue Daily (v17): site only, not posted on X since 2026-11-23. Caption `How much revenue did blockchains generate on {Month D}?` Site: `/onchain/chain-revenue-daily`.
-- Chain Revenue Weekly and Monthly: on X. Same v17 shell, badges `7D` and `1M`, rank-change chips. Sites: `/onchain/chain-revenue-weekly`, `/onchain/chain-revenue-monthly`.
+- Chain Revenue Weekly and Monthly: on X. Same v17 shell, badges `7D` and `1M`, rank-change chips. Weekly caption is unchanged. Monthly caption names the total, the percent change, the leader, up to two risers, and one new top-10 chain. Sites: `/onchain/chain-revenue-weekly`, `/onchain/chain-revenue-monthly`.
 - BTC-only ETF (`.github/workflows/x-btc-etf-daily.yml`) is a manual emergency dispatch. It has no timer.
 
 ## Mint / Burn alerts
@@ -41,6 +41,7 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 
 ## Son yapılanlar
 
+- 2026-12-01: ETF günlük/haftalık/aylık caption BTC+ETH net inflow/outflow. Chain Revenue aylık caption toplam, yüzde, lider, iki yükselen, bir yeni. Kısa gün, eksik zincirler top 10 dışındaysa geçer; değer uydurulmaz.
 - 2026-12-01: Günlük mint/burn tek taraflı gün tek cümle (yakım 0 / basım 0). Kart PNG oxipng -o 4 --strip safe; hata olursa orijinal yüklenir.
 - 2026-11-30: Günlük USDC/USDT kartı (ETH 04:00, SOL 05:00, TRON 06:00). Solana USDT, Tether mint yetkisi. Cron yok.
 - 2026-11-30: Ethereum, Solana ve Tron anlık uyarı kapatıldı. Polygon aynı. Arbitrum anlık uyarı eklendi ($10M, native USDC + USDT0). Cron oluşturulmadı.
@@ -58,7 +59,7 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 
 ## Known issues
 
-- Chain Revenue gate: a missing previous-day top-10 chain blocks only when that chain had revenue on all 3 prior days. The 20:00 Europe/Istanbul waiver is that day's own run day (the UTC date plus one day), so older days in a weekly or monthly check are waived any time. Before 20:00 TR on the next day, the daily still blocks for a stable missing chain. A missing tron, ethereum, or solana still blocks. The 95% coverage check still applies.
+- Chain Revenue gate: a missing previous-day top-10 chain blocks only when that chain had revenue on all 3 prior days. The 20:00 Europe/Istanbul waiver is that day's own run day (the UTC date plus one day), so older days in a weekly or monthly check are waived any time. Before 20:00 TR on the next day, the daily still blocks for a stable missing chain. A missing tron, ethereum, or solana still blocks. A day under 95% of the median count still passes when every chain that reported on the prior 3 days and is missing that day is outside the previous top 10. Those chains are left out, not estimated. A missing top-10 chain still fails the count check.
 - Farside returns 403 from Vercel, so the ETH ETF, ETF monthly, BTC-vs-ETH, and issuer monthly site pages fail there. The X jobs fetch Farside from GitHub Actions. Node `fetch` is also blocked on some hosts; `curl` from those hosts worked.
 - DefiLlama `/cexs` field change breaks `cex-transparency` (`fetchCexTransparency` reads `json.cexs`).
 - DefiLlama derivatives returns 402, so `perp-protocol-volume-oi` fails.

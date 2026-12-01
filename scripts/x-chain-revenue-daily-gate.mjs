@@ -4,7 +4,8 @@
  * The share day is always the latest completed UTC day. The caption names that
  * day. It posts only when DefiLlama has filled
  * that day: the chain count reaches 95% of the median of the previous three
- * days AND every chain from the previous day's top 10 has revenue on it. An
+ * days, unless every missing chain is outside the previous top 10, AND every
+ * stable chain from the previous day's top 10 has revenue on it. An
  * incomplete day skips with exit 0 so a later trigger can try again. An older
  * day is never posted late.
  *

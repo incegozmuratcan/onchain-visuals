@@ -358,7 +358,7 @@ test("same-week skip blocks a repeated dry-run and still allows the live post", 
   assert.equal(stored.find((post) => post.mode === "live").postId, "9");
 });
 
-test("the weekly caption names the first and last trading day and has no amount", () => {
+test("the weekly caption names both nets and the first and last trading day", () => {
   const caption = captionLib.buildBtcEthEtfWeeklyCaption({
     title: "ETF Weekly Flowboard",
     metadata: { tradingDays: ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06"] },
@@ -369,7 +369,10 @@ test("the weekly caption names the first and last trading day and has no amount"
       ],
     },
   });
-  assert.equal(caption, "Here are the Bitcoin and Ethereum ETF flows for the week of Nov 2 – Nov 6.");
+  assert.equal(
+    caption,
+    "US spot Bitcoin ETFs recorded $1.28 billion in net outflows during the week of Nov 2 – Nov 6, while US spot Ethereum ETFs saw $365.2 million in net outflows over the same week.",
+  );
   const crossMonth = captionLib.buildBtcEthEtfWeeklyCaption({
     metadata: { tradingDays: ["2026-09-29", "2026-09-30", "2026-10-01", "2026-10-02", "2026-10-03"] },
     series: {
@@ -379,9 +382,25 @@ test("the weekly caption names the first and last trading day and has no amount"
       ],
     },
   });
-  assert.equal(crossMonth, "Here are the Bitcoin and Ethereum ETF flows for the week of Sep 29 – Oct 3.");
-  assert.doesNotMatch(caption, /\$|inflow|outflow|#|https?:/);
-  assert.doesNotMatch(crossMonth, /\$|inflow|outflow|#|https?:/);
+  assert.equal(
+    crossMonth,
+    "US spot Bitcoin ETFs recorded $2.50 billion in net inflows during the week of Sep 29 – Oct 3, while US spot Ethereum ETFs saw $80.4 million in net inflows over the same week.",
+  );
+  const oneDay = captionLib.buildBtcEthEtfWeeklyCaption({
+    metadata: { tradingDays: ["2026-11-27"] },
+    series: {
+      cards: [
+        { asset: "BTC", netFlow: 10_000_000 },
+        { asset: "ETH", netFlow: -2_500_000 },
+      ],
+    },
+  });
+  assert.equal(
+    oneDay,
+    "US spot Bitcoin ETFs recorded $10.0 million in net inflows during the week of Nov 27, while US spot Ethereum ETFs saw $2.5 million in net outflows over the same week.",
+  );
+  assert.doesNotMatch(caption, /#|@|IBIT|ETHA|https?:/);
+  assert.doesNotMatch(crossMonth, /#|@|https?:/);
   assert.throws(
     () => captionLib.buildBtcEthEtfWeeklyCaption({ metadata: {}, series: { cards: [] } }),
     /BTC panel/,
@@ -471,8 +490,11 @@ test("the weekly card builder formats with the shared flow helpers", async () =>
   assert.equal(card.series.cards[1].formattedNet, "-$365.2M");
   assert.equal(card.series.cards[1].issuers[1].name, "BlackRock Staked");
   const text = captionLib.buildBtcEthEtfWeeklyCaption(card);
-  assert.equal(text, "Here are the Bitcoin and Ethereum ETF flows for the week of Nov 2 – Nov 6.");
-  assert.doesNotMatch(text, /\$|inflow|outflow/);
+  assert.equal(
+    text,
+    "US spot Bitcoin ETFs recorded $1.28 billion in net outflows during the week of Nov 2 – Nov 6, while US spot Ethereum ETFs saw $365.2 million in net outflows over the same week.",
+  );
+  assert.doesNotMatch(text, /#|@|IBIT|ETHA|BlackRock/);
 });
 
 function filledDays(asset, dates, ticker, brokenDate) {

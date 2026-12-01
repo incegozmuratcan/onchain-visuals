@@ -47,7 +47,8 @@ const spec = {
     publishPath: "/api/x/publish-chain-revenue-weekly",
     keep: "CHAIN_REVENUE_WEEK_KEEP_DAYS",
     select: (lib, now) => lib.lastCompletedUtcWeek(now),
-    caption: (builders, start, end) => builders.buildChainRevenueWeeklyCaption(start, end),
+    caption: (builders, snapshot) =>
+      builders.buildChainRevenueWeeklyCaption(snapshot.metadata.periodStart, snapshot.metadata.periodEnd),
     role: "weekly",
     weeklyWeekday: 1,
     siblingState: "artifacts/x-chain-revenue-monthly/posted-state.json",
@@ -64,7 +65,17 @@ const spec = {
     publishPath: "/api/x/publish-chain-revenue-monthly",
     keep: "CHAIN_REVENUE_MONTH_KEEP_DAYS",
     select: (lib, now) => lib.lastCompletedUtcMonth(now),
-    caption: (builders, start) => builders.buildChainRevenueMonthlyCaption(start),
+    caption: (builders, snapshot) =>
+      builders.buildChainRevenueMonthlyCaption({
+        start: snapshot.metadata.periodStart,
+        total: snapshot.metadata.totalRevenue,
+        previousTotal: snapshot.metadata.previousTotal,
+        rows: (snapshot.series?.bars || []).map((row) => ({
+          rank: Number(row.rank),
+          name: String(row.name || ""),
+          rankChange: row.rankChange || null,
+        })),
+      }),
     role: "monthly",
     weeklyWeekday: 1,
     siblingState: "artifacts/x-chain-revenue-weekly/posted-state.json",
@@ -480,7 +491,7 @@ async function main() {
     if (!chartResponse.ok) throw new Error(snapshot?.error || `Chart fetch failed with HTTP ${chartResponse.status}.`);
     assertPublishable(snapshot, share.decision.date);
     const builders = await loadCaptionBuilder();
-    const caption = spec.caption(builders, snapshot.metadata.periodStart, snapshot.metadata.periodEnd);
+    const caption = spec.caption(builders, snapshot);
     const captured = await captureCard(`${base}/onchain/${spec.slug}?period=${spec.period}&capture=1`);
     const pngName = `${spec.artifact}.png`;
     await writeFile(path.join(outDir, pngName), captured.png);

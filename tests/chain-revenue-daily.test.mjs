@@ -94,7 +94,7 @@ test("the share day is the latest completed UTC day", () => {
   assert.equal(cr.addUtcDays("2026-03-01", -1), "2026-02-28");
 });
 
-test("the gate needs 95% of the prior three-day median chain count", () => {
+test("the gate needs 95% of the prior three-day median chain count unless every missing chain is outside the top 10", () => {
   // prior counts 98, 102, 100 -> median 100 -> threshold 95
   const full = cr.assessChainRevenueDay(history(day({ small: 85 })), "2026-11-16");
   assert.equal(full.threshold, 95);
@@ -102,10 +102,24 @@ test("the gate needs 95% of the prior three-day median chain count", () => {
   assert.equal(full.chainCount, 95);
   assert.equal(full.complete, true, full.message);
 
-  const short = cr.assessChainRevenueDay(history(day({ small: 84 })), "2026-11-16");
+  const target = day({ small: 84 });
+  const days = history(target);
+  const before = JSON.stringify(days["2026-11-16"]);
+  const short = cr.assessChainRevenueDay(days, "2026-11-16");
   assert.equal(short.chainCount, 94);
-  assert.equal(short.complete, false);
-  assert.match(short.message, /94 chains reported; need 95/);
+  assert.equal(short.complete, true, short.message);
+  assert.match(short.message, /outside the top 10/);
+  assert.doesNotMatch(short.message, /need 95/);
+  assert.equal(JSON.stringify(days["2026-11-16"]), before);
+  const reported = Object.values(target).reduce((sum, value) => sum + value, 0);
+  assert.equal(short.total, reported);
+
+  const missingTop = cr.assessChainRevenueDay(history(day({ small: 85, drop: ["solana"] })), "2026-11-16", beforeCutoff);
+  assert.equal(missingTop.chainCount, 94);
+  assert.equal(missingTop.complete, false);
+  assert.match(missingTop.message, /94 chains reported; need 95/);
+  assert.match(missingTop.message, /missing chains include top-10 solana/);
+  assert.match(missingTop.message, /missing 2026-11-15 top-10 chains solana/);
 });
 
 test("the gate needs every chain from the previous day's top 10", () => {

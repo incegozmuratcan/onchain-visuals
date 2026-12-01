@@ -661,9 +661,12 @@ test("combined BTC and ETH daily card keeps one-decimal heroes, whole-million is
 
   const { buildBtcEthEtfDailyCaption, xWeightedLength } = await loadCombinedCaption();
   const caption = buildBtcEthEtfDailyCaption(card);
-  assert.equal(caption, "Here are the Bitcoin and Ethereum ETF flows for Oct 30.");
+  assert.equal(
+    caption,
+    "US spot Bitcoin ETFs recorded $643.2 million in net outflows on Oct 30, while US spot Ethereum ETFs saw $89.4 million in net outflows on the same day.",
+  );
   assert.doesNotMatch(caption, /\$[A-Za-z]/);
-  assert.doesNotMatch(caption, /#|Largest|Cumulative|Source:/);
+  assert.doesNotMatch(caption, /#|@|Largest|Cumulative|Source:|IBIT|ETHA/);
   assert.ok(xWeightedLength(caption) <= 280, caption);
 });
 

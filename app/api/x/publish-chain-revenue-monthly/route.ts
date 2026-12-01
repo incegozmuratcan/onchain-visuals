@@ -186,7 +186,16 @@ export async function POST(request: NextRequest) {
   try {
     snapshot = await buildChartSnapshot(DATASET_SLUG, PERIOD);
     validateSnapshot(snapshot, date);
-    tweetText = buildChainRevenueMonthlyCaption(snapshot.metadata.periodStart);
+    tweetText = buildChainRevenueMonthlyCaption({
+      start: snapshot.metadata.periodStart,
+      total: Number(snapshot.metadata.totalRevenue),
+      previousTotal: Number(snapshot.metadata.previousTotal),
+      rows: (snapshot.series?.bars || []).map((row: { rank?: number; name?: string; rankChange?: { kind: "up" | "down" | "new"; places?: number } | null }) => ({
+        rank: Number(row.rank),
+        name: String(row.name || ""),
+        rankChange: row.rankChange ?? null,
+      })),
+    });
   } catch (error) {
     return jsonError(422, "data_validation_failed", error instanceof Error ? error.message : "Chain revenue data validation failed.");
   }
