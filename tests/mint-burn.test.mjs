@@ -1076,8 +1076,26 @@ test("daily cards sum the whole UTC day, hide quiet tokens, and do not post twic
   ]);
   tron.date = day;
   assert.equal(tron.tokens.USDC, undefined);
-  assert.match(buildDailyCaption(tron), /TRON \(@trondao\) stablecoin supply decreased by \$2 billion/);
-  assert.doesNotMatch(buildDailyCaption(tron), /USDC:/);
+  assert.equal(buildDailyCaption(tron), [
+    "TRON (@trondao) stablecoin supply decreased by $2 billion on Nov 30, 2026, with $2 billion burned and no mints.",
+    "",
+    "USDT: -$2 billion",
+  ].join("\n"));
+  const mintOnly = {
+    chain: "solana",
+    date: day,
+    minted: 500_000_000,
+    burned: 0,
+    net: 500_000_000,
+    tokens: { USDC: { mint: 500_000_000, burn: 0 } },
+  };
+  assert.equal(buildDailyCaption(mintOnly), [
+    "Solana (@solana) stablecoin supply increased by $500 million on Nov 30, 2026, with $500 million minted and no burns.",
+    "",
+    "USDC: +$500 million",
+  ].join("\n"));
+  assert.doesNotMatch(buildDailyCaption(mintOnly), /was minted and/);
+  assert.doesNotMatch(buildDailyCaption(tron), /was minted and/);
   const negative = renderDailyCardHtml({ ...tron, net: -2_000_000_000 }, { tokens: { USDT: "usdt.png" }, chain: "tron.png" });
   assert.match(negative, /color:#D93A3A/);
   assert.match(negative, /label-tron">TRON/);

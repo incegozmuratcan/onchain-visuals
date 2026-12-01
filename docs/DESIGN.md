@@ -33,7 +33,7 @@ Chain Revenue uses the full month name. ETF daily and weekly use the short month
 - Stablecoin supply weekly: `Stablecoin supply by chain (Nov 16 – Nov 22)` plus the total, the biggest top-10 move, and a newcomer line. Spell out billion and million. No DefiLlama line and no emoji. At most 3 chain tags, written `Name (@handle)`.
 - Stablecoin supply monthly: `Stablecoin supply by chain (October 2026)` with the same sentences. A month whose top 10 did not change order says `The top 10 kept the same order as September.`
 - Mint, one transaction: `1 billion USDT has just been minted by Tether (@tether) on the TRON (@trondao) network.` Burn uses `burned`. A grouped Solana or Tron card adds ` in 4 transactions` before the period. Spell billion and million. No hashtags, emoji, or link. The post is the image only.
-- Mint/burn daily: `Solana (@solana) stablecoin supply increased by $12.5 billion on Nov 30, 2026.` Then the minted and burned totals, then one line per token that had activity. Negative net says `decreased by`. Spell billion and million. No `UTC` in the caption. At most 3 tags, written `Name (@handle)`. Bitcoin is never tagged.
+- Mint/burn daily: `Solana (@solana) stablecoin supply increased by $12.5 billion on Nov 30, 2026.` Then `$13 billion was minted and $500 million was burned.` Then one line per token that had activity. A day with only mints is one sentence: `..., with $500 million minted and no burns.` A day with only burns is one sentence: `..., with $2 billion burned and no mints.` Negative net says `decreased by`. Spell billion and million. No `UTC` in the caption. At most 3 tags, written `Name (@handle)`. Bitcoin is never tagged.
 
 ## Card families
 

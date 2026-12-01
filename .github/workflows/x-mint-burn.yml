@@ -119,6 +119,17 @@ jobs:
         if: steps.scan.outputs.render == 'true'
         run: npx playwright install --with-deps chromium
 
+      - name: Install oxipng
+        if: steps.scan.outputs.render == 'true'
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/oxipng.tar.gz \
+            https://github.com/oxipng/oxipng/releases/download/v10.2.1/oxipng-10.2.1-x86_64-unknown-linux-musl.tar.gz
+          tar -xzf /tmp/oxipng.tar.gz -C /tmp
+          sudo install -m 755 /tmp/oxipng-10.2.1-x86_64-unknown-linux-musl/oxipng /usr/local/bin/oxipng
+          oxipng --version
+
       - name: Render cards and prepare the post
         if: steps.scan.outputs.render == 'true'
         env:
