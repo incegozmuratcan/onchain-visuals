@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2026-11-30. Read this and `docs/DESIGN.md` before older history.
+Updated 2026-12-01. Read this and `docs/DESIGN.md` before older history.
 
 ## Live X posts
 
@@ -41,6 +41,7 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 
 ## Son yapılanlar
 
+- 2026-12-01: Günlük mint/burn tek taraflı gün tek cümle (yakım 0 / basım 0). Kart PNG oxipng -o 4 --strip safe; hata olursa orijinal yüklenir.
 - 2026-11-30: Günlük USDC/USDT kartı (ETH 04:00, SOL 05:00, TRON 06:00). Solana USDT, Tether mint yetkisi. Cron yok.
 - 2026-11-30: Ethereum, Solana ve Tron anlık uyarı kapatıldı. Polygon aynı. Arbitrum anlık uyarı eklendi ($10M, native USDC + USDT0). Cron oluşturulmadı.
 - 2026-11-25: mint/burn Solana/Tron bekleme 30->5 dk; tüm kartlar 2x render
@@ -51,9 +52,7 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 - X bio and banner for @OnchainVis. The banner tagline is cut on mobile, and the title font should match the cards' bold sans-serif (Inter, weight 900).
 - Fix the Farside 403, DefiLlama `/cexs`, and derivatives 402 sources.
 - Possible pie-chart card.
-- USDT/USDC basım uyarıları içerik fikri.
-- VS kıyaslama kartları.
-- Öne Çıkan Hareketler akışı.
+- İçerik fikirleri: USDT/USDC basım uyarıları, VS kıyaslama kartları, Öne Çıkan Hareketler akışı
 - Base/BNB günlük kartları için ücretsiz veri kaynağı (Alchemy free tier aday).
 - Arbitrum eşiğini gerçek veriyle gözden geçir.
 
@@ -81,7 +80,7 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 - Stay lean: read `STATUS.md` and `docs/DESIGN.md` instead of long history. Update `STATUS.md` at the end of each task.
 - Use APIs/connectors first, browser as little as possible.
 - cron-job.org and other services are managed via API/connectors; minimize browser use.
-- Don't choose the model or its settings; by default the owner's Cursor settings are used. If a complex multi-file task needs High effort, ask the owner before launching, and launch with High only after approval. Cloud agents are started without model or model_params.
+- Don't choose the model or its settings; by default the owner's Cursor settings are used. If a complex multi-file task needs High effort, ask the owner before launching, and launch with High only after approval. Cloud agents are started without model or model_params. Cloud ajanlar model/model_params verilmeden başlatılır.
 - Aynı adım 2 kez hata verirse dur ve neyin takıldığını söyle.
 - Bot devrinde ~300 kelimelik devir notu yazılır.
 - Captions are in English. The English must be correct and natural first, then X's translate button must give a good Turkish translation. Show the owner the Turkish meaning of any proposed English text.
