@@ -65,7 +65,7 @@ const spec = {
     publishPath: "/api/x/publish-chain-revenue-monthly",
     keep: "CHAIN_REVENUE_MONTH_KEEP_DAYS",
     select: (lib, now) => lib.lastCompletedUtcMonth(now),
-    caption: (builders, snapshot) =>
+    caption: (builders, snapshot, mention) =>
       builders.buildChainRevenueMonthlyCaption({
         start: snapshot.metadata.periodStart,
         total: snapshot.metadata.totalRevenue,
@@ -75,7 +75,7 @@ const spec = {
           name: String(row.name || ""),
           rankChange: row.rankChange || null,
         })),
-      }),
+      }, mention),
     role: "monthly",
     weeklyWeekday: 1,
     siblingState: "artifacts/x-chain-revenue-weekly/posted-state.json",
@@ -136,6 +136,10 @@ function loadSpacing() {
 
 function loadCaptionBuilder() {
   return importTs("lib/onchain/chainRevenueCaption.ts", `chain-revenue-${kind}-caption-`);
+}
+
+function loadChainHandles() {
+  return importTs("lib/share/chain-x-handles.ts", `chain-revenue-${kind}-handles-`);
 }
 
 async function fetchJson(url, { timeoutMs = 30_000, retries = 2 } = {}) {
@@ -491,7 +495,8 @@ async function main() {
     if (!chartResponse.ok) throw new Error(snapshot?.error || `Chart fetch failed with HTTP ${chartResponse.status}.`);
     assertPublishable(snapshot, share.decision.date);
     const builders = await loadCaptionBuilder();
-    const caption = spec.caption(builders, snapshot);
+    const mention = kind === "monthly" ? (await loadChainHandles()).createChainMention() : undefined;
+    const caption = spec.caption(builders, snapshot, mention);
     const captured = await captureCard(`${base}/onchain/${spec.slug}?period=${spec.period}&capture=1`);
     const pngName = `${spec.artifact}.png`;
     await writeFile(path.join(outDir, pngName), captured.png);

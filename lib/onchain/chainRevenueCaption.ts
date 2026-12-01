@@ -131,8 +131,23 @@ function spellUsdWords(value: number) {
   return `$${Math.round(v)}`;
 }
 
-function monthlyRankSentence(rows: ChainRevenueMonthlyCaptionRow[]) {
-  const ordered = rows
+type ChainMention = (name: string) => string;
+
+type MonthlyRankRow = {
+  rank: number;
+  name: string;
+  rankChange: { kind: "up" | "down" | "new"; places?: number } | null;
+};
+
+/**
+ * A new top-10 entry is tagged with the risers, and #1 stays a plain name.
+ * With no new entry, #1 and the risers are tagged in sentence order.
+ * `mention` is createChainMention(): at most 3 "Name (@handle)" tags.
+ * Bitcoin and any chain with no approved handle stay plain. A name past
+ * the tag budget stays plain too.
+ */
+function monthlyRankSentence(rows: ChainRevenueMonthlyCaptionRow[], mention: ChainMention) {
+  const ordered: MonthlyRankRow[] = rows
     .filter((row) => Number.isFinite(Number(row.rank)) && String(row.name || "").trim())
     .map((row) => ({
       rank: Number(row.rank),
@@ -143,17 +158,21 @@ function monthlyRankSentence(rows: ChainRevenueMonthlyCaptionRow[]) {
   const leader = ordered.find((row) => row.rank === 1);
   if (!leader) throw new Error("Chain revenue monthly caption requires the #1 chain.");
   const tookTop = leader.rankChange?.kind === "up" || leader.rankChange?.kind === "new";
-  const leaderClause = tookTop ? `${leader.name} took the top spot` : `${leader.name} stayed on top`;
   const risers = ordered
     .filter((row) => row.rank > 1 && row.rank <= 10 && row.rankChange?.kind === "up")
     .slice(0, 2);
-  const riserClause = risers
-    .map((row, index) => `${row.name} ${index === 0 ? "climbed" : "rose"} to #${row.rank}`)
-    .join(" and ");
   const newEntries = ordered.filter((row) => row.rank >= 1 && row.rank <= 10 && row.rankChange?.kind === "new");
   const highestNew = newEntries[0];
   const entrant = highestNew && highestNew.rank !== 1 ? highestNew : null;
-  const entrantClause = entrant ? `${entrant.name} entered the top 10 at #${entrant.rank}` : "";
+  const taggable = entrant ? [...risers, entrant] : [leader, ...risers];
+  const labels = new Map<MonthlyRankRow, string>();
+  for (const row of taggable) labels.set(row, mention(row.name));
+  const shown = (row: MonthlyRankRow) => labels.get(row) ?? row.name;
+  const leaderClause = tookTop ? `${shown(leader)} took the top spot` : `${shown(leader)} stayed on top`;
+  const riserClause = risers
+    .map((row, index) => `${shown(row)} ${index === 0 ? "climbed" : "rose"} to #${row.rank}`)
+    .join(" and ");
+  const entrantClause = entrant ? `${shown(entrant)} entered the top 10 at #${entrant.rank}` : "";
   if (riserClause && entrantClause) return `${leaderClause}, while ${riserClause}, and ${entrantClause}.`;
   if (riserClause) return `${leaderClause}, while ${riserClause}.`;
   if (entrantClause) return `${leaderClause}, while ${entrantClause}.`;
@@ -163,9 +182,13 @@ function monthlyRankSentence(rows: ChainRevenueMonthlyCaptionRow[]) {
 
 /**
  * Two sentences for the monthly X post. The weekly caption is unchanged.
- * Names are the card's display names. This does not add tags or estimate ranks.
+ * Names are the card's display names. Pass createChainMention() from
+ * lib/share/chain-x-handles.ts. This does not estimate ranks.
  */
-export function buildChainRevenueMonthlyCaption(input: ChainRevenueMonthlyCaptionInput) {
+export function buildChainRevenueMonthlyCaption(
+  input: ChainRevenueMonthlyCaptionInput,
+  mention: ChainMention = (name) => name,
+) {
   const parsed = parts(String(input?.start || ""));
   const total = Number(input?.total);
   const previous = Number(input?.previousTotal);
@@ -181,5 +204,5 @@ export function buildChainRevenueMonthlyCaption(input: ChainRevenueMonthlyCaptio
   const pct = Math.round(((total - previous) / previous) * 100);
   const move = pct > 0 ? `up ${pct}%` : pct < 0 ? `down ${Math.abs(pct)}%` : "unchanged";
   const first = `Blockchains generated ${spellUsdWords(total)} in revenue in ${month}, ${move} from ${priorMonth}.`;
-  return `${first} ${monthlyRankSentence(rows)}`;
+  return `${first} ${monthlyRankSentence(rows, mention)}`;
 }

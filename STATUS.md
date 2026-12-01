@@ -8,7 +8,7 @@ Updated 2026-12-01. Read this and `docs/DESIGN.md` before older history.
 - ETF Weekly (v21): Sunday–Tuesday, previous Mon–Fri week. Caption names both nets for the week of {Mon D} – {Mon D}. Site: `/onchain/btc-eth-etf-weekly-flowboard`.
 - ETF Monthly: days 1–5, previous Europe/Istanbul month. Caption names both nets for the month of {Month}. Site: `/onchain/btc-eth-etf-monthly-flowboard`.
 - Chain Revenue Daily (v17): site only, not posted on X since 2026-11-23. Caption `How much revenue did blockchains generate on {Month D}?` Site: `/onchain/chain-revenue-daily`.
-- Chain Revenue Weekly and Monthly: on X. Same v17 shell, badges `7D` and `1M`, rank-change chips. Weekly caption is unchanged. Monthly caption names the total, the percent change, the leader, up to two risers, and one new top-10 chain. Sites: `/onchain/chain-revenue-weekly`, `/onchain/chain-revenue-monthly`.
+- Chain Revenue Weekly and Monthly: on X. Same v17 shell, badges `7D` and `1M`, rank-change chips. Weekly caption is unchanged. Monthly caption names the total, the percent change, the leader, up to two risers, and one new top-10 chain, with at most 3 `Name (@handle)` tags. A new top-10 entry leaves #1 untagged. Bitcoin is never tagged. Sites: `/onchain/chain-revenue-weekly`, `/onchain/chain-revenue-monthly`.
 - BTC-only ETF (`.github/workflows/x-btc-etf-daily.yml`) is a manual emergency dispatch. It has no timer.
 
 ## Mint / Burn alerts
@@ -41,12 +41,12 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 
 ## Son yapılanlar
 
+- 2026-12-01: Chain Revenue aylık caption en fazla 3 X etiketi (`Name (@handle)`). Yeni giren varsa lider etiketsiz; yoksa lider ve yükselenler. Bitcoin ve onaysız isim düz. Haftalık aynı.
 - 2026-12-01: ETF günlük/haftalık/aylık caption BTC+ETH net inflow/outflow. Chain Revenue aylık caption toplam, yüzde, lider, iki yükselen, bir yeni. Kısa gün, eksik zincirler top 10 dışındaysa geçer; değer uydurulmaz.
 - 2026-12-01: Günlük mint/burn tek taraflı gün tek cümle (yakım 0 / basım 0). Kart PNG oxipng -o 4 --strip safe; hata olursa orijinal yüklenir.
 - 2026-11-30: Günlük USDC/USDT kartı (ETH 04:00, SOL 05:00, TRON 06:00). Solana USDT, Tether mint yetkisi. Cron yok.
 - 2026-11-30: Ethereum, Solana ve Tron anlık uyarı kapatıldı. Polygon aynı. Arbitrum anlık uyarı eklendi ($10M, native USDC + USDT0). Cron oluşturulmadı.
 - 2026-11-25: mint/burn Solana/Tron bekleme 30->5 dk; tüm kartlar 2x render
-- 2026-11-24: Stablecoin supply weekly and monthly cards (7D / 1M), captions, handles, and the 4-hour same-day gate for Chain Revenue and stablecoin.
 
 ## Sıradakiler
 

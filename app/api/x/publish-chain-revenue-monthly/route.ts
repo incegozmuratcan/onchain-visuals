@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { buildChartSnapshot } from "@/lib/onchainData";
 import { buildChainRevenueMonthlyCaption } from "@/lib/onchain/chainRevenueCaption";
+import { createChainMention } from "@/lib/share/chain-x-handles";
 import { oauth1AuthorizationHeader, type OAuth1Credentials } from "@/lib/x/oauth1";
 import { openLiveXPost } from "@/lib/x/postLedger";
 import { XPublishError, fetchX, settleLivePostFailure } from "@/lib/x/publishFailure";
@@ -195,7 +196,7 @@ export async function POST(request: NextRequest) {
         name: String(row.name || ""),
         rankChange: row.rankChange ?? null,
       })),
-    });
+    }, createChainMention());
   } catch (error) {
     return jsonError(422, "data_validation_failed", error instanceof Error ? error.message : "Chain revenue data validation failed.");
   }
