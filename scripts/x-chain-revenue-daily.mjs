@@ -13,7 +13,9 @@
  *
  * The share day is the latest completed UTC day. It posts only when that day
  * is complete: the chain count reaches 95% of the median of the previous three
- * days and every chain from the previous day's top 10 has revenue on it.
+ * days, unless every chain that usually reports and is missing that day is
+ * outside the previous top 10, and every stable previous top-10 chain has
+ * revenue on it. Missing chains are left absent.
  * DefiLlama fills a day late, so an incomplete pass exits 0 without posting and
  * a later pass tries again. A day already recorded in posted-state.json is not
  * posted again.

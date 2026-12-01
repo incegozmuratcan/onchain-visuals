@@ -85,7 +85,10 @@ export function chainRevenueWeekCopy(start: string, end: string): ChainRevenuePe
   };
 }
 
-/** Card copy and caption for one calendar month. `start` is the first UTC day. */
+/**
+ * Card labels for one calendar month. `start` is the first UTC day.
+ * `caption` is not the X post. Posts use buildChainRevenueMonthlyCaption.
+ */
 export function chainRevenueMonthCopy(start: string): ChainRevenuePeriodCopy {
   const parsed = parts(start);
   const full = `${FULL_MONTHS[parsed.month]} ${parsed.year}`;
@@ -101,6 +104,82 @@ export function buildChainRevenueWeeklyCaption(start: string, end: string) {
   return chainRevenueWeekCopy(start, end).caption;
 }
 
-export function buildChainRevenueMonthlyCaption(start: string) {
-  return chainRevenueMonthCopy(start).caption;
+export type ChainRevenueMonthlyCaptionRow = {
+  rank: number;
+  name: string;
+  /** Null when the rank did not change. The #1 chain is never phrased as a riser. */
+  rankChange?: { kind: "up" | "down" | "new"; places?: number } | null;
+};
+
+export type ChainRevenueMonthlyCaptionInput = {
+  /** First UTC day of the month, YYYY-MM-DD. */
+  start: string;
+  /** Total revenue for the month, USD. */
+  total: number;
+  /** Total revenue for the previous month, USD. */
+  previousTotal: number;
+  /** Current top 10, using the same display names as the card. */
+  rows: ChainRevenueMonthlyCaptionRow[];
+};
+
+/** Same spelling as formatSupplyWords: "$34.7 million", "$1.28 billion". */
+function spellUsdWords(value: number) {
+  const v = Math.abs(Number(value) || 0);
+  if (v >= 1e9) return `$${(v / 1e9).toFixed(2)} billion`;
+  if (v >= 1e6) return `$${(v / 1e6).toFixed(1)} million`;
+  if (v >= 1e3) return `$${(v / 1e3).toFixed(1)} thousand`;
+  return `$${Math.round(v)}`;
+}
+
+function monthlyRankSentence(rows: ChainRevenueMonthlyCaptionRow[]) {
+  const ordered = rows
+    .filter((row) => Number.isFinite(Number(row.rank)) && String(row.name || "").trim())
+    .map((row) => ({
+      rank: Number(row.rank),
+      name: String(row.name).trim(),
+      rankChange: row.rankChange || null,
+    }))
+    .sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
+  const leader = ordered.find((row) => row.rank === 1);
+  if (!leader) throw new Error("Chain revenue monthly caption requires the #1 chain.");
+  const tookTop = leader.rankChange?.kind === "up" || leader.rankChange?.kind === "new";
+  const leaderClause = tookTop ? `${leader.name} took the top spot` : `${leader.name} stayed on top`;
+  const risers = ordered
+    .filter((row) => row.rank > 1 && row.rank <= 10 && row.rankChange?.kind === "up")
+    .slice(0, 2);
+  const riserClause = risers
+    .map((row, index) => `${row.name} ${index === 0 ? "climbed" : "rose"} to #${row.rank}`)
+    .join(" and ");
+  const newEntries = ordered.filter((row) => row.rank >= 1 && row.rank <= 10 && row.rankChange?.kind === "new");
+  const highestNew = newEntries[0];
+  const entrant = highestNew && highestNew.rank !== 1 ? highestNew : null;
+  const entrantClause = entrant ? `${entrant.name} entered the top 10 at #${entrant.rank}` : "";
+  if (riserClause && entrantClause) return `${leaderClause}, while ${riserClause}, and ${entrantClause}.`;
+  if (riserClause) return `${leaderClause}, while ${riserClause}.`;
+  if (entrantClause) return `${leaderClause}, while ${entrantClause}.`;
+  if (tookTop || newEntries.length) return `${leaderClause}.`;
+  return `${leaderClause}, and the top 10 remained unchanged.`;
+}
+
+/**
+ * Two sentences for the monthly X post. The weekly caption is unchanged.
+ * Names are the card's display names. This does not add tags or estimate ranks.
+ */
+export function buildChainRevenueMonthlyCaption(input: ChainRevenueMonthlyCaptionInput) {
+  const parsed = parts(String(input?.start || ""));
+  const total = Number(input?.total);
+  const previous = Number(input?.previousTotal);
+  if (!Number.isFinite(total) || total < 0) {
+    throw new Error("Chain revenue monthly caption requires this month's total.");
+  }
+  if (!Number.isFinite(previous) || previous <= 0) {
+    throw new Error("Chain revenue monthly caption requires the previous month's total.");
+  }
+  const rows = Array.isArray(input?.rows) ? input.rows : [];
+  const month = FULL_MONTHS[parsed.month];
+  const priorMonth = FULL_MONTHS[(parsed.month + 11) % 12];
+  const pct = Math.round(((total - previous) / previous) * 100);
+  const move = pct > 0 ? `up ${pct}%` : pct < 0 ? `down ${Math.abs(pct)}%` : "unchanged";
+  const first = `Blockchains generated ${spellUsdWords(total)} in revenue in ${month}, ${move} from ${priorMonth}.`;
+  return `${first} ${monthlyRankSentence(rows)}`;
 }

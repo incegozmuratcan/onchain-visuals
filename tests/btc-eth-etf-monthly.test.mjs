@@ -420,7 +420,7 @@ test("same-month skip blocks a repeated dry-run and still allows the live post",
   assert.equal(stored[0].date, "2026-10-01");
 });
 
-test("the monthly caption names the month and has no amount", () => {
+test("the monthly caption names both nets and the month", () => {
   const caption = captionLib.buildBtcEthEtfMonthlyCaption({
     title: "ETF Monthly Flowboard",
     metadata: { captionRange: "October 2026" },
@@ -431,8 +431,25 @@ test("the monthly caption names the month and has no amount", () => {
       ],
     },
   });
-  assert.equal(caption, "Here are the Bitcoin and Ethereum ETF flows for the month of October 2026.");
-  assert.doesNotMatch(caption, /\$|inflow|outflow|#|https?:/);
+  assert.equal(
+    caption,
+    "US spot Bitcoin ETFs recorded $515.9 million in net outflows during the month of October, while US spot Ethereum ETFs saw $1.61 billion in net outflows over the same month.",
+  );
+  assert.doesNotMatch(caption, /#|@|2026|IBIT|ETHA|https?:/);
+  const mixed = captionLib.buildBtcEthEtfMonthlyCaption({
+    metadata: { captionRange: "November 2026" },
+    series: {
+      cards: [
+        { asset: "BTC", netFlow: 423_500_000, largest: { ticker: "IBIT", issuer: "BlackRock" } },
+        { asset: "ETH", netFlow: -130_700_000, largest: { ticker: "ETHA", issuer: "BlackRock" } },
+      ],
+    },
+  });
+  assert.equal(
+    mixed,
+    "US spot Bitcoin ETFs recorded $423.5 million in net inflows during the month of November, while US spot Ethereum ETFs saw $130.7 million in net outflows over the same month.",
+  );
+  assert.doesNotMatch(mixed, /IBIT|ETHA|BlackRock|#|@/);
   assert.throws(
     () => captionLib.buildBtcEthEtfMonthlyCaption({ metadata: {}, series: { cards: [] } }),
     /month label/,

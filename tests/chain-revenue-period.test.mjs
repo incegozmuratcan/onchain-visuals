@@ -148,6 +148,138 @@ test("weekly and monthly captions and card labels use the real period", () => {
   assert.doesNotMatch(`${week.caption} ${month.caption}`, /[#$]|yesterday|inflow|outflow/);
 });
 
+function rankChange(name, rank, prior) {
+  const previous = prior[name];
+  if (previous == null) return { kind: "new" };
+  if (previous === rank) return null;
+  if (rank < previous) return { kind: "up", places: previous - rank };
+  return { kind: "down", places: rank - previous };
+}
+
+test("the monthly X caption names the total, the move, the leader, two risers, and one new chain", () => {
+  const prior = {
+    Tron: 1,
+    Ethereum: 2,
+    Solana: 3,
+    Base: 4,
+    Polygon: 5,
+    "BNB Chain": 6,
+    Robinhood: 7,
+    "Hyperliquid L1": 8,
+    Arbitrum: 9,
+    Avalanche: 10,
+  };
+  const names = [
+    "Tron",
+    "Ethereum",
+    "Base",
+    "BNB Chain",
+    "Polygon",
+    "Solana",
+    "Hyperliquid L1",
+    "Robinhood",
+    "Arbitrum",
+    "Avalanche",
+  ];
+  const rows = names.map((name, index) => ({
+    rank: index + 1,
+    name,
+    rankChange: rankChange(name, index + 1, prior),
+  }));
+  const november = caption.buildChainRevenueMonthlyCaption({
+    start: "2026-11-01",
+    total: 34_740_000,
+    previousTotal: 46_850_000,
+    rows,
+  });
+  assert.equal(
+    november,
+    "Blockchains generated $34.7 million in revenue in November, down 26% from October. Tron stayed on top, while Base climbed to #3 and BNB Chain rose to #4.",
+  );
+  assert.doesNotMatch(november, /Hyperliquid|Robinhood|Solana|@|#Bitcoin/);
+
+  const withEntrant = caption.buildChainRevenueMonthlyCaption({
+    start: "2026-11-01",
+    total: 34_740_000,
+    previousTotal: 46_850_000,
+    rows: rows.map((row) => (row.rank === 9 ? { ...row, name: "Sui", rankChange: { kind: "new" } } : row)),
+  });
+  assert.equal(
+    withEntrant,
+    "Blockchains generated $34.7 million in revenue in November, down 26% from October. Tron stayed on top, while Base climbed to #3 and BNB Chain rose to #4, and Sui entered the top 10 at #9.",
+  );
+
+  const entrantOnly = caption.buildChainRevenueMonthlyCaption({
+    start: "2026-11-01",
+    total: 50_000_000,
+    previousTotal: 40_000_000,
+    rows: [
+      { rank: 1, name: "Tron", rankChange: null },
+      { rank: 9, name: "Sui", rankChange: { kind: "new" } },
+    ],
+  });
+  assert.equal(
+    entrantOnly,
+    "Blockchains generated $50.0 million in revenue in November, up 25% from October. Tron stayed on top, while Sui entered the top 10 at #9.",
+  );
+
+  const unchanged = caption.buildChainRevenueMonthlyCaption({
+    start: "2026-11-01",
+    total: 40_000_000,
+    previousTotal: 40_000_000,
+    rows: [{ rank: 1, name: "Tron", rankChange: null }],
+  });
+  assert.equal(
+    unchanged,
+    "Blockchains generated $40.0 million in revenue in November, unchanged from October. Tron stayed on top, and the top 10 remained unchanged.",
+  );
+
+  const newLeader = caption.buildChainRevenueMonthlyCaption({
+    start: "2026-11-01",
+    total: 34_740_000,
+    previousTotal: 46_850_000,
+    rows: [
+      { rank: 1, name: "Ethereum", rankChange: { kind: "up", places: 1 } },
+      { rank: 3, name: "Robinhood", rankChange: { kind: "up", places: 4 } },
+    ],
+  });
+  assert.equal(
+    newLeader,
+    "Blockchains generated $34.7 million in revenue in November, down 26% from October. Ethereum took the top spot, while Robinhood climbed to #3.",
+  );
+  assert.doesNotMatch(newLeader, /Robinhood Chain|climbed to #1/);
+
+  const freshLeader = caption.buildChainRevenueMonthlyCaption({
+    start: "2026-11-01",
+    total: 34_740_000,
+    previousTotal: 46_850_000,
+    rows: [
+      { rank: 1, name: "Sui", rankChange: { kind: "new" } },
+      { rank: 9, name: "Aptos", rankChange: { kind: "new" } },
+    ],
+  });
+  assert.equal(
+    freshLeader,
+    "Blockchains generated $34.7 million in revenue in November, down 26% from October. Sui took the top spot.",
+  );
+
+  const higherNew = caption.buildChainRevenueMonthlyCaption({
+    start: "2026-11-01",
+    total: 34_740_000,
+    previousTotal: 46_850_000,
+    rows: [
+      { rank: 1, name: "Tron", rankChange: null },
+      { rank: 5, name: "Sui", rankChange: { kind: "new" } },
+      { rank: 9, name: "Aptos", rankChange: { kind: "new" } },
+    ],
+  });
+  assert.equal(
+    higherNew,
+    "Blockchains generated $34.7 million in revenue in November, down 26% from October. Tron stayed on top, while Sui entered the top 10 at #5.",
+  );
+  assert.doesNotMatch(higherNew, /Aptos/);
+});
+
 test("period share gate skips an incomplete or already shared period", () => {
   const complete = { start: "2026-11-09", end: "2026-11-15", complete: true, dates: [], message: "ok" };
   const base = { assessment: complete, expectedStart: "2026-11-09", label: "week" };
@@ -243,4 +375,10 @@ test("weekly and monthly workflows, pages, and scripts are wired", async () => {
   assert.match(page, /chain-revenue-monthly/);
   assert.match(pkg, /"x:chain-revenue-weekly": "node scripts\/x-chain-revenue-period\.mjs weekly"/);
   assert.match(pkg, /"x:chain-revenue-monthly": "node scripts\/x-chain-revenue-period\.mjs monthly"/);
+  assert.match(snapshots, /previousTotal/);
+  assert.match(script, /previousTotal/);
+  assert.match(script, /buildChainRevenueMonthlyCaption/);
+  const route = await read("../app/api/x/publish-chain-revenue-monthly/route.ts");
+  assert.match(route, /previousTotal/);
+  assert.match(route, /rankChange/);
 });

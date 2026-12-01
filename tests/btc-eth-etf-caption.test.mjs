@@ -84,18 +84,19 @@ function snapshot(overrides = {}) {
 
 function assertShortCaption(caption) {
   assert.doesNotMatch(caption, /\$[A-Za-z]/);
-  assert.doesNotMatch(caption, /#/);
-  assert.doesNotMatch(caption, /Largest|Cumulative|Source:|Also /);
+  assert.doesNotMatch(caption, /#|@/);
+  assert.doesNotMatch(caption, /Largest|Cumulative|Source:|Also |IBIT|ETHA|BlackRock/);
   assert.ok(xWeightedLength(caption) <= 280, `${xWeightedLength(caption)} ${caption}`);
 }
 
-const CAPTION = (date) => `Here are the Bitcoin and Ethereum ETF flows for ${date}.`;
+const CAPTION = (date) =>
+  `US spot Bitcoin ETFs recorded $643.2 million in net outflows on ${date}, while US spot Ethereum ETFs saw $89.4 million in net outflows on the same day.`;
 
 test("combined caption is one sentence with the Farside date on the card", () => {
   const caption = buildBtcEthEtfDailyCaption(snapshot());
   assert.equal(caption, CAPTION("Oct 30"));
   assert.doesNotMatch(caption, /\n/);
-  assert.equal((caption.match(/[.?!]/g) || []).length, 1, "one sentence only");
+  assert.equal(caption.split(". ").length, 1, "one sentence only");
   assertShortCaption(caption);
 });
 
@@ -113,22 +114,45 @@ test("the caption names the session date, not the post date", () => {
   assert.equal(buildBtcEthEtfDailyCaption(singleDigit), CAPTION("Dec 1"));
 });
 
-test("amounts, direction words, and issuers stay off the caption", () => {
+test("amounts use inflows or outflows and issuers stay off the caption", () => {
   const issuers = Array.from({ length: 12 }, (_, index) => ({
     ticker: `T${index}`,
     name: `Issuer ${index} with a long display name`,
     value: 1_000_000 * (index + 1),
     formattedValue: `+$${index + 1}M`,
   }));
-  const caption = buildBtcEthEtfDailyCaption(
+  const mixed = buildBtcEthEtfDailyCaption(
     snapshot({
-      btc: panel("BTC", { netFlow: 120_400_000, formattedNet: "+$120.4M", issuers }),
-      eth: panel("ETH", { netFlow: -8_000_000, formattedNet: "-$8.0M", issuers }),
+      btc: panel("BTC", { netFlow: 423_500_000, formattedNet: "+$423.5M", issuers, date: "2026-11-30" }),
+      eth: panel("ETH", { netFlow: -130_700_000, formattedNet: "-$130.7M", issuers, date: "2026-11-30" }),
     }),
   );
-  assert.equal(caption, CAPTION("Oct 30"));
-  assert.doesNotMatch(caption, /\$|inflow|outflow|Issuer|T11|IBIT|ETHA|Flowboard/);
-  assertShortCaption(caption);
+  assert.equal(
+    mixed,
+    "US spot Bitcoin ETFs recorded $423.5 million in net inflows on Nov 30, while US spot Ethereum ETFs saw $130.7 million in net outflows on the same day.",
+  );
+  assert.doesNotMatch(mixed, /Issuer|T11|IBIT|ETHA|BlackRock|Flowboard|#|@/);
+  assertShortCaption(mixed);
+
+  const bothOut = buildBtcEthEtfDailyCaption(
+    snapshot({
+      btc: panel("BTC", { netFlow: -423_500_000, formattedNet: "-$423.5M", date: "2026-11-30" }),
+      eth: panel("ETH", { netFlow: -130_700_000, formattedNet: "-$130.7M", date: "2026-11-30" }),
+    }),
+  );
+  assert.equal(
+    bothOut,
+    "US spot Bitcoin ETFs recorded $423.5 million in net outflows on Nov 30, while US spot Ethereum ETFs saw $130.7 million in net outflows on the same day.",
+  );
+
+  const flat = buildBtcEthEtfDailyCaption(
+    snapshot({
+      btc: panel("BTC", { netFlow: 0, formattedNet: "+$0.0" }),
+      eth: panel("ETH", { netFlow: 2_500_000_000, formattedNet: "+$2.50B" }),
+    }),
+  );
+  assert.match(flat, /recorded \$0 in net inflows/);
+  assert.match(flat, /saw \$2\.50 billion in net inflows/);
 });
 
 test("different BTC and ETH sessions stop the caption", () => {

@@ -8,11 +8,13 @@
  *
  * DefiLlama fills a finished UTC day late, chain by chain. A day is complete
  * only when (1) its chain count reaches COVERAGE_RATIO of the median count of
- * the previous PRIOR_DAYS days, and (2) every stable chain from the previous
- * day's top 10 has a positive value on it. A chain is stable when it had a
- * positive value on all PRIOR_DAYS prior days. A chain that only spiked into
- * the top 10 is still counted in totals and rankings, but it is not required.
- * Anything less is incomplete, not small.
+ * the previous PRIOR_DAYS days, or every chain that reported on those days and
+ * is missing today is outside the previous day's top 10, and (2) every stable
+ * chain from the previous day's top 10 has a positive value on it. A chain is
+ * stable when it had a positive value on all PRIOR_DAYS prior days. A chain
+ * that only spiked into the top 10 is still counted in totals and rankings,
+ * but it is not required. Missing chains stay absent. Their values are not
+ * filled or estimated. A missing top-10 chain still fails the count check.
  * The missing-top-10 waiver is CHAIN_REVENUE_MISSING_TOP_CUTOFF Europe/Istanbul
  * on that day's own run day (the UTC date plus one day), not today's wall clock.
  * At and after that instant, a missing stable previous top-10 chain no longer
@@ -557,7 +559,25 @@ export function assessChainRevenueDay(days: RevenueDays, date: string, now: Date
   const total = Object.values(target).reduce((sum, value) => sum + (Number(value) || 0), 0);
   const badDate = !DATE_RE.test(date);
   const priorMissing = priorCounts.some((count) => count === 0);
-  const coverageShort = chainCount < threshold || chainCount === 0;
+  const typical = new Set<string>();
+  for (const day of priorDates) {
+    const row = days[day] || {};
+    for (const slug of Object.keys(row)) {
+      if (Number.isFinite(Number(row[slug]))) typical.add(slug);
+    }
+  }
+  const present = new Set(Object.keys(target));
+  const missingTypical = [...typical].filter((slug) => !present.has(slug));
+  const missingTopAmongTypical = priorTop.filter((slug) => missingTypical.includes(slug));
+  const countShort = chainCount < threshold || chainCount === 0;
+  const countWaived =
+    countShort &&
+    chainCount > 0 &&
+    missingTypical.length > 0 &&
+    missingTopAmongTypical.length === 0 &&
+    !badDate &&
+    !priorMissing;
+  const coverageShort = countShort && !countWaived;
   const missingCore = missingPriorTop.some((slug) => CORE_PRIOR_TOP_CHAINS.includes(slug));
   const waiveMissingTop =
     missingPriorTop.length > 0 &&
@@ -572,7 +592,12 @@ export function assessChainRevenueDay(days: RevenueDays, date: string, now: Date
     problems.push(`prior days ${priorDates.join(", ")} have counts ${priorCounts.join(", ")}`);
   }
   if (coverageShort) {
-    problems.push(`${chainCount} chains reported; need ${threshold} (${Math.round(COVERAGE_RATIO * 100)}% of median ${priorMedian})`);
+    const because = missingTopAmongTypical.length
+      ? ` because missing chains include top-10 ${missingTopAmongTypical.join(", ")}`
+      : "";
+    problems.push(
+      `${chainCount} chains reported; need ${threshold} (${Math.round(COVERAGE_RATIO * 100)}% of median ${priorMedian})${because}`,
+    );
   }
   if (missingPriorTop.length && !waiveMissingTop) {
     problems.push(`missing ${priorDates[0]} top-10 chains ${missingPriorTop.join(", ")}`);
@@ -581,6 +606,11 @@ export function assessChainRevenueDay(days: RevenueDays, date: string, now: Date
   if (ignoredMissingTop.length) {
     console.log(
       `Chain revenue ${date}: ignoring missing ${priorDates[0]} top-10 chains ${ignoredMissingTop.join(", ")} after ${CHAIN_REVENUE_MISSING_TOP_CUTOFF} ${CHAIN_REVENUE_CUTOFF_TIME_ZONE}.`,
+    );
+  }
+  if (countWaived) {
+    console.log(
+      `Chain revenue ${date}: count ${chainCount} is below ${threshold}; every missing chain is outside the top 10, so those chains stay absent.`,
     );
   }
   if (skippedUnstable.length) {
@@ -599,8 +629,14 @@ export function assessChainRevenueDay(days: RevenueDays, date: string, now: Date
       `not waiting for ${priorDates[0]} top-10 chains ${skippedUnstable.join(", ")} without revenue on all ${PRIOR_DAYS} prior days`,
     );
   }
+  if (countWaived) {
+    notes.push(
+      `count ${chainCount} is below ${threshold} (${Math.round(COVERAGE_RATIO * 100)}% of median ${priorMedian}) but every missing chain is outside the top 10`,
+    );
+  }
   if (!notes.length) notes.push(`all ${priorTop.length} prior top-10 chains present`);
   const complete = problems.length === 0;
+  const countLabel = countWaived ? `${chainCount} chains` : `${chainCount} chains (need ${threshold})`;
   return {
     date,
     complete,
@@ -614,7 +650,7 @@ export function assessChainRevenueDay(days: RevenueDays, date: string, now: Date
     total,
     problems,
     message: complete
-      ? `Chain revenue ${date} is complete: ${chainCount} chains (need ${threshold}), ${notes.join("; ")}.`
+      ? `Chain revenue ${date} is complete: ${countLabel}, ${notes.join("; ")}.`
       : `Chain revenue ${date} is not complete yet: ${problems.join("; ")}.`,
   };
 }
