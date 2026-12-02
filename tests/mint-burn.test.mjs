@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { importTs } from "./load-ts.mjs";
 import { renderCardHtml, renderDailyCardHtml, APPROVED_CARD_CSS, DAILY_CARD_CSS } from "../lib/mint-burn/card.mjs";
 import { FIXED_LOGOS, planMintBurnLogos } from "../lib/mint-burn/logos.mjs";
-import { readSecrets, redactUrl, scanAll, scanEthereumUsdt, scanJobNames, scanPolygonUsdc, scanSolana, scanTronUsdt, setEtherscanPace } from "../lib/mint-burn/sources.mjs";
+import { readSecrets, redactUrl, scanAll, scanDailyChain, scanEthereumUsdt, scanJobNames, scanPolygonUsdc, scanSolana, scanTronUsdt, setEtherscanPace } from "../lib/mint-burn/sources.mjs";
 import {
   ARBITRUM_USDT0_SAFE,
   SOLANA_USDT_AUTHORITY,
@@ -34,9 +34,11 @@ import {
   parseHeliusTransaction,
   parseTronEvent,
   readyAlerts,
+  settleDailyScan,
   shortenHash,
   spellUsd,
   summarizeDay,
+  utcDayBounds,
 } from "../lib/mint-burn/rules.mjs";
 
 const handles = await importTs("../lib/share/chain-x-handles.ts");
@@ -1018,6 +1020,266 @@ test("tronscan is the primary tron usdt source and trongrid is the fallback", as
       assert.equal(line.includes(scanKey), false, line);
       assert.equal(line.includes(tronKey), false, line);
     }
+  } finally {
+    console.log = original.log;
+    console.warn = original.warn;
+    setEtherscanPace();
+  }
+});
+
+test("daily tron scan uses tronscan first and a bad response leaves the day unmarked", async () => {
+  const scanKey = "test-tronscan-key";
+  const tronKey = "test-trongrid-key";
+  const date = "2026-12-01";
+  const { startMs, endMs } = utcDayBounds(date);
+  const open = Date.parse("2026-12-02T03:30:00Z");
+  const secrets = {
+    etherscan: "etherscan-secret",
+    tron: tronKey,
+    helius: "helius-secret",
+    tronscan: ` ${scanKey} `,
+    missing: [],
+  };
+  const calls = [];
+  const logs = [];
+  const waits = [];
+  const original = { log: console.log, warn: console.warn };
+  let clock = 0;
+  let queue = [];
+
+  function row(name, id, timestampMs, amount = "500000000000000") {
+    return {
+      event_name: name,
+      contract_address: TOKEN_CONTRACTS.tron.USDT,
+      transaction_id: id,
+      block_timestamp: timestampMs,
+      result: { amount },
+    };
+  }
+
+  function jsonResponse(status, body) {
+    return {
+      ok: status >= 200 && status < 300,
+      status,
+      headers: { get: () => null },
+      json: async () => body,
+    };
+  }
+
+  function ok(body) {
+    return jsonResponse(200, body);
+  }
+
+  function limited() {
+    return jsonResponse(429, { Error: "request rate exceeded" });
+  }
+
+  function install(responses) {
+    clock = 0;
+    waits.length = 0;
+    calls.length = 0;
+    queue = [...responses];
+    setEtherscanPace({
+      now: () => clock,
+      sleep: async (ms) => {
+        waits.push(ms);
+        clock += ms;
+      },
+      fetch: async (url, init) => {
+        calls.push({ url: String(url), init });
+        const next = queue.shift();
+        if (!next) throw new Error(`unexpected mint/burn call ${calls.length} ${url}`);
+        return next;
+      },
+    });
+  }
+
+  async function run() {
+    let state = emptyState();
+    try {
+      const scanned = await scanDailyChain("tron", date, secrets);
+      const settled = settleDailyScan(state, "dry-run", "tron", date, scanned);
+      return { ...settled, failed: false, scanned };
+    } catch (error) {
+      return { state, summary: null, note: "", failed: true, error };
+    }
+  }
+
+  function assertSecretFree(error) {
+    const text = `${logs.join("\n")}\n${error ? error.message : ""}`;
+    assert.equal(text.includes(scanKey), false, text);
+    assert.equal(text.includes(tronKey), false, text);
+    for (const call of calls) {
+      assert.equal(call.url.includes(scanKey), false);
+      assert.equal(call.url.includes(tronKey), false);
+    }
+  }
+
+  function dayMarked(state) {
+    return state.daily["dry-run"][`tron:${date}`];
+  }
+
+  console.log = (...args) => logs.push(args.map(String).join(" "));
+  console.warn = (...args) => logs.push(args.map(String).join(" "));
+
+  try {
+    const script = await readFile(new URL("../scripts/x-mint-burn.mjs", import.meta.url), "utf8");
+    assert.match(script, /settleDailyScan\(state, mode, chain, decision\.date, scanned\)/);
+    const retryAt = script.indexOf("daily scan failed and will be retried");
+    const retry = script.slice(script.lastIndexOf("} catch (error) {", retryAt), retryAt);
+    assert.equal(retry.includes("markDaily"), false);
+    assert.equal(retry.includes("settleDailyScan"), false);
+
+    install([
+      ok({
+        event_list: [
+          row("Issue", "issue-open", startMs),
+          row("Issue", "issue-open", startMs),
+          row("Issue", "issue-before", startMs - 1),
+          row("Issue", "issue-next", endMs),
+        ],
+      }),
+      ok({
+        event_list: [row("Redeem", "redeem-close", endMs - 1, "250000000000000")],
+      }),
+    ]);
+    logs.length = 0;
+    const hit = await run();
+    assert.equal(hit.failed, false);
+    assert.equal(hit.scanned.complete, true);
+    assert.deepEqual(hit.scanned.events.map((event) => [event.kind, event.txHash, event.amountUsd]), [
+      ["mint", "issue-open", 500_000_000],
+      ["burn", "redeem-close", 250_000_000],
+    ]);
+    assert.equal(hit.summary.minted, 500_000_000);
+    assert.equal(hit.summary.burned, 250_000_000);
+    assert.equal(dayMarked(hit.state), undefined);
+    assert.equal(hit.note, `tron ${date}: ready.`);
+    assert.equal(calls.some((call) => call.url.includes("trongrid.io")), false);
+    assert.deepEqual(calls.map((call) => JSON.parse(call.init.body).term), ["Issue", "Redeem"]);
+    for (const call of calls) {
+      assert.equal(call.init.method, "POST");
+      assert.equal(call.init.headers["TRON-PRO-API-KEY"], scanKey);
+      assert.equal(JSON.parse(call.init.body).contractAddress, TOKEN_CONTRACTS.tron.USDT);
+      assert.equal(call.url.includes("apilist.tronscanapi.com"), true);
+    }
+    assert.deepEqual(waits, [400]);
+    assert.equal(logs.join("\n").includes("Tron daily scan used Tronscan."), true);
+    assertSecretFree();
+
+    install([
+      ok({ event_list: [], list: [] }),
+      ok({ event_list: [] }),
+    ]);
+    logs.length = 0;
+    const zero = await run();
+    assert.equal(zero.failed, false);
+    assert.equal(zero.summary, null);
+    assert.deepEqual(zero.scanned.events, []);
+    assert.equal(dayMarked(zero.state).status, "empty");
+    assert.equal(zero.note, `tron ${date}: no treasury mint or burn.`);
+    assert.equal(decideDaily(zero.state, "tron", open, "dry-run").action, "skip");
+    assert.equal(decideDaily(zero.state, "tron", open, "dry-run").reason, "empty");
+    assert.equal(calls.some((call) => call.url.includes("trongrid.io")), false);
+    assert.equal(logs.join("\n").includes("Tron daily scan used Tronscan."), true);
+
+    install([
+      limited(), limited(), limited(),
+      ok({ success: true, data: [row("Issue", "grid-issue", startMs + 5_000)] }),
+      ok({ success: true, data: [row("Redeem", "grid-redeem", startMs + 8_000, "1000000000000")] }),
+    ]);
+    logs.length = 0;
+    const fallback = await run();
+    assert.equal(fallback.failed, false);
+    assert.deepEqual(fallback.scanned.events.map((event) => [event.kind, event.txHash, event.amountUsd]), [
+      ["mint", "grid-issue", 500_000_000],
+      ["burn", "grid-redeem", 1_000_000],
+    ]);
+    assert.equal(logs.some((line) => line.startsWith("Tronscan daily scan failed; using TronGrid.")), true);
+    assert.equal(logs.join("\n").includes("Tron daily scan used TronGrid."), true);
+    const gridCalls = calls.filter((call) => call.url.includes("trongrid.io"));
+    assert.deepEqual(gridCalls.map((call) => new URL(call.url).searchParams.get("event_name")), ["Issue", "Redeem"]);
+    for (const call of gridCalls) {
+      assert.equal(call.init.headers["TRON-PRO-API-KEY"], tronKey);
+      const url = new URL(call.url);
+      assert.equal(url.searchParams.get("min_timestamp"), String(startMs));
+      assert.equal(url.searchParams.get("max_timestamp"), String(endMs - 1));
+    }
+    assertSecretFree();
+
+    install([
+      ok({}),
+      limited(), limited(), limited(),
+      ok({ success: true, data: [row("Issue", "keyless-issue", startMs + 9_000)] }),
+      ok({ success: true, data: [] }),
+    ]);
+    logs.length = 0;
+    const keyless = await run();
+    assert.equal(keyless.failed, false);
+    assert.deepEqual(keyless.scanned.events.map((event) => event.txHash), ["keyless-issue"]);
+    const issueCalls = calls.filter((call) => call.url.includes("event_name=Issue"));
+    assert.equal(issueCalls.at(-1).init.headers["TRON-PRO-API-KEY"], undefined);
+    assert.equal(issueCalls.slice(0, -1).every((call) => call.init.headers["TRON-PRO-API-KEY"] === tronKey), true);
+    assert.equal(logs.join("\n").includes("Tron daily scan used TronGrid."), true);
+    assertSecretFree();
+
+    install([
+      limited(), limited(), limited(),
+      limited(), limited(), limited(),
+      ok({ success: true, data: [] }),
+      ok({ success: true, data: [] }),
+    ]);
+    logs.length = 0;
+    const keylessZero = await run();
+    assert.equal(keylessZero.failed, false);
+    assert.deepEqual(keylessZero.scanned.events, []);
+    assert.equal(dayMarked(keylessZero.state).status, "empty");
+    assert.equal(decideDaily(keylessZero.state, "tron", open, "dry-run").reason, "empty");
+    const keylessIssue = calls.filter((call) => call.url.includes("event_name=Issue"));
+    assert.equal(keylessIssue.at(-1).init.headers["TRON-PRO-API-KEY"], undefined);
+
+    async function assertUnmarked(responses) {
+      install(responses);
+      logs.length = 0;
+      const failed = await run();
+      assert.equal(failed.failed, true);
+      assert.ok(failed.error instanceof Error);
+      assert.equal(dayMarked(failed.state), undefined);
+      assert.equal(decideDaily(failed.state, "tron", open, "dry-run").action, "scan");
+      assert.equal(decideDaily(failed.state, "tron", open, "dry-run").date, date);
+      assertSecretFree(failed.error);
+      return failed;
+    }
+
+    const bothLimited = await assertUnmarked([
+      limited(), limited(), limited(),
+      limited(), limited(), limited(),
+      limited(),
+    ]);
+    assert.match(bothLimited.error.message, /HTTP 429/);
+    assert.equal(calls.at(-1).init.headers["TRON-PRO-API-KEY"], undefined);
+
+    await assertUnmarked([
+      ok({ success: false, event_list: [] }),
+      ok({ success: true }),
+    ]);
+    assert.match(logs.join("\n"), /Tronscan daily scan failed; using TronGrid\./);
+    assert.equal(logs.join("\n").includes("Tron daily scan used TronGrid."), false);
+
+    await assertUnmarked([
+      ok({}),
+      limited(), limited(), limited(),
+      ok({}),
+    ]);
+    await assertUnmarked([
+      ok({ event_list: null }),
+      ok({ success: false, data: [] }),
+    ]);
+    await assertUnmarked([
+      ok(null),
+      limited(), limited(), limited(),
+      ok(null),
+    ]);
   } finally {
     console.log = original.log;
     console.warn = original.warn;

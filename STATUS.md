@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2026-12-01. Read this and `docs/DESIGN.md` before older history.
+Updated 2026-12-02. Read this and `docs/DESIGN.md` before older history.
 
 ## Live X posts
 
@@ -41,6 +41,7 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 
 ## Son yapılanlar
 
+- 2026-12-02: Günlük Tron mint/burn önce Tronscan, TronGrid yedek. Hatalı, 429 veya boş cevap günü kapatmaz; ertesi tur dener.
 - 2026-12-01: Chain Revenue aylık caption en fazla 3 X etiketi (`Name (@handle)`). Yeni giren varsa lider etiketsiz; yoksa lider ve yükselenler. Bitcoin ve onaysız isim düz. Haftalık aynı.
 - 2026-12-01: ETF günlük/haftalık/aylık caption BTC+ETH net inflow/outflow. Chain Revenue aylık caption toplam, yüzde, lider, iki yükselen, bir yeni. Kısa gün, eksik zincirler top 10 dışındaysa geçer; değer uydurulmaz.
 - 2026-12-01: Günlük mint/burn tek taraflı gün tek cümle (yakım 0 / basım 0). Kart PNG oxipng -o 4 --strip safe; hata olursa orijinal yüklenir.
