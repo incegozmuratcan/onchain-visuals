@@ -28,8 +28,8 @@ import {
   markUncertain,
   POSTS_PER_RUN,
   readyAlerts,
+  settleDailyScan,
   shortenHash,
-  summarizeDay,
 } from "../lib/mint-burn/rules.mjs";
 import { readSecrets, scanAll, scanDailyChain } from "../lib/mint-burn/sources.mjs";
 
@@ -405,18 +405,10 @@ async function scanDaily(state) {
     assertDailySecret(chain, secrets);
     try {
       const scanned = await scanDailyChain(chain, decision.date, secrets);
-      if (!scanned.complete) {
-        notes.push(`${chain} ${decision.date}: the day was not fully scanned and will be retried.`);
-        continue;
-      }
-      const summary = { ...summarizeDay(chain, scanned.events), date: decision.date, mode };
-      if (summary.minted + summary.burned <= 0) {
-        state = markDaily(state, mode, chain, decision.date, "empty");
-        notes.push(`${chain} ${decision.date}: no treasury mint or burn.`);
-        continue;
-      }
-      pending.push(summary);
-      notes.push(`${chain} ${decision.date}: ready.`);
+      const settled = settleDailyScan(state, mode, chain, decision.date, scanned);
+      state = settled.state;
+      if (settled.summary) pending.push(settled.summary);
+      notes.push(settled.note);
     } catch (error) {
       const detail = error instanceof Error ? error.message : "request failed";
       notes.push(`${chain} ${decision.date}: incomplete. ${detail}`);
