@@ -376,12 +376,12 @@ async function render(state) {
 function dailyChains() {
   const raw = String(process.env.MINT_BURN_CHAIN || "all").trim().toLowerCase();
   if (!raw || raw === "all") return [...DAILY_CHAINS];
-  if (!DAILY_CHAINS.includes(raw)) throw new Error("Daily mint and burn chain must be ethereum, solana, tron, or all.");
+  if (!DAILY_CHAINS.includes(raw)) throw new Error(`Daily mint and burn chain must be ${DAILY_CHAINS.join(", ")}, or all.`);
   return [raw];
 }
 
 function assertDailySecret(chain, secrets) {
-  if (chain === "ethereum" && !secrets.etherscan) throw new Error("Mint/burn scan needs ETHERSCAN_API_KEY.");
+  if ((chain === "ethereum" || chain === "arbitrum") && !secrets.etherscan) throw new Error("Mint/burn scan needs ETHERSCAN_API_KEY.");
   if (chain === "solana" && !secrets.helius) throw new Error("Mint/burn scan needs HELIUS_API_KEY.");
   if (chain === "tron" && !secrets.tron) throw new Error("Mint/burn scan needs TRONGRID_API_KEY.");
 }
