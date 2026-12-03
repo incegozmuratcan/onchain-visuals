@@ -1403,6 +1403,7 @@ test("arbitrum daily sums treasury activity, skips an empty day, and retries a b
   const secrets = { etherscan: key, tron: "test-tron-key", helius: "test-helius-key", missing: [] };
   const oft = "0x14e4a1b13bf7f943c8ff7c51fb60fa964a298d92";
   const stranger = "0x1111111111111111111111111111111111111111";
+  const executor = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
   const bridge = "0x19330d10d9cc8751218eaf51e8885d058642e08a";
   const zero = `0x${"0".repeat(40)}`;
   const zeroTopic = `0x${"0".repeat(64)}`;
@@ -1538,15 +1539,21 @@ test("arbitrum daily sums treasury activity, skips an empty day, and retries a b
         log("USDT0", TOPICS.transfer, [padAddress(zero), padAddress(TREASURIES.arbitrum)], 2_000_000, "0xusdt-safe", inside, "0x5"),
         log("USDT0", TOPICS.transfer, [padAddress(zero), padAddress(TREASURIES.arbitrum)], 15_000_000, "0xusdt-oft", inside, "0x6"),
         log("USDT0", TOPICS.transfer, [padAddress(zero), padAddress(stranger)], 8_000_000, "0xusdt-stranger", inside, "0x7"),
+        log("USDT0", TOPICS.transfer, [padAddress(zero), padAddress(TREASURIES.arbitrum)], 3_000_000, "0xusdt-executor", inside, "0xa"),
         log("USDT0", TOPICS.transfer, [padAddress(zero), padAddress(TREASURIES.arbitrum)], 4_000_000, "0xusdt-outside", endMs, "0x8"),
       ]),
       tx(ARBITRUM_USDT0_SAFE, TOKEN_CONTRACTS.arbitrum.USDT0),
       tx(ARBITRUM_USDT0_SAFE, oft),
       tx(stranger, TOKEN_CONTRACTS.arbitrum.USDT0),
+      tx(executor, ARBITRUM_USDT0_SAFE),
       logs([
         log("USDT0", TOPICS.transfer, [padAddress(TREASURIES.arbitrum), padAddress(zero)], 500_000, "0xusdt-burn", endMs - 1_000, "0x9"),
+        log("USDT0", TOPICS.transfer, [padAddress(TREASURIES.arbitrum), padAddress(zero)], 250_000, "0xusdt-exec-burn", inside, "0xb"),
+        log("USDT0", TOPICS.transfer, [padAddress(oft), padAddress(zero)], 9_000_000, "0xusdt-oft-burn", inside, "0xc"),
       ]),
       tx(ARBITRUM_USDT0_SAFE, TOKEN_CONTRACTS.arbitrum.USDT0),
+      tx(executor, ARBITRUM_USDT0_SAFE),
+      tx(executor, ARBITRUM_USDT0_SAFE),
     ]);
     const hit = await run();
     assert.equal(hit.failed, false);
@@ -1555,9 +1562,9 @@ test("arbitrum daily sums treasury activity, skips an empty day, and retries a b
     assert.deepEqual(calls.map((call) => call.action), [
       "eth_blockNumber", "getblocknobytime", "getblocknobytime", "getLogs", "getLogs",
       "eth_blockNumber", "getblocknobytime", "getblocknobytime", "getLogs",
-      "eth_getTransactionByHash", "eth_getTransactionByHash", "eth_getTransactionByHash",
+      "eth_getTransactionByHash", "eth_getTransactionByHash", "eth_getTransactionByHash", "eth_getTransactionByHash",
       "getLogs",
-      "eth_getTransactionByHash",
+      "eth_getTransactionByHash", "eth_getTransactionByHash", "eth_getTransactionByHash",
     ]);
     assert.deepEqual(calls.filter((call) => call.action === "getLogs").map((call) => call.address), [
       TOKEN_CONTRACTS.arbitrum.USDC,
@@ -1571,23 +1578,23 @@ test("arbitrum daily sums treasury activity, skips an empty day, and retries a b
     assert.equal(calls.find((call) => call.topic0 === TOPICS.transfer && call.topic1)?.topic1, zeroTopic);
     assert.equal(calls.find((call) => call.topic0 === TOPICS.transfer && call.topic2)?.topic2, zeroTopic);
     assert.deepEqual(calls.filter((call) => call.txhash).map((call) => call.txhash), [
-      "0xusdt-safe", "0xusdt-oft", "0xusdt-stranger", "0xusdt-burn",
+      "0xusdt-safe", "0xusdt-oft", "0xusdt-stranger", "0xusdt-executor", "0xusdt-burn", "0xusdt-exec-burn", "0xusdt-oft-burn",
     ]);
-    assert.equal(hit.summary.minted, 7_000_000);
-    assert.equal(hit.summary.burned, 1_500_000);
-    assert.equal(hit.summary.net, 5_500_000);
+    assert.equal(hit.summary.minted, 10_000_000);
+    assert.equal(hit.summary.burned, 1_750_000);
+    assert.equal(hit.summary.net, 8_250_000);
     assert.deepEqual(hit.summary.tokens.USDC, { mint: 5_000_000, burn: 1_000_000 });
-    assert.deepEqual(hit.summary.tokens.USDT0, { mint: 2_000_000, burn: 500_000 });
+    assert.deepEqual(hit.summary.tokens.USDT0, { mint: 5_000_000, burn: 750_000 });
     assert.equal(hit.summary.tokens.USDT, undefined);
     assert.equal(marked(hit.state), undefined);
     assert.equal(hit.note, `arbitrum ${date}: ready.`);
     const caption = buildDailyCaption(hit.summary);
     assert.equal(caption, [
-      "Arbitrum (@arbitrum) stablecoin supply increased by $5.5 million on Dec 2, 2026.",
-      "$7 million was minted and $1.5 million was burned.",
+      "Arbitrum (@arbitrum) stablecoin supply increased by $8.25 million on Dec 2, 2026.",
+      "$10 million was minted and $1.75 million was burned.",
       "",
       "USDC: +$4 million",
-      "USDT0: +$1.5 million",
+      "USDT0: +$4.25 million",
     ].join("\n"));
     const tags = caption.match(/\(@[A-Za-z0-9_]+\)/g);
     assert.deepEqual(tags, ["(@arbitrum)"]);
