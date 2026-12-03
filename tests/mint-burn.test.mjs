@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { importTs } from "./load-ts.mjs";
 import { renderCardHtml, renderDailyCardHtml, APPROVED_CARD_CSS, DAILY_CARD_CSS } from "../lib/mint-burn/card.mjs";
-import { FIXED_LOGOS, planMintBurnLogos } from "../lib/mint-burn/logos.mjs";
+import { DEFILLAMA_LOGOS, FIXED_LOGOS, planMintBurnLogos } from "../lib/mint-burn/logos.mjs";
 import { readSecrets, redactUrl, scanAll, scanDailyChain, scanEthereumUsdt, scanJobNames, scanPolygonUsdc, scanSolana, scanTronUsdt, setEtherscanPace } from "../lib/mint-burn/sources.mjs";
 import {
   ARBITRUM_USDT0_SAFE,
   SOLANA_USDT_AUTHORITY,
   SOLANA_USDT_TOKEN_ACCOUNT,
+  DAILY_CHAINS,
+  DAILY_START_HOUR,
   INSTANT_CHAINS,
   QUIET_MS,
   THRESHOLDS_USD,
@@ -70,7 +72,15 @@ test("thresholds match the approved table and skip Polygon USDT", () => {
   assert.equal(THRESHOLDS_USD.polygon.USDT, undefined);
   assert.equal(THRESHOLDS_USD.arbitrum.USDC, 10_000_000);
   assert.equal(THRESHOLDS_USD.arbitrum.USDT0, 10_000_000);
-  assert.deepEqual([...INSTANT_CHAINS].sort(), ["arbitrum", "polygon"]);
+  assert.deepEqual([...INSTANT_CHAINS], ["polygon"]);
+  const smallArb = {
+    chain: "arbitrum", token: "USDC", kind: "mint", amountUsd: 2_000_000, txHash: "0xsmall",
+    minter: TREASURY_MINTERS.arbitrum, to: TREASURIES.arbitrum, timestampMs: 1,
+  };
+  assert.equal(acceptsEvent(smallArb).reason, "below-threshold");
+  assert.equal(acceptsEvent(smallArb, { threshold: false }).ok, true);
+  const held = ingestEvents(emptyState(), [{ ...smallArb, amountUsd: 10_000_000, txHash: "0xbig" }]);
+  assert.equal(readyAlerts(held, 2, "live").length, 0);
   const below = acceptsEvent({
     chain: "ethereum", token: "USDC", kind: "mint", amountUsd: 99_999_999,
     txHash: "0x1", minter: TREASURY_MINTERS.ethereum, to: TREASURIES.ethereum,
@@ -723,7 +733,7 @@ test("a tron failure keeps its cursor, logs a redacted body, and a keyless 429 c
     mode = "isolate";
     install();
     const legacyChains = { chains: new Set(["ethereum", "polygon", "tron", "solana"]) };
-    assert.deepEqual(scanJobNames(), ["polygon-usdc", "arbitrum-usdc", "arbitrum-usdt0"]);
+    assert.deepEqual(scanJobNames(), ["polygon-usdc"]);
     const scanned = await scanAll({
       cursors: {
         "tron-usdt": tronCursor,
@@ -1367,4 +1377,314 @@ test("daily cards sum the whole UTC day, hide quiet tokens, and do not post twic
   assert.equal(decideDaily(state, "ethereum", open, "live").action, "scan");
   const quiet = summarizeDay("ethereum", []);
   assert.equal(quiet.minted + quiet.burned, 0);
+});
+
+test("arbitrum daily sums treasury events and a failed scan stays pending", async () => {
+  const key = "test-etherscan-key";
+  const date = "2026-12-02";
+  const { startMs, endMs } = utcDayBounds(date);
+  const open = Date.parse("2026-12-03T04:00:00Z");
+  const secrets = { etherscan: key, tron: "tron-key", helius: "helius-key", missing: [] };
+  const oft = "0x14e4a1b13bf7f943c8ff7c51fb60fa964a298d92";
+  const bridge = "0x19330d10d9cc8751218eaf51e8885d058642e08a";
+  const calls = [];
+  const logs = [];
+  const original = { log: console.log, warn: console.warn };
+  let queue = [];
+
+  assert.deepEqual([...DAILY_CHAINS], ["ethereum", "solana", "tron", "arbitrum"]);
+  assert.equal(DAILY_START_HOUR.arbitrum, 7);
+  assert.deepEqual(scanJobNames(), ["polygon-usdc"]);
+  assert.equal(decideDaily(emptyState(), "arbitrum", Date.parse("2026-12-03T03:59:00Z"), "dry-run").action, "wait");
+  assert.equal(decideDaily(emptyState(), "arbitrum", open, "dry-run").date, date);
+  assert.equal(decideDaily(emptyState(), "arbitrum", Date.parse("2026-12-03T09:00:00Z"), "dry-run").action, "skip-late");
+  assert.equal(TOKEN_CONTRACTS.arbitrum.USDC, "0xaf88d065e77c8cc2239327c5edb3a432268e5831");
+  assert.equal(TOKEN_CONTRACTS.arbitrum.USDT0, "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9");
+
+  const checked = (renderUrl) => ({ renderUrl, byteLength: 20, contentType: "image/png" });
+  const fixedLogo = planMintBurnLogos({
+    dbAvailable: false,
+    approvedUrlBySlug: {},
+    cache: {},
+    images: { [FIXED_LOGOS.arbitrum]: checked(FIXED_LOGOS.arbitrum) },
+  }).choices.find((row) => row.slug === "arbitrum");
+  assert.equal(fixedLogo.name, "Arbitrum");
+  assert.equal(fixedLogo.source, "fixed");
+  assert.equal(FIXED_LOGOS.arbitrum, "/logos/mint-burn/arbitrum.png");
+  const llamaLogo = planMintBurnLogos({
+    dbAvailable: true,
+    approvedUrlBySlug: {},
+    cache: {},
+    images: { [DEFILLAMA_LOGOS.arbitrum]: checked(DEFILLAMA_LOGOS.arbitrum) },
+  }).choices.find((row) => row.slug === "arbitrum");
+  assert.equal(llamaLogo.source, "defillama");
+
+  const workflow = await readFile(new URL("../.github/workflows/x-mint-burn.yml", import.meta.url), "utf8");
+  const script = await readFile(new URL("../scripts/x-mint-burn.mjs", import.meta.url), "utf8");
+  assert.match(workflow, /arbitrum\s+\*\/15 7-11 \* \* \*\s+chain arbitrum/);
+  assert.match(workflow, /\n {10}- arbitrum\n/);
+  assert.doesNotMatch(workflow, /\n\s*schedule:/);
+  assert.match(script, /chain === "ethereum" \|\| chain === "arbitrum"/);
+  assert.match(script, /ethereum, solana, tron, arbitrum, or all/);
+
+  function ok(body) {
+    return { ok: true, status: 200, headers: { get: () => null }, json: async () => body };
+  }
+
+  function limited() {
+    return { ok: false, status: 429, headers: { get: () => null }, json: async () => ({ message: "rate limit" }) };
+  }
+
+  function logRow(token, topic, topics, usd, tx, ms) {
+    return {
+      address: TOKEN_CONTRACTS.arbitrum[token],
+      topics: [topic, ...topics],
+      data: padAmount(usd),
+      timeStamp: `0x${Math.floor(ms / 1000).toString(16)}`,
+      transactionHash: tx,
+    };
+  }
+
+  function tx(from, to) {
+    return ok({ jsonrpc: "2.0", result: { from, to } });
+  }
+
+  function install(responses) {
+    calls.length = 0;
+    queue = [...responses];
+    setEtherscanPace({
+      now: () => 0,
+      sleep: async () => {},
+      fetch: async (url) => {
+        const parsed = new URL(url);
+        calls.push({
+          chainid: parsed.searchParams.get("chainid"),
+          action: parsed.searchParams.get("action"),
+          address: parsed.searchParams.get("address"),
+          topic0: parsed.searchParams.get("topic0"),
+          topic1: parsed.searchParams.get("topic1"),
+          topic2: parsed.searchParams.get("topic2"),
+          timestamp: parsed.searchParams.get("timestamp"),
+          closest: parsed.searchParams.get("closest"),
+          txhash: parsed.searchParams.get("txhash"),
+          hasKey: parsed.searchParams.get("apikey") === key,
+        });
+        const next = queue.shift();
+        if (!next) throw new Error(`unexpected etherscan call ${calls.length} ${parsed.searchParams.get("action")}`);
+        return next;
+      },
+    });
+  }
+
+  async function run() {
+    const state = emptyState();
+    try {
+      const scanned = await scanDailyChain("arbitrum", date, secrets);
+      const settled = settleDailyScan(state, "dry-run", "arbitrum", date, scanned);
+      return { ...settled, failed: false, scanned };
+    } catch (error) {
+      return { state, summary: null, note: "", failed: true, error };
+    }
+  }
+
+  function dayMarked(state) {
+    return state.daily["dry-run"][`arbitrum:${date}`];
+  }
+
+  function assertPending(result) {
+    assert.equal(result.failed, true);
+    assert.ok(result.error instanceof Error);
+    assert.equal(dayMarked(result.state), undefined);
+    assert.equal(decideDaily(result.state, "arbitrum", open, "dry-run").action, "scan");
+    const text = `${logs.join("\n")}\n${result.error.message}`;
+    assert.equal(text.includes(key), false, text);
+    assert.equal(calls.every((call) => call.chainid === "42161" && call.hasKey), true);
+  }
+
+  const inside = startMs + 60_000;
+  const head = ok({ jsonrpc: "2.0", result: "0x400" });
+  const fromBlock = ok({ status: "1", message: "OK", result: "256" });
+  const toBlock = ok({ status: "1", message: "OK", result: "512" });
+  const usdcMint = logRow("USDC", TOPICS.mint, [padAddress(TREASURY_MINTERS.arbitrum), padAddress(TREASURIES.arbitrum)], 2_000_000, "0xusdc-mint", inside);
+  const usdcBridge = logRow("USDC", TOPICS.mint, [padAddress(bridge), padAddress(TREASURIES.arbitrum)], 50_000_000, "0xusdc-bridge", inside);
+  const usdcBurn = logRow("USDC", TOPICS.burn, [padAddress(TREASURIES.arbitrum)], 500_000, "0xusdc-burn", inside);
+  const zero = padAddress("0x0000000000000000000000000000000000000000");
+  const usdt0Mint = logRow("USDT0", TOPICS.transfer, [zero, padAddress("0x1111111111111111111111111111111111111111")], 3_000_000, "0xusdt0-mint", inside);
+  const usdt0Oft = logRow("USDT0", TOPICS.transfer, [zero, padAddress("0x2222222222222222222222222222222222222222")], 20_000_000, "0xusdt0-oft", inside);
+  const usdt0Late = logRow("USDT0", TOPICS.transfer, [zero, padAddress("0x3333333333333333333333333333333333333333")], 9_000_000, "0xusdt0-late", endMs);
+  const usdt0Burn = logRow("USDT0", TOPICS.transfer, [padAddress("0x4444444444444444444444444444444444444444"), zero], 4_000_000, "0xusdt0-burn", inside);
+  const usdt0User = logRow("USDT0", TOPICS.transfer, [padAddress("0x5555555555555555555555555555555555555555"), zero], 8_000_000, "0xusdt0-user", inside);
+  const dayLogs = [
+    head, fromBlock, toBlock,
+    ok({ status: "1", message: "OK", result: [usdcMint, usdcBridge] }),
+    ok({ status: "1", message: "OK", result: [usdcBurn] }),
+    head, fromBlock, toBlock,
+    ok({ status: "1", message: "OK", result: [usdt0Mint, usdt0Oft, usdt0Late] }),
+    tx(ARBITRUM_USDT0_SAFE, TOKEN_CONTRACTS.arbitrum.USDT0),
+    tx(ARBITRUM_USDT0_SAFE, oft),
+    ok({ status: "1", message: "OK", result: [usdt0Burn, usdt0User] }),
+    tx(ARBITRUM_USDT0_SAFE, TOKEN_CONTRACTS.arbitrum.USDT0),
+    tx("0x6666666666666666666666666666666666666666", TOKEN_CONTRACTS.arbitrum.USDT0),
+  ];
+
+  console.log = (...args) => logs.push(args.map(String).join(" "));
+  console.warn = (...args) => logs.push(args.map(String).join(" "));
+
+  try {
+    const instantCalls = [];
+    setEtherscanPace({
+      now: () => 0,
+      sleep: async () => {},
+      fetch: async (url) => {
+        const chainid = new URL(url).searchParams.get("chainid");
+        instantCalls.push(chainid);
+        if (chainid === "42161") throw new Error("arbitrum instant scan ran");
+        return ok({ jsonrpc: "2.0", result: "0x10" });
+      },
+    });
+    const instant = await scanAll(emptyState(), secrets);
+    assert.deepEqual(instantCalls, ["137"]);
+    assert.deepEqual(instant.failures, []);
+    assert.deepEqual(instant.events, []);
+
+    install(dayLogs);
+    logs.length = 0;
+    const hit = await run();
+    assert.equal(hit.failed, false);
+    assert.equal(hit.scanned.complete, true);
+    assert.equal(hit.summary.minted, 5_000_000);
+    assert.equal(hit.summary.burned, 4_500_000);
+    assert.equal(hit.summary.net, 500_000);
+    assert.deepEqual(hit.summary.tokens.USDC, { mint: 2_000_000, burn: 500_000 });
+    assert.deepEqual(hit.summary.tokens.USDT0, { mint: 3_000_000, burn: 4_000_000 });
+    assert.equal(hit.scanned.events.some((event) => event.txHash === "0xusdc-bridge"), true);
+    assert.equal(hit.scanned.events.some((event) => event.txHash === "0xusdt0-oft"), true);
+    assert.equal(hit.scanned.events.some((event) => event.txHash === "0xusdt0-user"), false);
+    assert.equal(hit.scanned.events.some((event) => event.txHash === "0xusdt0-late"), false);
+    assert.equal(dayMarked(hit.state), undefined);
+    assert.equal(hit.note, `arbitrum ${date}: ready.`);
+    assert.equal(calls.every((call) => call.chainid === "42161" && call.hasKey), true);
+    assert.deepEqual(calls.map((call) => call.action), [
+      "eth_blockNumber", "getblocknobytime", "getblocknobytime", "getLogs", "getLogs",
+      "eth_blockNumber", "getblocknobytime", "getblocknobytime", "getLogs",
+      "eth_getTransactionByHash", "eth_getTransactionByHash",
+      "getLogs",
+      "eth_getTransactionByHash", "eth_getTransactionByHash",
+    ]);
+    const logCalls = calls.filter((call) => call.action === "getLogs");
+    assert.deepEqual(logCalls.map((call) => call.address), [
+      TOKEN_CONTRACTS.arbitrum.USDC,
+      TOKEN_CONTRACTS.arbitrum.USDC,
+      TOKEN_CONTRACTS.arbitrum.USDT0,
+      TOKEN_CONTRACTS.arbitrum.USDT0,
+    ]);
+    assert.deepEqual(logCalls.map((call) => call.topic0), [TOPICS.mint, TOPICS.burn, TOPICS.transfer, TOPICS.transfer]);
+    assert.equal(logCalls[2].topic1, `0x${"0".repeat(64)}`);
+    assert.equal(logCalls[3].topic2, `0x${"0".repeat(64)}`);
+    assert.deepEqual(calls.filter((call) => call.action === "eth_getTransactionByHash").map((call) => call.txhash), [
+      "0xusdt0-mint", "0xusdt0-oft", "0xusdt0-burn", "0xusdt0-user",
+    ]);
+    assert.deepEqual(calls.filter((call) => call.action === "getblocknobytime").map((call) => [call.closest, call.timestamp]), [
+      ["after", String(Math.floor(startMs / 1000))],
+      ["before", String(Math.floor((endMs - 1000) / 1000))],
+      ["after", String(Math.floor(startMs / 1000))],
+      ["before", String(Math.floor((endMs - 1000) / 1000))],
+    ]);
+    const caption = buildDailyCaption({ ...hit.summary, date });
+    assert.equal(caption, [
+      "Arbitrum (@arbitrum) stablecoin supply increased by $0.5 million on Dec 2, 2026.",
+      "$5 million was minted and $4.5 million was burned.",
+      "",
+      "USDC: +$1.5 million",
+      "USDT0: -$1 million",
+    ].join("\n"));
+    assert.deepEqual(caption.match(/\(@[A-Za-z0-9_]+\)/g), ["(@arbitrum)"]);
+    const html = renderDailyCardHtml(hit.summary, { tokens: { USDC: "usdc.png", USDT0: "usdt.png" }, chain: "arbitrum.png" });
+    assert.match(html, /label-arbitrum">ARBITRUM/);
+    assert.match(html, /name-arbitrum">Arbitrum/);
+    assert.match(html, />USDT0</);
+    assert.match(DAILY_CARD_CSS, /\.name-arbitrum\{font-weight:600;line-height:1\.2;color:#2d6bf3\}/);
+    assert.match(DAILY_CARD_CSS, /\.label-arbitrum\{color:#2d6bf3\}/);
+
+    install([
+      head, fromBlock, toBlock,
+      ok({ status: "0", message: "No records found", result: [] }),
+      ok({ status: "0", message: "No records found", result: [] }),
+      head, fromBlock, toBlock,
+      ok({ status: "0", message: "No records found", result: [] }),
+      ok({ status: "0", message: "No records found", result: [] }),
+    ]);
+    logs.length = 0;
+    const zeroDay = await run();
+    assert.equal(zeroDay.failed, false);
+    assert.equal(zeroDay.summary, null);
+    assert.deepEqual(zeroDay.scanned.events, []);
+    assert.equal(dayMarked(zeroDay.state).status, "empty");
+    assert.equal(zeroDay.note, `arbitrum ${date}: no treasury mint or burn.`);
+    assert.equal(decideDaily(zeroDay.state, "arbitrum", open, "dry-run").action, "skip");
+    assert.equal(decideDaily(zeroDay.state, "arbitrum", open, "dry-run").reason, "empty");
+    assert.equal(calls.some((call) => call.action === "eth_getTransactionByHash"), false);
+
+    install([
+      ok({ jsonrpc: "2.0", result: "0x10" }),
+      ok({ status: "1", message: "OK", result: "100" }),
+      ok({ status: "1", message: "OK", result: "512" }),
+    ]);
+    logs.length = 0;
+    const behind = await run();
+    assert.equal(behind.failed, false);
+    assert.equal(behind.scanned.complete, false);
+    assert.equal(behind.summary, null);
+    assert.equal(dayMarked(behind.state), undefined);
+    assert.equal(decideDaily(behind.state, "arbitrum", open, "dry-run").action, "scan");
+    assert.equal(calls.some((call) => call.action === "getLogs"), false);
+
+    logs.length = 0;
+    install([limited(), limited(), limited()]);
+    const httpLimited = await run();
+    assertPending(httpLimited);
+    assert.match(httpLimited.error.message, /HTTP 429/);
+    assert.equal(calls.length, 3);
+
+    logs.length = 0;
+    install([
+      ok({ status: "0", message: "NOTOK", result: "Max calls per sec rate limit reached" }),
+      ok({ status: "0", message: "NOTOK", result: "Max calls per sec rate limit reached" }),
+      ok({ status: "0", message: "NOTOK", result: "Max calls per sec rate limit reached" }),
+    ]);
+    const rateLimited = await run();
+    assertPending(rateLimited);
+    assert.match(rateLimited.error.message, /rate limit reached/);
+
+    logs.length = 0;
+    install([
+      head, fromBlock, toBlock,
+      ok({ status: "1", message: "OK", result: { logs: [] } }),
+    ]);
+    const malformed = await run();
+    assertPending(malformed);
+    assert.match(malformed.error.message, /was not a list/);
+
+    logs.length = 0;
+    install([
+      head, fromBlock, toBlock,
+      ok({ status: "1", message: "OK", result: null }),
+    ]);
+    const nullList = await run();
+    assertPending(nullList);
+    assert.match(nullList.error.message, /was not a list/);
+
+    logs.length = 0;
+    install([
+      ...dayLogs.slice(0, 9),
+      ok({ jsonrpc: "2.0", result: null }),
+    ]);
+    const missingTx = await run();
+    assertPending(missingTx);
+    assert.match(missingTx.error.message, /did not return the arbitrum transaction/);
+  } finally {
+    console.log = original.log;
+    console.warn = original.warn;
+    setEtherscanPace();
+  }
 });
