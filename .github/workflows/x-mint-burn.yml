@@ -10,7 +10,7 @@ name: X Mint and burn alerts
 #   ref: main
 #   inputs: { "dry_run": false, "mode": "instant" }
 #
-# Instant mode watches Polygon and Arbitrum only. Ethereum, Solana, and Tron
+# Instant mode watches Polygon only. Ethereum, Solana, Tron, and Arbitrum
 # instant alerts are off. Intended cron-job.org schedule, Europe/Istanbul, every
 # 5 minutes: */5 * * * * with mode instant.
 #
@@ -20,6 +20,7 @@ name: X Mint and burn alerts
 #   ethereum  */15 4-11 * * *   chain ethereum
 #   solana    */15 5-11 * * *   chain solana
 #   tron      */15 6-11 * * *   chain tron
+#   arbitrum  */15 7-11 * * *   chain arbitrum
 # A day already recorded in posted-state.json is skipped. There is no GitHub cron.
 
 on:
@@ -30,7 +31,7 @@ on:
         type: boolean
         default: true
       mode:
-        description: "instant watches Polygon and Arbitrum. daily posts the previous UTC day for one chain."
+        description: "instant watches Polygon. daily posts the previous UTC day for one chain."
         type: choice
         options:
           - instant
@@ -43,6 +44,7 @@ on:
           - ethereum
           - solana
           - tron
+          - arbitrum
           - all
         default: all
 

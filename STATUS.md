@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2026-12-02. Read this and `docs/DESIGN.md` before older history.
+Updated 2026-12-03. Read this and `docs/DESIGN.md` before older history.
 
 ## Live X posts
 
@@ -15,17 +15,15 @@ Updated 2026-12-02. Read this and `docs/DESIGN.md` before older history.
 
 Kod hazır, canlı değil (onay bekliyor). Workflow `.github/workflows/x-mint-burn.yml` (`X Mint and burn alerts`), `workflow_dispatch` only, dry run by default. cron-job.org is not created. No URL in the post. Secrets: `ETHERSCAN_API_KEY`, `TRONGRID_API_KEY`, `HELIUS_API_KEY`. X OAuth secrets are the existing @OnchainVis ones, used only when a live run is requested.
 
-Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute check. Ethereum, Solana, and Tron instant alerts are off. Turn one back on by adding that chain to `INSTANT_CHAINS` in `lib/mint-burn/rules.mjs`.
+Instant alerts (`mode: instant`) run Polygon only on a 5-minute check. Ethereum, Solana, Tron, and Arbitrum instant alerts are off. Turn one back on by adding that chain to `INSTANT_CHAINS` in `lib/mint-burn/rules.mjs`.
 
 | Chain | Token | Instant alert |
 | --- | --- | --- |
 | Polygon | native USDC | >= $10M, unchanged |
-| Arbitrum | native USDC `0xaf88…5831` | >= $10M, same as Polygon |
-| Arbitrum | USDT0 `0xFd08…Cbb9` | >= $10M, Tether Safe only |
-| Ethereum, Solana, Tron | USDC / USDT | off |
+| Ethereum, Solana, Tron, Arbitrum | USDC / USDT / USDT0 | off |
 
-- No Polygon USDT. Only treasury issuance. Bridge mints and burns are excluded (CCTP, Gateway, and the USDT0 OFT contracts). Polygon and Arbitrum post per transaction. There is no site page yet.
-- Daily cards (`mode: daily`) sum the previous UTC day for Ethereum (04:00 TR), Solana (05:00 TR), and Tron (06:00 TR). Solana includes USDC and Tether USDT. No dollar threshold. A day with no treasury mint or burn is not posted. A failed scan retries every 15 minutes until 12:00 TR, then that chain's day is skipped. The same mint-burn `posted-state.json` records the date. cron-job.org jobs are not created.
+- No Polygon USDT. Only treasury issuance. Bridge mints and burns are excluded (CCTP, Gateway, and the USDT0 OFT contracts). Polygon posts per transaction. There is no site page yet.
+- Daily cards (`mode: daily`) sum the previous UTC day for Ethereum (04:00 TR), Solana (05:00 TR), Tron (06:00 TR), and Arbitrum (07:00 TR). Solana includes USDC and Tether USDT. Arbitrum includes native USDC and USDT0 (Tether Safe only). No dollar threshold. A day with no treasury mint or burn is not posted. A failed scan retries every 15 minutes until 12:00 TR, then that chain's day is skipped. The same mint-burn `posted-state.json` records the date. cron-job.org jobs are not created.
 
 ## Schedules
 
@@ -41,13 +39,13 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 
 ## Son yapılanlar
 
+- 2026-12-03: Arbitrum anlık uyarı kapatıldı. Günlük kart 07:00 TR (native USDC + USDT0, eşik yok). Boş gün paylaşılmaz; hatalı tarama günü kapatmaz. Cron yok.
 - 2026-12-02: Günlük Tron mint/burn önce Tronscan, TronGrid yedek. Hatalı, 429 veya boş cevap günü kapatmaz; ertesi tur dener.
 - 2026-12-01: Chain Revenue aylık caption en fazla 3 X etiketi (`Name (@handle)`). Yeni giren varsa lider etiketsiz; yoksa lider ve yükselenler. Bitcoin ve onaysız isim düz. Haftalık aynı.
 - 2026-12-01: ETF günlük/haftalık/aylık caption BTC+ETH net inflow/outflow. Chain Revenue aylık caption toplam, yüzde, lider, iki yükselen, bir yeni. Kısa gün, eksik zincirler top 10 dışındaysa geçer; değer uydurulmaz.
 - 2026-12-01: Günlük mint/burn tek taraflı gün tek cümle (yakım 0 / basım 0). Kart PNG oxipng -o 4 --strip safe; hata olursa orijinal yüklenir.
 - 2026-11-30: Günlük USDC/USDT kartı (ETH 04:00, SOL 05:00, TRON 06:00). Solana USDT, Tether mint yetkisi. Cron yok.
 - 2026-11-30: Ethereum, Solana ve Tron anlık uyarı kapatıldı. Polygon aynı. Arbitrum anlık uyarı eklendi ($10M, native USDC + USDT0). Cron oluşturulmadı.
-- 2026-11-25: mint/burn Solana/Tron bekleme 30->5 dk; tüm kartlar 2x render
 
 ## Sıradakiler
 
@@ -56,7 +54,6 @@ Instant alerts (`mode: instant`) run Polygon and Arbitrum on the same 5-minute c
 - Possible pie-chart card.
 - İçerik fikirleri: USDT/USDC basım uyarıları, VS kıyaslama kartları, Öne Çıkan Hareketler akışı
 - Base/BNB günlük kartları için ücretsiz veri kaynağı (Alchemy free tier aday).
-- Arbitrum eşiğini gerçek veriyle gözden geçir.
 
 ## Known issues
 
