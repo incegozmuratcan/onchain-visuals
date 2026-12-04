@@ -31,7 +31,7 @@ import {
   settleDailyScan,
   shortenHash,
 } from "../lib/mint-burn/rules.mjs";
-import { readSecrets, scanAll, scanDailyChain } from "../lib/mint-burn/sources.mjs";
+import { readSecrets, scanAll, scanDailyChain, scanJobNames } from "../lib/mint-burn/sources.mjs";
 
 const root = process.cwd();
 const outDir = path.resolve(process.env.MINT_BURN_OUT || path.join(root, "artifacts", "x-mint-burn"));
@@ -264,6 +264,21 @@ async function postImage(png, caption) {
 }
 
 async function scan(state) {
+  if (scanJobNames().length === 0) {
+    const mode = liveRequested() ? "live" : "dry-run";
+    writeOutput("render", "false");
+    await mkdir(outDir, { recursive: true });
+    await writeFile(path.join(outDir, "result.json"), `${JSON.stringify({
+      dryRun: mode !== "live",
+      posted: false,
+      scanned: 0,
+      ready: 0,
+      reason: "no_instant_chains",
+      notes: [],
+    }, null, 2)}\n`);
+    console.log("Instant mint/burn has no chains. Nothing to scan.");
+    return state;
+  }
   const secrets = readSecrets();
   if (secrets.missing.length) {
     throw new Error(`Mint/burn scan needs ${secrets.missing.join(", ")}.`);
@@ -376,12 +391,12 @@ async function render(state) {
 function dailyChains() {
   const raw = String(process.env.MINT_BURN_CHAIN || "all").trim().toLowerCase();
   if (!raw || raw === "all") return [...DAILY_CHAINS];
-  if (!DAILY_CHAINS.includes(raw)) throw new Error("Daily mint and burn chain must be ethereum, solana, tron, arbitrum, or all.");
+  if (!DAILY_CHAINS.includes(raw)) throw new Error("Daily mint and burn chain must be ethereum, solana, tron, arbitrum, polygon, or all.");
   return [raw];
 }
 
 function assertDailySecret(chain, secrets) {
-  if ((chain === "ethereum" || chain === "arbitrum") && !secrets.etherscan) throw new Error("Mint/burn scan needs ETHERSCAN_API_KEY.");
+  if ((chain === "ethereum" || chain === "arbitrum" || chain === "polygon") && !secrets.etherscan) throw new Error("Mint/burn scan needs ETHERSCAN_API_KEY.");
   if (chain === "solana" && !secrets.helius) throw new Error("Mint/burn scan needs HELIUS_API_KEY.");
   if (chain === "tron" && !secrets.tron) throw new Error("Mint/burn scan needs TRONGRID_API_KEY.");
 }
