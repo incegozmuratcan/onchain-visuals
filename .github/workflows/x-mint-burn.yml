@@ -4,24 +4,24 @@ name: X Mint and burn alerts
 # writes a 2400×1350 PNG of the 1200×675 card. It does not call X unless dry-run is off and the
 # OAuth 1.0a secrets are present. The post is the image and caption only.
 #
-# cron-job.org is the primary trigger and is not created yet. Do not create
-# a job until the owner says that alert is live.
+# cron-job.org, outside this repo, is the daily trigger. Do not add a GitHub cron.
 #   POST /repos/incegozmuratcan/onchain-visuals/actions/workflows/x-mint-burn.yml/dispatches
 #   ref: main
-#   inputs: { "dry_run": false, "mode": "instant" }
+#   inputs: { "dry_run": false, "mode": "daily", "chain": "polygon" }
 #
-# Instant mode watches Polygon only. Ethereum, Solana, Tron, and Arbitrum
-# instant alerts are off. Intended cron-job.org schedule, Europe/Istanbul, every
-# 5 minutes: */5 * * * * with mode instant.
+# Instant mode has no chains. A run exits successfully and posts nothing.
+# There is no instant schedule.
 #
-# Daily mode posts one previous-UTC-day card per chain. Intended cron-job.org
-# schedules, Europe/Istanbul, every 15 minutes until 11:45, each with dry_run
-# false and mode daily:
-#   ethereum  */15 4-11 * * *   chain ethereum
-#   solana    */15 5-11 * * *   chain solana
-#   tron      */15 6-11 * * *   chain tron
-#   arbitrum  */15 7-11 * * *   chain arbitrum
-# A day already recorded in posted-state.json is skipped. There is no GitHub cron.
+# Daily mode posts one previous-UTC-day card per chain. cron-job.org starts
+# each chain at the Europe/Istanbul time below, then every 15 minutes until
+# 11:45, with dry_run false and mode daily:
+#   ethereum  04:00  chain ethereum
+#   solana    04:30  chain solana
+#   tron      05:00  chain tron
+#   arbitrum  05:30  chain arbitrum
+#   polygon   06:00  chain polygon
+# A day already recorded in posted-state.json is skipped. The first post is
+# the first new daily run. There is no GitHub cron.
 
 on:
   workflow_dispatch:
@@ -31,7 +31,7 @@ on:
         type: boolean
         default: true
       mode:
-        description: "instant watches Polygon. daily posts the previous UTC day for one chain."
+        description: "instant has no chains and does nothing. daily posts the previous UTC day for one chain."
         type: choice
         options:
           - instant
@@ -45,6 +45,7 @@ on:
           - solana
           - tron
           - arbitrum
+          - polygon
           - all
         default: all
 

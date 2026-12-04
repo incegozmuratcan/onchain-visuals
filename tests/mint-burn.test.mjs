@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { mkdtemp, readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { promisify } from "node:util";
 import { importTs } from "./load-ts.mjs";
 import { renderCardHtml, renderDailyCardHtml, APPROVED_CARD_CSS, DAILY_CARD_CSS } from "../lib/mint-burn/card.mjs";
 import { DEFILLAMA_LOGOS, FIXED_LOGOS, planMintBurnLogos } from "../lib/mint-burn/logos.mjs";
@@ -11,6 +15,7 @@ import {
   SOLANA_USDT_TOKEN_ACCOUNT,
   DAILY_CHAINS,
   DAILY_START_HOUR,
+  DAILY_START_MINUTE,
   INSTANT_CHAINS,
   QUIET_MS,
   THRESHOLDS_USD,
@@ -72,7 +77,7 @@ test("thresholds match the approved table and skip Polygon USDT", () => {
   assert.equal(THRESHOLDS_USD.polygon.USDT, undefined);
   assert.equal(THRESHOLDS_USD.arbitrum.USDC, 10_000_000);
   assert.equal(THRESHOLDS_USD.arbitrum.USDT0, 10_000_000);
-  assert.deepEqual([...INSTANT_CHAINS], ["polygon"]);
+  assert.deepEqual([...INSTANT_CHAINS], []);
   const smallArb = {
     chain: "arbitrum", token: "USDC", kind: "mint", amountUsd: 2_000_000, txHash: "0xsmall",
     minter: TREASURY_MINTERS.arbitrum, to: TREASURIES.arbitrum, timestampMs: 1,
@@ -733,7 +738,7 @@ test("a tron failure keeps its cursor, logs a redacted body, and a keyless 429 c
     mode = "isolate";
     install();
     const legacyChains = { chains: new Set(["ethereum", "polygon", "tron", "solana"]) };
-    assert.deepEqual(scanJobNames(), ["polygon-usdc"]);
+    assert.deepEqual(scanJobNames(), []);
     const scanned = await scanAll({
       cursors: {
         "tron-usdt": tronCursor,
@@ -1392,10 +1397,11 @@ test("arbitrum daily sums treasury events and a failed scan stays pending", asyn
   const original = { log: console.log, warn: console.warn };
   let queue = [];
 
-  assert.deepEqual([...DAILY_CHAINS], ["ethereum", "solana", "tron", "arbitrum"]);
-  assert.equal(DAILY_START_HOUR.arbitrum, 7);
-  assert.deepEqual(scanJobNames(), ["polygon-usdc"]);
-  assert.equal(decideDaily(emptyState(), "arbitrum", Date.parse("2026-12-03T03:59:00Z"), "dry-run").action, "wait");
+  assert.deepEqual([...DAILY_CHAINS], ["ethereum", "solana", "tron", "arbitrum", "polygon"]);
+  assert.equal(DAILY_START_HOUR.arbitrum, 5);
+  assert.equal(DAILY_START_MINUTE.arbitrum, 30);
+  assert.deepEqual(scanJobNames(), []);
+  assert.equal(decideDaily(emptyState(), "arbitrum", Date.parse("2026-12-03T02:29:00Z"), "dry-run").action, "wait");
   assert.equal(decideDaily(emptyState(), "arbitrum", open, "dry-run").date, date);
   assert.equal(decideDaily(emptyState(), "arbitrum", Date.parse("2026-12-03T09:00:00Z"), "dry-run").action, "skip-late");
   assert.equal(TOKEN_CONTRACTS.arbitrum.USDC, "0xaf88d065e77c8cc2239327c5edb3a432268e5831");
@@ -1421,11 +1427,11 @@ test("arbitrum daily sums treasury events and a failed scan stays pending", asyn
 
   const workflow = await readFile(new URL("../.github/workflows/x-mint-burn.yml", import.meta.url), "utf8");
   const script = await readFile(new URL("../scripts/x-mint-burn.mjs", import.meta.url), "utf8");
-  assert.match(workflow, /arbitrum\s+\*\/15 7-11 \* \* \*\s+chain arbitrum/);
+  assert.match(workflow, /arbitrum\s+05:30\s+chain arbitrum/);
   assert.match(workflow, /\n {10}- arbitrum\n/);
   assert.doesNotMatch(workflow, /\n\s*schedule:/);
-  assert.match(script, /chain === "ethereum" \|\| chain === "arbitrum"/);
-  assert.match(script, /ethereum, solana, tron, arbitrum, or all/);
+  assert.match(script, /chain === "ethereum" \|\| chain === "arbitrum" \|\| chain === "polygon"/);
+  assert.match(script, /ethereum, solana, tron, arbitrum, polygon, or all/);
 
   function ok(body) {
     return { ok: true, status: 200, headers: { get: () => null }, json: async () => body };
@@ -1543,7 +1549,7 @@ test("arbitrum daily sums treasury events and a failed scan stays pending", asyn
       },
     });
     const instant = await scanAll(emptyState(), secrets);
-    assert.deepEqual(instantCalls, ["137"]);
+    assert.deepEqual(instantCalls, []);
     assert.deepEqual(instant.failures, []);
     assert.deepEqual(instant.events, []);
 
@@ -1687,4 +1693,314 @@ test("arbitrum daily sums treasury events and a failed scan stays pending", asyn
     console.warn = original.warn;
     setEtherscanPace();
   }
+});
+
+test("polygon daily sums native USDC and a failed scan stays pending", async () => {
+  const key = "test-etherscan-key";
+  const date = "2026-12-02";
+  const { startMs, endMs } = utcDayBounds(date);
+  const open = Date.parse("2026-12-03T03:00:00Z");
+  const secrets = { etherscan: key, tron: "tron-key", helius: "helius-key", missing: [] };
+  const bridge = "0x9daf8c91aefae50b9c0e69629d3f6ca40ca3b3fe";
+  const calls = [];
+  const logs = [];
+  const original = { log: console.log, warn: console.warn };
+  let queue = [];
+
+  assert.equal(TOKEN_CONTRACTS.polygon.USDC, "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359");
+  assert.equal(TOKEN_CONTRACTS.polygon.USDT, undefined);
+  assert.equal(DAILY_START_HOUR.polygon, 6);
+  assert.equal(DAILY_START_MINUTE.polygon, 0);
+  assert.equal(decideDaily(emptyState(), "polygon", Date.parse("2026-12-03T02:59:00Z"), "dry-run").action, "wait");
+  assert.equal(decideDaily(emptyState(), "polygon", open, "dry-run").action, "scan");
+  assert.equal(decideDaily(emptyState(), "polygon", open, "dry-run").date, date);
+  assert.equal(decideDaily(emptyState(), "polygon", Date.parse("2026-12-03T09:00:00Z"), "dry-run").action, "skip-late");
+  const clocks = [
+    ["ethereum", 4, 0, "2026-12-03T00:59:00Z", "2026-12-03T01:00:00Z"],
+    ["solana", 4, 30, "2026-12-03T01:29:00Z", "2026-12-03T01:30:00Z"],
+    ["tron", 5, 0, "2026-12-03T01:59:00Z", "2026-12-03T02:00:00Z"],
+    ["arbitrum", 5, 30, "2026-12-03T02:29:00Z", "2026-12-03T02:30:00Z"],
+    ["polygon", 6, 0, "2026-12-03T02:59:00Z", "2026-12-03T03:00:00Z"],
+  ];
+  for (const [chain, hour, minute, before, at] of clocks) {
+    assert.equal(DAILY_START_HOUR[chain], hour, chain);
+    assert.equal(DAILY_START_MINUTE[chain], minute, chain);
+    assert.equal(decideDaily(emptyState(), chain, Date.parse(before), "dry-run").action, "wait", chain);
+    assert.equal(decideDaily(emptyState(), chain, Date.parse(at), "dry-run").action, "scan", chain);
+  }
+
+  const checked = (renderUrl) => ({ renderUrl, byteLength: 20, contentType: "image/png" });
+  const fixedLogo = planMintBurnLogos({
+    dbAvailable: false,
+    approvedUrlBySlug: {},
+    cache: {},
+    images: { [FIXED_LOGOS.polygon]: checked(FIXED_LOGOS.polygon) },
+  }).choices.find((row) => row.slug === "polygon");
+  assert.equal(fixedLogo.name, "Polygon");
+  assert.equal(fixedLogo.source, "fixed");
+  assert.equal(FIXED_LOGOS.polygon, "/logos/mint-burn/polygon.png");
+  const llamaLogo = planMintBurnLogos({
+    dbAvailable: true,
+    approvedUrlBySlug: {},
+    cache: {},
+    images: { [DEFILLAMA_LOGOS.polygon]: checked(DEFILLAMA_LOGOS.polygon) },
+  }).choices.find((row) => row.slug === "polygon");
+  assert.equal(llamaLogo.source, "defillama");
+
+  const workflow = await readFile(new URL("../.github/workflows/x-mint-burn.yml", import.meta.url), "utf8");
+  const script = await readFile(new URL("../scripts/x-mint-burn.mjs", import.meta.url), "utf8");
+  assert.match(workflow, /polygon\s+06:00\s+chain polygon/);
+  assert.match(workflow, /\n {10}- polygon\n/);
+  assert.doesNotMatch(workflow, /\n\s*schedule:/);
+  assert.doesNotMatch(workflow, /\*\/5 \* \* \* \*/);
+  assert.match(script, /no_instant_chains/);
+  assert.match(script, /chain === "polygon"/);
+
+  function ok(body) {
+    return { ok: true, status: 200, headers: { get: () => null }, json: async () => body };
+  }
+
+  function limited() {
+    return { ok: false, status: 429, headers: { get: () => null }, json: async () => ({ message: "rate limit" }) };
+  }
+
+  function logRow(topic, topics, usd, tx, ms) {
+    return {
+      address: TOKEN_CONTRACTS.polygon.USDC,
+      topics: [topic, ...topics],
+      data: padAmount(usd),
+      timeStamp: `0x${Math.floor(ms / 1000).toString(16)}`,
+      transactionHash: tx,
+    };
+  }
+
+  function install(responses) {
+    calls.length = 0;
+    queue = [...responses];
+    setEtherscanPace({
+      now: () => 0,
+      sleep: async () => {},
+      fetch: async (url) => {
+        const parsed = new URL(url);
+        calls.push({
+          chainid: parsed.searchParams.get("chainid"),
+          action: parsed.searchParams.get("action"),
+          address: parsed.searchParams.get("address"),
+          topic0: parsed.searchParams.get("topic0"),
+          timestamp: parsed.searchParams.get("timestamp"),
+          closest: parsed.searchParams.get("closest"),
+          hasKey: parsed.searchParams.get("apikey") === key,
+        });
+        const next = queue.shift();
+        if (!next) throw new Error(`unexpected etherscan call ${calls.length} ${parsed.searchParams.get("action")}`);
+        return next;
+      },
+    });
+  }
+
+  async function run() {
+    const state = emptyState();
+    try {
+      const scanned = await scanDailyChain("polygon", date, secrets);
+      const settled = settleDailyScan(state, "dry-run", "polygon", date, scanned);
+      return { ...settled, failed: false, scanned };
+    } catch (error) {
+      return { state, summary: null, note: "", failed: true, error };
+    }
+  }
+
+  function dayMarked(state) {
+    return state.daily["dry-run"][`polygon:${date}`];
+  }
+
+  function assertPending(result) {
+    assert.equal(result.failed, true);
+    assert.ok(result.error instanceof Error);
+    assert.equal(dayMarked(result.state), undefined);
+    assert.equal(decideDaily(result.state, "polygon", open, "dry-run").action, "scan");
+    const text = `${logs.join("\n")}\n${result.error.message}`;
+    assert.equal(text.includes(key), false, text);
+    assert.equal(calls.every((call) => call.chainid === "137" && call.hasKey), true);
+  }
+
+  const inside = startMs + 60_000;
+  const head = ok({ jsonrpc: "2.0", result: "0x400" });
+  const fromBlock = ok({ status: "1", message: "OK", result: "256" });
+  const toBlock = ok({ status: "1", message: "OK", result: "512" });
+  const usdcMint = logRow(TOPICS.mint, [padAddress(TREASURY_MINTERS.polygon), padAddress(TREASURIES.polygon)], 2_000_000, "0xusdc-mint", inside);
+  const usdcBridge = logRow(TOPICS.mint, [padAddress(bridge), padAddress(TREASURIES.polygon)], 50_000_000, "0xusdc-bridge", inside);
+  const usdcLate = logRow(TOPICS.mint, [padAddress(TREASURY_MINTERS.polygon), padAddress(TREASURIES.polygon)], 9_000_000, "0xusdc-late", endMs);
+  const usdcBurn = logRow(TOPICS.burn, [padAddress(TREASURIES.polygon)], 500_000, "0xusdc-burn", inside);
+
+  console.log = (...args) => logs.push(args.map(String).join(" "));
+  console.warn = (...args) => logs.push(args.map(String).join(" "));
+
+  try {
+    const instantCalls = [];
+    setEtherscanPace({
+      now: () => 0,
+      sleep: async () => {},
+      fetch: async (url) => {
+        instantCalls.push(new URL(url).searchParams.get("chainid"));
+        throw new Error("instant scan ran");
+      },
+    });
+    const instant = await scanAll(emptyState(), secrets);
+    assert.deepEqual(instantCalls, []);
+    assert.deepEqual(instant.failures, []);
+    assert.deepEqual(instant.events, []);
+    assert.deepEqual(instant.cursors, {});
+
+    install([
+      head, fromBlock, toBlock,
+      ok({ status: "1", message: "OK", result: [usdcMint, usdcBridge, usdcLate] }),
+      ok({ status: "1", message: "OK", result: [usdcBurn] }),
+    ]);
+    logs.length = 0;
+    const hit = await run();
+    assert.equal(hit.failed, false);
+    assert.equal(hit.scanned.complete, true);
+    assert.equal(hit.summary.minted, 2_000_000);
+    assert.equal(hit.summary.burned, 500_000);
+    assert.equal(hit.summary.net, 1_500_000);
+    assert.deepEqual(hit.summary.tokens, { USDC: { mint: 2_000_000, burn: 500_000 } });
+    assert.equal(hit.summary.tokens.USDT, undefined);
+    assert.equal(hit.scanned.events.some((event) => event.txHash === "0xusdc-bridge"), true);
+    assert.equal(hit.scanned.events.some((event) => event.txHash === "0xusdc-late"), false);
+    assert.equal(dayMarked(hit.state), undefined);
+    assert.equal(hit.note, `polygon ${date}: ready.`);
+    assert.equal(calls.every((call) => call.chainid === "137" && call.hasKey), true);
+    assert.deepEqual(calls.map((call) => call.action), [
+      "eth_blockNumber", "getblocknobytime", "getblocknobytime", "getLogs", "getLogs",
+    ]);
+    assert.deepEqual(calls.filter((call) => call.action === "getLogs").map((call) => call.address), [
+      TOKEN_CONTRACTS.polygon.USDC,
+      TOKEN_CONTRACTS.polygon.USDC,
+    ]);
+    assert.deepEqual(calls.filter((call) => call.action === "getLogs").map((call) => call.topic0), [TOPICS.mint, TOPICS.burn]);
+    assert.equal(calls.some((call) => call.action === "eth_getTransactionByHash"), false);
+    assert.deepEqual(calls.filter((call) => call.action === "getblocknobytime").map((call) => [call.closest, call.timestamp]), [
+      ["after", String(Math.floor(startMs / 1000))],
+      ["before", String(Math.floor((endMs - 1000) / 1000))],
+    ]);
+    const caption = buildDailyCaption({ ...hit.summary, date });
+    assert.equal(caption, [
+      "Polygon (@0xPolygon) stablecoin supply increased by $1.5 million on Dec 2, 2026.",
+      "$2 million was minted and $0.5 million was burned.",
+      "",
+      "USDC: +$1.5 million",
+    ].join("\n"));
+    assert.deepEqual(caption.match(/\(@[A-Za-z0-9_]+\)/g), ["(@0xPolygon)"]);
+    assert.ok(caption.match(/\(@[A-Za-z0-9_]+\)/g).length <= 3);
+    const html = renderDailyCardHtml(hit.summary, { tokens: { USDC: "usdc.png" }, chain: "polygon.png" });
+    assert.match(html, /label-polygon">POLYGON/);
+    assert.match(html, /name-polygon">Polygon/);
+    assert.match(html, />USDC</);
+    assert.doesNotMatch(html, />USDT/);
+    assert.match(DAILY_CARD_CSS, /\.name-polygon\{font-weight:600;line-height:1\.2;color:#8247E5\}/);
+    assert.match(DAILY_CARD_CSS, /\.label-polygon\{color:#8247E5\}/);
+
+    install([
+      head, fromBlock, toBlock,
+      ok({ status: "0", message: "No records found", result: [] }),
+      ok({ status: "0", message: "No records found", result: [] }),
+    ]);
+    logs.length = 0;
+    const zeroDay = await run();
+    assert.equal(zeroDay.failed, false);
+    assert.equal(zeroDay.summary, null);
+    assert.deepEqual(zeroDay.scanned.events, []);
+    assert.equal(dayMarked(zeroDay.state).status, "empty");
+    assert.equal(zeroDay.note, `polygon ${date}: no treasury mint or burn.`);
+    assert.equal(decideDaily(zeroDay.state, "polygon", open, "dry-run").action, "skip");
+    assert.equal(decideDaily(zeroDay.state, "polygon", open, "dry-run").reason, "empty");
+
+    install([
+      ok({ jsonrpc: "2.0", result: "0x10" }),
+      ok({ status: "1", message: "OK", result: "100" }),
+      ok({ status: "1", message: "OK", result: "512" }),
+    ]);
+    logs.length = 0;
+    const behind = await run();
+    assert.equal(behind.failed, false);
+    assert.equal(behind.scanned.complete, false);
+    assert.equal(behind.summary, null);
+    assert.equal(dayMarked(behind.state), undefined);
+    assert.equal(decideDaily(behind.state, "polygon", open, "dry-run").action, "scan");
+    assert.equal(calls.some((call) => call.action === "getLogs"), false);
+
+    logs.length = 0;
+    install([limited(), limited(), limited()]);
+    const httpLimited = await run();
+    assertPending(httpLimited);
+    assert.match(httpLimited.error.message, /HTTP 429/);
+    assert.equal(calls.length, 3);
+
+    logs.length = 0;
+    install([
+      ok({ status: "0", message: "NOTOK", result: "Max calls per sec rate limit reached" }),
+      ok({ status: "0", message: "NOTOK", result: "Max calls per sec rate limit reached" }),
+      ok({ status: "0", message: "NOTOK", result: "Max calls per sec rate limit reached" }),
+    ]);
+    const rateLimited = await run();
+    assertPending(rateLimited);
+    assert.match(rateLimited.error.message, /rate limit reached/);
+
+    logs.length = 0;
+    install([
+      head, fromBlock, toBlock,
+      ok({ status: "1", message: "OK", result: { logs: [] } }),
+    ]);
+    const malformed = await run();
+    assertPending(malformed);
+    assert.match(malformed.error.message, /was not a list/);
+
+    logs.length = 0;
+    install([
+      head, fromBlock, toBlock,
+      ok({ status: "1", message: "OK", result: null }),
+    ]);
+    const nullList = await run();
+    assertPending(nullList);
+    assert.match(nullList.error.message, /was not a list/);
+
+    logs.length = 0;
+    install([
+      head, fromBlock, toBlock,
+      ok({ status: "1", message: "OK", result: "" }),
+    ]);
+    const emptyShaped = await run();
+    assertPending(emptyShaped);
+    assert.match(emptyShaped.error.message, /was not a list/);
+  } finally {
+    console.log = original.log;
+    console.warn = original.warn;
+    setEtherscanPace();
+  }
+});
+
+test("instant mode with no chains exits successfully", async () => {
+  const execFileAsync = promisify(execFile);
+  const out = await mkdtemp(path.join(tmpdir(), "mint-burn-instant-"));
+  const env = { ...process.env };
+  for (const name of ["ETHERSCAN_API_KEY", "TRONGRID_API_KEY", "TRON_PRO_API_KEY", "HELIUS_API_KEY", "TRONSCAN_API_KEY", "DATABASE_URL"]) {
+    delete env[name];
+  }
+  env.MINT_BURN_MODE = "instant";
+  env.X_DRY_RUN = "true";
+  env.MINT_BURN_OUT = out;
+  env.MINT_BURN_STATE = path.join(out, "posted-state.json");
+  const root = path.resolve(new URL("..", import.meta.url).pathname);
+  const scanned = await execFileAsync(process.execPath, ["scripts/x-mint-burn.mjs", "--scan"], { cwd: root, env });
+  assert.match(scanned.stdout, /Instant mint\/burn has no chains/);
+  assert.equal(scanned.stderr, "");
+  const result = JSON.parse(await readFile(path.join(out, "result.json"), "utf8"));
+  assert.equal(result.reason, "no_instant_chains");
+  assert.equal(result.posted, false);
+  assert.equal(result.ready, 0);
+  assert.equal(result.scanned, 0);
+  const full = await execFileAsync(process.execPath, ["scripts/x-mint-burn.mjs"], { cwd: root, env });
+  assert.match(full.stdout, /Instant mint\/burn has no chains/);
+  assert.match(full.stdout, /No mint or burn is ready to post/);
+  assert.equal(full.stderr, "");
 });
