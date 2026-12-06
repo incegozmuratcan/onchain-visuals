@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import ts from 'typescript';
 import { readFile } from 'node:fs/promises';
+import { importTs } from './load-ts.mjs';
+const week = await importTs('../lib/onchain/btcEthEtfWeek.ts');
 const source = await readFile(new URL('../lib/onchain/sources/farside.ts', import.meta.url), 'utf8');
 const js = ts.transpileModule(source.replace("import { fetchText } from './http';", "const fetchText = async()=>'';"), { compilerOptions:{ module:ts.ModuleKind.ES2022, target:ts.ScriptTarget.ES2022 }}).outputText;
 const mod = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
@@ -126,6 +128,73 @@ test('explicit zero fills an issuer cell, and a dash total does not', () => {
   assert.equal(dashTotal.complete, false);
   assert.equal(dashTotal.totalReady, false);
   assert.deepEqual(dashTotal.missingTickers, []);
+});
+
+test('a committed override fills a missing EZET cell, keeps a real value and the total, and completes the session', () => {
+  const logs = [];
+  const original = console.log;
+  console.log = (...args) => {
+    const line = args.map(String).join(' ');
+    if (line.startsWith('override used:')) logs.push(line);
+    else original(...args);
+  };
+  try {
+    const missing = mod.parseFarsideEtfTable(`<table><tr><th></th><th>ETHA</th><th>EZET</th><th>Total</th></tr><tr><td>02 Dec 2026</td><td>(10.0)</td><td>0.0</td><td>(10.0)</td></tr><tr><td>03 Dec 2026</td><td>(155.3)</td><td>-</td><td>(155.3)</td></tr></table>`, 'ETH');
+    const ezet = missing.rows.find((row) => row.date === '2026-12-03' && row.ticker === 'EZET');
+    const total = missing.rows.find((row) => row.date === '2026-12-03' && row.isTotal);
+    assert.equal(ezet.flowUsd, 0);
+    assert.equal(ezet.rawValue, '0');
+    assert.equal(total.flowUsd, -155_300_000);
+    const session = mod.assessLatestEtfSession(missing.rows);
+    assert.equal(session.date, '2026-12-03');
+    assert.equal(session.complete, true);
+    assert.equal(session.totalReady, true);
+    assert.deepEqual(session.missingTickers, []);
+    const sessions = mod.assessEtfSessions(missing.rows);
+    assert.equal(sessions.find((row) => row.date === '2026-12-03').complete, true);
+    assert.equal(week.dayFill(missing.rows, '2026-12-03'), 'complete');
+    assert.deepEqual(logs, ['override used: ETH ezet 2026-12-03 = 0']);
+
+    const printed = mod.parseFarsideEtfTable(`<table><tr><th></th><th>ETHA</th><th>EZET</th><th>Total</th></tr><tr><td>03 Dec 2026</td><td>(155.3)</td><td>4.2</td><td>(151.1)</td></tr></table>`, 'ETH');
+    assert.equal(printed.rows.find((row) => row.ticker === 'EZET').flowUsd, 4_200_000);
+    assert.equal(printed.rows.find((row) => row.isTotal).flowUsd, -151_100_000);
+    assert.equal(mod.assessLatestEtfSession(printed.rows).complete, true);
+    assert.deepEqual(logs, ['override used: ETH ezet 2026-12-03 = 0']);
+  } finally {
+    console.log = original;
+  }
+});
+
+test('overrides fill only a dash or blank on a printed day and recompute a missing total', () => {
+  const logs = [];
+  const rows = mod.parseFarsideEtfTable(`<table><tr><th>Date</th><th>IBIT</th><th>FBTC</th><th>Total</th></tr><tr><td>02 Nov 2026</td><td>1.0</td><td></td><td>9.0</td></tr><tr><td>03 Nov 2026</td><td>2.0</td><td>-</td><td>-</td></tr><tr><td>04 Nov 2026</td><td>5.0</td><td>1.5</td><td>6.5</td></tr><tr><td>05 Nov 2026</td><td>-</td><td>-</td><td>0.0</td></tr><tr><td>06 Nov 2026</td><td>1.0</td><td>Pending</td><td>1.0</td></tr></table>`, 'BTC').rows;
+  const overrides = {
+    BTC: {
+      '2026-11-02': { fbtc: 0 },
+      '2026-11-03': { fbtc: 3 },
+      '2026-11-04': { fbtc: 9 },
+      '2026-11-05': { fbtc: 0 },
+      '2026-11-06': { fbtc: 0 },
+    },
+    ETH: {},
+  };
+  mod.applyFarsideOverrides(rows, 'BTC', overrides, (line) => logs.push(line));
+  assert.equal(rows.find((row) => row.date === '2026-11-02' && row.ticker === 'FBTC').flowUsd, 0);
+  assert.equal(rows.find((row) => row.date === '2026-11-02' && row.isTotal).flowUsd, 9_000_000);
+  assert.equal(rows.find((row) => row.date === '2026-11-03' && row.ticker === 'FBTC').flowUsd, 3_000_000);
+  assert.equal(rows.find((row) => row.date === '2026-11-03' && row.isTotal).flowUsd, 5_000_000);
+  assert.equal(rows.find((row) => row.date === '2026-11-04' && row.ticker === 'FBTC').flowUsd, 1_500_000);
+  assert.equal(rows.find((row) => row.date === '2026-11-05' && row.ticker === 'FBTC').flowUsd, null);
+  assert.equal(rows.find((row) => row.date === '2026-11-06' && row.ticker === 'FBTC').flowUsd, null);
+  assert.deepEqual(logs, [
+    'override used: BTC fbtc 2026-11-02 = 0',
+    'override used: BTC fbtc 2026-11-03 = 3',
+  ]);
+  const sessions = mod.assessEtfSessions(rows);
+  assert.equal(sessions.find((row) => row.date === '2026-11-02').complete, true);
+  assert.equal(sessions.find((row) => row.date === '2026-11-03').complete, true);
+  assert.equal(sessions.find((row) => row.date === '2026-11-06').complete, false);
+  assert.equal(sessions.find((row) => row.date === '2026-11-05'), undefined);
 });
 
 test('Farside parser falls back across tables and rejects invalid HTML without fake rows', () => {

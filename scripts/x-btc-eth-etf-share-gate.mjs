@@ -1,6 +1,8 @@
 /**
  * Skip rules for the combined BTC+ETH ETF daily X share.
  * A dash, blank, or missing issuer cell is incomplete. Explicit 0 is filled.
+ * parseFarsideEtfTable fills a '-' or blank from data/farside-overrides.json
+ * before this gate. A number Farside printed is never replaced.
  * A recorded live post blocks every later run of that date. A recorded dry-run
  * blocks later dry-runs only, so a same-day live post can still go out.
  */

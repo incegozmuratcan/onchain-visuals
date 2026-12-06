@@ -9,7 +9,9 @@
  *
  * The share runs only when every NYSE trading day of the previous Istanbul
  * calendar month has a total and issuer numbers in both the BTC and ETH
- * Farside tables. An incomplete month exits 0 without posting. A month
+ * Farside tables. Those rows already include a '-' or blank cell filled from
+ * data/farside-overrides.json. A number Farside printed is kept. An incomplete
+ * month exits 0 without posting. A month
  * already recorded in posted-state.json is not posted again.
  *
  * --preview=single-day-week renders May 2026 (Friday May 1 plus Memorial Day).
