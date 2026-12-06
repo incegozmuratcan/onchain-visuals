@@ -1,6 +1,8 @@
 /**
  * Skip rules for the combined BTC+ETH ETF daily X share.
  * A dash, blank, or missing issuer cell is incomplete. Explicit 0 is filled.
+ * parseFarsideEtfTable fills a '-' or blank from data/farside-overrides.json
+ * before this gate. A number Farside printed is never replaced.
  * A recorded live post blocks every later run of that date. A recorded dry-run
  * blocks later dry-runs only, so a same-day live post can still go out.
  */
@@ -8,6 +10,20 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Sessions that must never be posted. Daily post state is the Actions
+ * artifact `btc-eth-etf-daily`, restored into artifacts/ on each run, not a
+ * file in the repo. The weekly job calls this same selector: a skipped date
+ * is not a due daily, so it does not hold the weekly card.
+ */
+export const DAILY_SKIP_DATES = ["2026-12-03", "2026-12-04"];
+
+function dailySkipSet(skipDates) {
+  const source = skipDates === undefined ? DAILY_SKIP_DATES : skipDates;
+  const list = Array.isArray(source) ? source : [];
+  return new Set(list.map((date) => String(date)).filter((date) => DATE.test(date)));
+}
 
 function tickerList(tickers) {
   const list = Array.isArray(tickers) ? tickers : [];
@@ -41,13 +57,16 @@ export function blockingPosts(posts, dryRun) {
  * first, the older unready dates are skipped for good. With no posted
  * history, only the latest started session is eligible, so a first run does
  * not walk back through the archive. `today` is the America/New_York date.
+ * Dates in DAILY_SKIP_DATES are left unposted. Pass `skipDates` to replace
+ * that list; an empty array posts every ready session.
  */
-export function selectDailyEtfSession({ btcSessions, ethSessions, dryRun, posts, today, isTradingDay }) {
+export function selectDailyEtfSession({ btcSessions, ethSessions, dryRun, posts, today, isTradingDay, skipDates }) {
   const tradingDay = typeof isTradingDay === "function" ? isTradingDay : () => true;
+  const skip = dailySkipSet(skipDates);
   const btcByDate = sessionByDate(btcSessions);
   const ethByDate = sessionByDate(ethSessions);
   const dates = [...new Set([...btcByDate.keys(), ...ethByDate.keys()])]
-    .filter((date) => (!today || date <= today) && tradingDay(date))
+    .filter((date) => (!today || date <= today) && tradingDay(date) && !skip.has(date))
     .sort();
   const rows = dates.map((date) => ({
     date,

@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { fetchText } from './http';
 import type { SourceResult } from '../types';
 
@@ -167,7 +170,8 @@ const emptySession: EtfSessionFill = { date: null, complete: false, missingTicke
 /**
  * One session row. Expected tickers are the cells on this date plus the
  * previous row, so a column Farside dropped still counts as missing.
- * Explicit 0 is filled. A dash, blank, or missing cell is not.
+ * Explicit 0 is filled. A dash, blank, or missing cell is not, unless
+ * applyFarsideOverrides already filled that '-' or blank.
  */
 export function assessEtfSession(rows: EtfFlowRow[], date: string, previous: string | null): EtfSessionFill {
   const latest = issuersOn(rows, date);
@@ -217,9 +221,119 @@ export function assessLatestEtfSession(rows: EtfFlowRow[]): EtfSessionFill {
   return assessEtfSession(rows, dates[index], index > 0 ? dates[index - 1] : null);
 }
 
+export type FarsideOverrides = Record<EtfAsset, Record<string, Record<string, number>>>;
+
+function emptyOverrides(): FarsideOverrides {
+  return { BTC: {}, ETH: {} };
+}
+
+function sanitizeOverrides(parsed: unknown): FarsideOverrides {
+  const out = emptyOverrides();
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return out;
+  const source = parsed as Record<string, unknown>;
+  for (const asset of ['BTC', 'ETH'] as const) {
+    const days = source[asset];
+    if (!days || typeof days !== 'object' || Array.isArray(days)) continue;
+    for (const [date, cells] of Object.entries(days)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !cells || typeof cells !== 'object' || Array.isArray(cells)) continue;
+      const day: Record<string, number> = {};
+      for (const [ticker, value] of Object.entries(cells)) {
+        if (!ticker || ticker.startsWith('_')) continue;
+        if (typeof value !== 'number' || !Number.isFinite(value)) continue;
+        day[ticker.toLowerCase()] = value;
+      }
+      if (Object.keys(day).length) out[asset][date] = day;
+    }
+  }
+  return out;
+}
+
+let cachedOverrides: FarsideOverrides | null = null;
+
+function overrideFiles(): string[] {
+  const files: string[] = [];
+  try {
+    const here = fileURLToPath(import.meta.url);
+    files.push(join(dirname(here), '..', '..', '..', 'data', 'farside-overrides.json'));
+  } catch {
+    // Unit tests load this module from a data: URL, which has no file path.
+  }
+  files.push(join(process.cwd(), 'data', 'farside-overrides.json'));
+  let dir = process.cwd();
+  for (let depth = 0; depth < 4; depth += 1) {
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+    files.push(join(dir, 'data', 'farside-overrides.json'));
+  }
+  return files;
+}
+
+function loadFarsideOverrides(): FarsideOverrides {
+  if (cachedOverrides) return cachedOverrides;
+  for (const file of overrideFiles()) {
+    try {
+      if (!existsSync(file)) continue;
+      cachedOverrides = sanitizeOverrides(JSON.parse(readFileSync(file, 'utf8')));
+      return cachedOverrides;
+    } catch {
+      // Try the next candidate. A missing file leaves the parsed cells unchanged.
+    }
+  }
+  cachedOverrides = emptyOverrides();
+  return cachedOverrides;
+}
+
+function isDashOrBlank(raw: string) {
+  const text = decode(raw).trim();
+  return text === '' || /^[-–—]$/.test(text);
+}
+
+/**
+ * Fill issuer cells Farside left as '-' or blank. Values in the override file
+ * are US$ millions. A printed number, including an explicit 0, is kept. The
+ * total is recomputed only when Farside did not print one and every issuer
+ * cell is numeric after the fill. A dash-only shell is left alone so it does
+ * not become a session. Daily, weekly, and monthly gates all read these rows.
+ */
+export function applyFarsideOverrides(
+  rows: EtfFlowRow[],
+  asset: EtfAsset,
+  overrides: FarsideOverrides = loadFarsideOverrides(),
+  log: (line: string) => void = console.log,
+): EtfFlowRow[] {
+  const days = overrides?.[asset] || {};
+  const printed = new Set<string>();
+  for (const row of rows) {
+    if (row.asset === asset && !row.isTotal && finiteFlow(row.flowUsd)) printed.add(row.date);
+  }
+  const touched = new Set<string>();
+  for (const row of rows) {
+    if (row.isTotal || row.asset !== asset || !printed.has(row.date)) continue;
+    const millions = days[row.date]?.[row.ticker.toLowerCase()];
+    if (typeof millions !== 'number' || !Number.isFinite(millions)) continue;
+    if (finiteFlow(row.flowUsd) || !isDashOrBlank(row.rawValue)) continue;
+    row.flowUsd = millions * 1_000_000;
+    row.rawValue = String(millions);
+    touched.add(row.date);
+    log(`override used: ${asset} ${row.ticker.toLowerCase()} ${row.date} = ${millions}`);
+  }
+  for (const date of touched) {
+    const total = rows.find((row) => row.asset === asset && row.date === date && row.isTotal);
+    if (!total || finiteFlow(total.flowUsd)) continue;
+    const issuers = rows.filter((row) => row.asset === asset && row.date === date && !row.isTotal);
+    if (!issuers.length || issuers.some((row) => !finiteFlow(row.flowUsd))) continue;
+    const sum = issuers.reduce((acc, row) => acc + Number(row.flowUsd), 0);
+    total.flowUsd = sum;
+    total.rawValue = String(sum / 1_000_000);
+  }
+  return rows;
+}
+
 export function parseFarsideEtfTable(html: string, asset: EtfAsset): { rows: EtfFlowRow[]; warnings: string[] } {
   const parsed = splitTables(html).map((table, index) => parseSingleTable(table, asset, index)).sort((a, b) => b.score - a.score)[0];
   if (!parsed || !parsed.rows.length) return { rows: [], warnings: ['ETF table not found in Farside HTML.'] };
+  applyFarsideOverrides(parsed.rows, asset);
   const validValues = parsed.rows.filter((r) => r.flowUsd != null).length;
   const totalValues = parsed.rows.filter((r) => r.isTotal && r.flowUsd != null).length;
   const warnings = [...parsed.warnings];

@@ -1,0 +1,9 @@
+{
+  "_comment": "Each entry must be backed by independent sources. Values are US$ millions. Applied only when Farside's cell is '-' or blank. A real Farside value always wins.",
+  "ETH": {
+    "2026-12-03": {
+      "ezet": 0
+    }
+  },
+  "BTC": {}
+}

@@ -14,7 +14,9 @@
  * Each run posts at most one session: the oldest NYSE session that is newer
  * than the latest date in posted-state.json and is fully filled on both BTC
  * and ETH. Every issuer cell must be a real number or an explicit 0. A dash,
- * blank, or missing cell is incomplete. A trailing row of only dashes is
+ * blank, or missing cell is incomplete unless data/farside-overrides.json
+ * filled that '-' or blank before the check. A number Farside printed is kept.
+ * A trailing row of only dashes is
  * Farside's empty next-day shell and is not a session. An unready session
  * exits 0 so the next pass can retry it. If a newer session is fully ready
  * while an older one is still unready, the older one is skipped for good.

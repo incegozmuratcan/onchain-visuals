@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2026-12-04. Read this and `docs/DESIGN.md` before older history.
+Updated 2026-12-06. Read this and `docs/DESIGN.md` before older history.
 
 ## Live X posts
 
@@ -34,6 +34,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
+- 2026-12-06: Farside '-' veya boş hücre data/farside-overrides.json ile dolar (ETH EZET 2026-12-03 = 0). Günlük kart 3 ve 4 Aralık'ı paylaşmaz; haftalık o haftayı paylaşabilir. Gerçek değer kazanır.
 - 2026-12-04: Polygon mint/burn günlük karta alındı (06:00 TR, native USDC). Anlık uyarı kapalı. Saatler: ETH 04:00, Solana 04:30, Tron 05:00, Arbitrum 05:30, Polygon 06:00 (cron-job.org).
 - 2026-12-03: Arbitrum mint/burn günlük karta alındı (07:00 TR, native USDC ve USDT0). Anlık uyarı yalnız Polygon. Cron oluşturulmadı.
 - 2026-12-02: Günlük Tron mint/burn önce Tronscan, TronGrid yedek. Hatalı, 429 veya boş cevap günü kapatmaz; ertesi tur dener.
@@ -54,8 +55,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 - Chain Revenue gate: a missing previous-day top-10 chain blocks only when that chain had revenue on all 3 prior days. The 20:00 Europe/Istanbul waiver is that day's own run day (the UTC date plus one day), so older days in a weekly or monthly check are waived any time. Before 20:00 TR on the next day, the daily still blocks for a stable missing chain. A missing tron, ethereum, or solana still blocks. A day under 95% of the median count still passes when every chain that reported on the prior 3 days and is missing that day is outside the previous top 10. Those chains are left out, not estimated. A missing top-10 chain still fails the count check.
 - Farside returns 403 from Vercel, so the ETH ETF, ETF monthly, BTC-vs-ETH, and issuer monthly site pages fail there. The X jobs fetch Farside from GitHub Actions. Node `fetch` is also blocked on some hosts; `curl` from those hosts worked.
-- DefiLlama `/cexs` field change breaks `cex-transparency` (`fetchCexTransparency` reads `json.cexs`).
-- DefiLlama derivatives returns 402, so `perp-protocol-volume-oi` fails.
+- DefiLlama `/cexs` field change breaks `cex-transparency` (`fetchCexTransparency` reads `json.cexs`). DefiLlama derivatives returns 402, so `perp-protocol-volume-oi` fails.
 
 ## Owner-only to-dos
 
@@ -72,10 +72,9 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 - Check chain logos before a card ships.
 - Anything posted on X also goes on the site. The X account is the site's portfolio.
 - Stay lean: read `STATUS.md` and `docs/DESIGN.md` instead of long history. Update `STATUS.md` at the end of each task.
-- Use APIs/connectors first, browser as little as possible.
-- cron-job.org and other services are managed via API/connectors; minimize browser use.
+- Use APIs/connectors first, browser as little as possible. cron-job.org and other services are managed via API/connectors.
 - Don't choose the model or its settings; by default the owner's Cursor settings are used. If a complex multi-file task needs High effort, ask the owner before launching, and launch with High only after approval. Cloud agents are started without model or model_params. Cloud ajanlar model/model_params verilmeden başlatılır.
-- Aynı adım 2 kez hata verirse dur ve neyin takıldığını söyle.
-- Bot devrinde ~300 kelimelik devir notu yazılır.
+- 2 kez hata → dur: aynı adım 2 kez hata verirse dur ve neyin takıldığını söyle.
+- Bot devrinde ~300 kelimelik devir notu (handoff) yazılır.
 - Captions are in English. The English must be correct and natural first, then X's translate button must give a good Turkish translation. Show the owner the Turkish meaning of any proposed English text.
 - cron-job.org API: api.cron-job.org, key in env CRONJOB_API_KEY (never print it).

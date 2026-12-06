@@ -9,7 +9,9 @@
  *
  * The share runs Sunday through Tuesday (Europe/Istanbul) for the previous
  * Mon–Fri week, and only when every NYSE trading day of that week has a
- * total and issuer numbers in both Farside tables. An incomplete week exits
+ * total and issuer numbers in both Farside tables. Those rows already include
+ * a '-' or blank cell filled from data/farside-overrides.json. A number
+ * Farside printed is kept. An incomplete week exits
  * 0 so a later pass in the window can retry. A week already recorded in
  * posted-state.json is not posted again. If a daily post is due, this run
  * waits so the daily goes out first. A week is not posted once the following

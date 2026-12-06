@@ -4,6 +4,7 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { decideEtfShare, selectDailyEtfSession, readPostState, recordShare } from "../scripts/x-btc-eth-etf-share-gate.mjs";
+import { decideWeeklyEtfShare } from "../scripts/x-btc-eth-etf-weekly-gate.mjs";
 
 function fill(date, overrides = {}) {
   return {
@@ -202,6 +203,77 @@ test("an unready session is retried, and a holiday is not the session", () => {
   });
   assert.equal(afterHoliday.proceed, true);
   assert.equal(afterHoliday.date, "2026-11-27");
+});
+
+test("2026-12-03 and 2026-12-04 are never the daily post, and that does not hold the weekly", () => {
+  const posted = [{ date: "2026-12-02", mode: "live", at: "2026-12-03T05:40:00.000Z" }];
+  const held = selectDailyEtfSession({
+    btcSessions: [session("2026-12-02", true), session("2026-12-03", true), session("2026-12-04", true)],
+    ethSessions: [session("2026-12-02", true), session("2026-12-03", true), session("2026-12-04", true)],
+    dryRun: false,
+    posts: posted,
+    today: "2026-12-06",
+  });
+  assert.equal(held.proceed, false);
+  assert.equal(held.reason, "no_new_session");
+  assert.equal(held.date, "2026-12-02");
+
+  const fridayAfter = selectDailyEtfSession({
+    btcSessions: [
+      session("2026-12-02", true),
+      session("2026-12-03", true),
+      session("2026-12-04", true),
+      session("2026-12-05", true),
+    ],
+    ethSessions: [
+      session("2026-12-02", true),
+      session("2026-12-03", true),
+      session("2026-12-04", true),
+      session("2026-12-05", true),
+    ],
+    dryRun: false,
+    posts: posted,
+    today: "2026-12-06",
+  });
+  assert.equal(fridayAfter.proceed, true);
+  assert.equal(fridayAfter.date, "2026-12-05");
+
+  const next = selectDailyEtfSession({
+    btcSessions: [
+      session("2026-12-02", true),
+      session("2026-12-03", true),
+      session("2026-12-04", true),
+      session("2026-12-07", true),
+    ],
+    ethSessions: [
+      session("2026-12-02", true),
+      session("2026-12-03", true),
+      session("2026-12-04", true),
+      session("2026-12-07", true),
+    ],
+    dryRun: false,
+    posts: posted,
+    today: "2026-12-08",
+  });
+  assert.equal(next.proceed, true);
+  assert.equal(next.date, "2026-12-07");
+  assert.deepEqual(next.skippedDates, []);
+
+  const sunday = new Date("2026-12-06T10:00:00.000Z");
+  const weekly = decideWeeklyEtfShare({
+    week: {
+      complete: true,
+      weekStart: "2026-11-30",
+      tradingDays: ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"],
+      message: "Sharing ETF week 2026-11-30–2026-12-04.",
+    },
+    dryRun: false,
+    posts: [],
+    now: sunday,
+    dailyDue: held.proceed,
+  });
+  assert.equal(weekly.proceed, true);
+  assert.equal(weekly.date, "2026-11-30");
 });
 
 test("share state round-trips the ETF date and mode", async () => {
