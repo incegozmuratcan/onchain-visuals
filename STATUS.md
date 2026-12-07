@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2026-12-06. Read this and `docs/DESIGN.md` before older history.
+Updated 2026-12-07. Read this and `docs/DESIGN.md` before older history.
 
 ## Live X posts
 
@@ -13,12 +13,12 @@ Updated 2026-12-06. Read this and `docs/DESIGN.md` before older history.
 
 ## Mint / Burn alerts
 
-Kod hazır, canlı değil (onay bekliyor). Workflow `.github/workflows/x-mint-burn.yml` (`X Mint and burn alerts`), `workflow_dispatch` only, dry run by default. Daily schedules are triggered from cron-job.org (outside the repo). No URL in the post. Secrets: `ETHERSCAN_API_KEY`, `TRONGRID_API_KEY`, `HELIUS_API_KEY`. X OAuth secrets are the existing @OnchainVis ones, used only when a live run is requested.
+Kod hazır, canlı değil (onay bekliyor). Workflow `.github/workflows/x-mint-burn.yml` (`X Mint and burn alerts`), `workflow_dispatch` only, dry run by default. The five daily cron-job.org jobs (8980126, 8980130, 8980127, 9001163, 9011820) were disabled on 2026-12-07. A single multi-chain daily card will replace them. No URL in the post. Secrets: `ETHERSCAN_API_KEY`, `TRONGRID_API_KEY`, `HELIUS_API_KEY`. X OAuth secrets are the existing @OnchainVis ones, used only when a live run is requested.
 
 Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rules.mjs` is empty, so an instant run does nothing and exits successfully. Add a chain there to turn that alert back on. There is no GitHub schedule for instant mode.
 
 - No Polygon USDT. Only treasury issuance. Bridge mints and burns are excluded (CCTP, Gateway, and the USDT0 OFT contracts). There is no site page yet.
-- Daily cards (`mode: daily`) sum the previous UTC day. Europe/Istanbul, from cron-job.org: Ethereum 04:00, Solana 04:30, Tron 05:00, Arbitrum 05:30, Polygon 06:00. Then every 15 minutes until 12:00 TR. Solana includes USDC and Tether USDT. Arbitrum includes native USDC (`0xaf88…5831`) and USDT0 (`0xFd08…Cbb9`, Tether Safe only). Polygon includes native USDC (`0x3c49…3359`) only. No dollar threshold. A day with no treasury mint or burn is not posted. A failed, rate-limited, malformed, or empty-shaped scan leaves the day pending. The same mint-burn `posted-state.json` records the date. No backfill: the first post is the first new daily run.
+- Daily cards (`mode: daily`) sum the previous UTC day when a live run is requested. They are not scheduled. The disabled jobs were Ethereum, Solana, Tron, Arbitrum, and Polygon. Solana includes USDC and Tether USDT. Arbitrum includes native USDC (`0xaf88…5831`) and USDT0 (`0xFd08…Cbb9`, Tether Safe only). Polygon includes native USDC (`0x3c49…3359`) only. No dollar threshold. A day with no treasury mint or burn is not posted. A failed, rate-limited, malformed, or empty-shaped scan leaves the day pending. The same mint-burn `posted-state.json` records the date. No backfill: the first post is the first new daily run.
 
 ## Schedules
 
@@ -34,17 +34,17 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
+- 2026-12-07: Avrupa kripto ETP kayıtçısı. 24 Kasım'dan NAV dolduruldu. Akışlar USD (ECB). X'e gitmez.
 - 2026-12-06: Farside '-' veya boş hücre data/farside-overrides.json ile dolar (ETH EZET 2026-12-03 = 0). Günlük kart 3 ve 4 Aralık'ı paylaşmaz; haftalık o haftayı paylaşabilir. Gerçek değer kazanır.
 - 2026-12-04: Polygon mint/burn günlük karta alındı (06:00 TR, native USDC). Anlık uyarı kapalı. Saatler: ETH 04:00, Solana 04:30, Tron 05:00, Arbitrum 05:30, Polygon 06:00 (cron-job.org).
 - 2026-12-03: Arbitrum mint/burn günlük karta alındı (07:00 TR, native USDC ve USDT0). Anlık uyarı yalnız Polygon. Cron oluşturulmadı.
-- 2026-12-02: Günlük Tron mint/burn önce Tronscan, TronGrid yedek. Hatalı, 429 veya boş cevap günü kapatmaz; ertesi tur dener.
 - 2026-12-01: Chain Revenue aylık caption en fazla 3 X etiketi (`Name (@handle)`). Yeni giren varsa lider etiketsiz; yoksa lider ve yükselenler. Bitcoin ve onaysız isim düz. Haftalık aynı.
 - 2026-12-01: ETF günlük/haftalık/aylık caption BTC+ETH net inflow/outflow. Chain Revenue aylık caption toplam, yüzde, lider, iki yükselen, bir yeni. Kısa gün, eksik zincirler top 10 dışındaysa geçer; değer uydurulmaz.
 - 2026-12-01: Günlük mint/burn tek taraflı gün tek cümle (yakım 0 / basım 0). Kart PNG oxipng -o 4 --strip safe; hata olursa orijinal yüklenir.
-- 2026-11-30: Günlük USDC/USDT kartı (ETH 04:00, SOL 05:00, TRON 06:00). Solana USDT, Tether mint yetkisi. Cron yok.
 
 ## Sıradakiler
 
+- Haftalık Avrupa ETP kartı (21Shares, VanEck, Bitwise), ilk kart 22 Aralık
 - X bio and banner for @OnchainVis. The banner tagline is cut on mobile, and the title font should match the cards' bold sans-serif (Inter, weight 900).
 - Fix the Farside 403, DefiLlama `/cexs`, and derivatives 402 sources.
 - Possible pie-chart card.

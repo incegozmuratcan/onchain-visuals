@@ -1,0 +1,33 @@
+{
+  "nav_date": "2026-11-29",
+  "funds": [
+    {
+      "issuer": "vaneck",
+      "ticker": "VETH",
+      "name": "VanEck Ethereum ETN",
+      "isin": "DE000A3GPSP7",
+      "currency": "USD",
+      "nav_per_share": 10.2396,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-11-29",
+      "units_date": null,
+      "fetched_at": "2026-12-07T20:29:06.806Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VSOL",
+      "name": "VanEck Solana ETN",
+      "isin": "DE000A3GSUD3",
+      "currency": "USD",
+      "nav_per_share": 4.096,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-11-29",
+      "units_date": null,
+      "fetched_at": "2026-12-07T20:29:06.806Z",
+      "flags": []
+    }
+  ]
+}

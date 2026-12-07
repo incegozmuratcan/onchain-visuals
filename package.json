@@ -30,6 +30,9 @@
     "x:chain-stablecoin-supply-weekly": "node scripts/x-stablecoin-supply-period.mjs weekly",
     "x:chain-stablecoin-supply-monthly": "node scripts/x-stablecoin-supply-period.mjs monthly",
     "x:mint-burn": "node scripts/x-mint-burn.mjs",
+    "etp:probe": "node scripts/etp/probe.mjs",
+    "etp:snapshot": "node scripts/etp/snapshot.mjs",
+    "etp:flows": "node scripts/etp/flows.mjs",
     "preview:mint-burn": "node scripts/preview-mint-burn-cards.mjs",
     "preview:mint-burn-daily": "node scripts/preview-daily-mint-burn-cards.mjs"
   },
