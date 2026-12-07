@@ -1016,11 +1016,11 @@
       "isin": "DE000A3GSUD3",
       "currency": "USD",
       "nav_per_share": 3.4425,
-      "units_outstanding": null,
-      "aum": null,
+      "units_outstanding": 11165000,
+      "aum": 38435512.5,
       "nav_date": "2026-12-07",
-      "units_date": null,
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "units_date": "2026-12-07",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     }
   ]

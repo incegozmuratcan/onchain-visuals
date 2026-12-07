@@ -34,7 +34,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
-- 2026-12-07: Avrupa kripto ETP kayıtçısı (21Shares, VanEck, Bitwise). NAV günü `data/etp` dosyasına yazılır. X'e gitmez.
+- 2026-12-07: Avrupa kripto ETP kayıtçısı. 24 Kasım'dan NAV dolduruldu. Akışlar USD (ECB). X'e gitmez.
 - 2026-12-06: Farside '-' veya boş hücre data/farside-overrides.json ile dolar (ETH EZET 2026-12-03 = 0). Günlük kart 3 ve 4 Aralık'ı paylaşmaz; haftalık o haftayı paylaşabilir. Gerçek değer kazanır.
 - 2026-12-04: Polygon mint/burn günlük karta alındı (06:00 TR, native USDC). Anlık uyarı kapalı. Saatler: ETH 04:00, Solana 04:30, Tron 05:00, Arbitrum 05:30, Polygon 06:00 (cron-job.org).
 - 2026-12-03: Arbitrum mint/burn günlük karta alındı (07:00 TR, native USDC ve USDT0). Anlık uyarı yalnız Polygon. Cron oluşturulmadı.

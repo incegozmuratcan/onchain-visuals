@@ -890,11 +890,11 @@
       "isin": "DE000A3GV1T7",
       "currency": "USD",
       "nav_per_share": 0.666,
-      "units_outstanding": null,
-      "aum": null,
+      "units_outstanding": 9433000,
+      "aum": 6282378,
       "nav_date": "2026-12-02",
-      "units_date": null,
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "units_date": "2026-12-02",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {
@@ -918,11 +918,25 @@
       "isin": "DE000A3GSUC5",
       "currency": "USD",
       "nav_per_share": 0.203,
-      "units_outstanding": null,
-      "aum": null,
+      "units_outstanding": 5156000,
+      "aum": 1046668.0000000001,
       "nav_date": "2026-12-02",
-      "units_date": null,
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "units_date": "2026-12-02",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VETH",
+      "name": "VanEck Ethereum ETN",
+      "isin": "DE000A3GPSP7",
+      "currency": "USD",
+      "nav_per_share": 10.0311,
+      "units_outstanding": 11632000,
+      "aum": 116681755.2,
+      "nav_date": "2026-12-02",
+      "units_date": "2026-12-02",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {
@@ -946,11 +960,11 @@
       "isin": "DE000A3GXNV0",
       "currency": "USD",
       "nav_per_share": 6.35,
-      "units_outstanding": null,
-      "aum": null,
+      "units_outstanding": 832000,
+      "aum": 5283200,
       "nav_date": "2026-12-02",
-      "units_date": null,
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "units_date": "2026-12-02",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {
@@ -965,6 +979,20 @@
       "nav_date": "2026-12-02",
       "units_date": "2026-12-02",
       "fetched_at": "2026-12-07T20:02:22.910Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VSOL",
+      "name": "VanEck Solana ETN",
+      "isin": "DE000A3GSUD3",
+      "currency": "USD",
+      "nav_per_share": 4.083,
+      "units_outstanding": 11305000,
+      "aum": 46158315,
+      "nav_date": "2026-12-02",
+      "units_date": "2026-12-02",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {
@@ -988,11 +1016,11 @@
       "isin": "DE000A3GWEU3",
       "currency": "USD",
       "nav_per_share": 6.266,
-      "units_outstanding": null,
-      "aum": null,
+      "units_outstanding": 5306000,
+      "aum": 33247396,
       "nav_date": "2026-12-02",
-      "units_date": null,
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "units_date": "2026-12-02",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {

@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { parse21SharesList, parseBitwiseIndex, parseBitwiseProduct, parseDate, parseMoney, parseVaneckNavSheet, parseVaneckUnitsSheet } from "../scripts/etp/parse.mjs";
 import { applyObservations, docJson, flagsFor, mergeFund, saveObservations } from "../scripts/etp/store.mjs";
-import { dailyFlow, formatAmount, mondayOf, summarizeWeek } from "../scripts/etp/flows.mjs";
-import { selectHistoryPoints } from "../scripts/etp/sources.mjs";
+import { dailyFlow, formatAmount, loadUsdRates, mondayOf, summarizeWeek } from "../scripts/etp/flows.mjs";
+import { selectHistoryPoints, vaneckUnitsUrls } from "../scripts/etp/sources.mjs";
 import { readXlsx } from "../scripts/etp/xlsx.mjs";
 
 test("parseMoney and parseDate keep source units", () => {
@@ -187,11 +187,14 @@ test("a second identical run does not rewrite the snapshot", async () => {
   assert.equal(await readFile(path.join(dir, "2026-12-04.json"), "utf8"), raw);
 });
 
-test("VanEck flow below 1000 times NAV is zero, and the week sums by currency", () => {
+test("VanEck flow below 1000 times NAV is zero, and the week is one USD total", () => {
   assert.equal(dailyFlow({ units_outstanding: 10000 }, { issuer: "vaneck", units_outstanding: 10500, nav_per_share: 20 }), 0);
   assert.equal(dailyFlow({ units_outstanding: 10000 }, { issuer: "vaneck", units_outstanding: 11000, nav_per_share: 20 }), 20000);
   assert.equal(dailyFlow({ units_outstanding: 100 }, { issuer: "bitwise", units_outstanding: 150, nav_per_share: 2 }), 100);
   const docs = new Map([
+    ["2026-11-27", { nav_date: "2026-11-27", funds: [
+      fund("21shares", "ABBA", "CHF", "2026-11-27", 100, 10),
+    ] }],
     ["2026-12-03", { nav_date: "2026-12-03", funds: [
       fund("21shares", "ABBA", "CHF", "2026-12-03", 100, 10),
       fund("vaneck", "VBTC", "USD", "2026-12-03", 10000, 20),
@@ -202,15 +205,60 @@ test("VanEck flow below 1000 times NAV is zero, and the week sums by currency", 
     ] }],
   ]);
   assert.equal(mondayOf("2026-12-04"), "2026-11-30");
-  const summary = summarizeWeek(docs, "2026-11-30");
+  const summary = summarizeWeek(docs, "2026-11-30", { usdRate: (currency) => (currency === "CHF" ? 1.2 : null) });
   const abba = summary.rows.find((row) => row.issuer === "21shares");
-  assert.equal(abba.currency, "CHF");
-  assert.equal(abba.flow, 100);
+  assert.equal(abba.currency, "USD");
+  assert.equal(abba.flow, 120);
   const vbtc = summary.rows.find((row) => row.issuer === "vaneck");
   assert.equal(vbtc.flow, 0);
   assert.equal(formatAmount(-1234.5), "-1,234.50");
-  assert.ok(summary.missing.includes("2026-11-30"));
-  assert.ok(!summary.missing.includes("2026-12-04"));
+  assert.ok(summary.warnings.some((line) => line.includes("21shares ABBA 2026-11-30: missing NAV")));
+  assert.ok(summary.warnings.some((line) => line.includes("vaneck VBTC 2026-12-03: missing prior-day baseline")));
+  assert.ok(summary.warnings.some((line) => line.includes("vaneck VBTC 2026-12-03: missing units") ) === false);
+});
+
+test("a weekend row without units still uses the last units print", () => {
+  const blank = fund("vaneck", "VETH", "USD", "2026-11-28", 1000, 10);
+  blank.units_outstanding = null;
+  blank.aum = null;
+  const docs = new Map([
+    ["2026-11-27", { nav_date: "2026-11-27", funds: [fund("vaneck", "VETH", "USD", "2026-11-27", 1000, 10)] }],
+    ["2026-11-28", { nav_date: "2026-11-28", funds: [blank] }],
+    ["2026-11-30", { nav_date: "2026-11-30", funds: [fund("vaneck", "VETH", "USD", "2026-11-30", 2500, 10)] }],
+  ]);
+  const summary = summarizeWeek(docs, "2026-11-30");
+  assert.equal(summary.rows[0].flow, 15000);
+  assert.equal(summary.warnings.some((line) => line.includes("missing prior-day baseline")), false);
+});
+
+test("backfill-from keeps every source date on or after that day", () => {
+  const points = ["2026-11-20", "2026-11-27", "2026-11-30", "2026-12-04"].reverse().map((date) => ({ date }));
+  assert.deepEqual(
+    selectHistoryPoints(points, { keep: 5, from: "2026-11-24", savedDates: ["2026-12-04"] }).map((point) => point.date),
+    ["2026-12-04", "2026-11-30", "2026-11-27"],
+  );
+});
+
+test("Frankfurter rates are cached and reused", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "etp-fx-"));
+  const calls = [];
+  const fetchImpl = async (url) => {
+    calls.push(url);
+    return { ok: true, async json() { return { date: "2026-12-04", rates: { USD: 1.2 } }; } };
+  };
+  const cachePath = path.join(dir, "fx-usd.json");
+  const first = await loadUsdRates(["2026-12-04"], ["CHF"], { cachePath, fetchImpl });
+  assert.equal(first("CHF", "2026-12-04"), 1.2);
+  assert.match(calls[0], /frankfurter\.app\/2026-12-04\?from=CHF&to=USD/);
+  const second = await loadUsdRates(["2026-12-04"], ["CHF"], { cachePath, fetchImpl });
+  assert.equal(second("CHF", "2026-12-04"), 1.2);
+  assert.equal(calls.length, 1);
+});
+
+test("VanEck units use the investments path and the digital-assets path", () => {
+  const urls = vaneckUnitsUrls("avalanche");
+  assert.match(urls[0], /\/investments\/avalanche-etp\/downloads\/coin-entitlement-history\/$/);
+  assert.match(urls[1], /\/etf\/digital-assets\/investments\/avalanche-etp\/downloads\/coin-entitlement-history\/$/);
 });
 
 test("a gap longer than five NAV days is filled back to the oldest save", () => {

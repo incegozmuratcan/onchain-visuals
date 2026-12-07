@@ -156,9 +156,11 @@ function historyPoints(body) {
  * A first run keeps the latest `keep` observations. Once a fund has any saved
  * NAV date, also keep every later source date that is not saved yet, back to
  * that oldest save. A gap longer than `keep` is filled. History before the
- * first save is left alone.
+ * first save is left alone. `--backfill-from` keeps every source date on or
+ * after that day, including ones already saved, so a null units cell can be filled.
  */
-export function selectHistoryPoints(pointsNewestFirst, { keep = HISTORY_DAYS, savedDates = [] } = {}) {
+export function selectHistoryPoints(pointsNewestFirst, { keep = HISTORY_DAYS, savedDates = [], from = null } = {}) {
+  if (from) return pointsNewestFirst.filter((point) => point.date >= from);
   const saved = new Set(savedDates.filter(Boolean));
   const newest = pointsNewestFirst.slice(0, keep);
   if (!saved.size) return newest;
@@ -186,7 +188,7 @@ function observationFromPoint(product, point, currency) {
   };
 }
 
-async function load21Ticker(base, product, { detailsOnly = false, savedDates = [] } = {}) {
+async function load21Ticker(base, product, { detailsOnly = false, savedDates = [], from = null } = {}) {
   try {
     let historyRes = null;
     if (!detailsOnly) {
@@ -219,7 +221,7 @@ async function load21Ticker(base, product, { detailsOnly = false, savedDates = [
     }
     if (!points.length) return { ok: false, ticker: product.ticker, detail: describe(historyRes) || "no valuation rows" };
     const first = parseDate(details?.inception_date) || points[points.length - 1].date;
-    const recent = selectHistoryPoints(points, { savedDates });
+    const recent = selectHistoryPoints(points, { savedDates, from });
     return {
       ok: true,
       defer: false,
@@ -233,7 +235,7 @@ async function load21Ticker(base, product, { detailsOnly = false, savedDates = [
   }
 }
 
-export async function fetch21Shares({ savedDates = new Map() } = {}) {
+export async function fetch21Shares({ savedDates = new Map(), from = null } = {}) {
   const empty = { observations: [], refreshed: new Set(), firstNav: new Map(), skipped: true };
   const list = await withBackoff(() => requestText(SHARES_LIST));
   if (!list?.ok) {
@@ -269,8 +271,9 @@ export async function fetch21Shares({ savedDates = new Map() } = {}) {
   const loaded = [];
   const deferred = [];
   const savedFor = (product) => savedDates.get(fundKey({ issuer: "21shares", ticker: product.ticker.toUpperCase() })) || [];
+  const tickerOpts = (product) => ({ savedDates: savedFor(product), from });
   for (const product of products) {
-    const row = await load21Ticker(base, product, { savedDates: savedFor(product) });
+    const row = await load21Ticker(base, product, tickerOpts(product));
     if (row.defer) deferred.push(product);
     else loaded.push(row);
     await sleep(150);
@@ -279,10 +282,9 @@ export async function fetch21Shares({ savedDates = new Map() } = {}) {
     console.log(`ETP 21shares history unavailable for ${deferred.length} tickers. Pausing 20s, then retrying.`);
     await sleep(20000);
     for (const product of deferred) {
-      const saved = savedFor(product);
-      let row = await load21Ticker(base, product, { savedDates: saved });
-      if (row.defer && base === PRIMARY) row = await load21Ticker(SECONDARY, product, { savedDates: saved });
-      loaded.push(row.defer ? await load21Ticker(base, product, { detailsOnly: true, savedDates: saved }) : row);
+      let row = await load21Ticker(base, product, tickerOpts(product));
+      if (row.defer && base === PRIMARY) row = await load21Ticker(SECONDARY, product, tickerOpts(product));
+      loaded.push(row.defer ? await load21Ticker(base, product, { ...tickerOpts(product), detailsOnly: true }) : row);
       await sleep(300);
     }
   }
@@ -354,7 +356,24 @@ async function curlBytes(url, jar) {
   }
 }
 
-export async function fetchVaneck({ savedDates = new Map() } = {}) {
+export function vaneckUnitsUrls(slug) {
+  return [
+    `https://www.vaneck.com/de/en/investments/${slug}-etp/downloads/coin-entitlement-history/`,
+    `https://www.vaneck.com/de/en/etf/digital-assets/investments/${slug}-etp/downloads/coin-entitlement-history/`,
+  ];
+}
+
+async function fetchVaneckUnits(slug, jar) {
+  let last = null;
+  for (const url of vaneckUnitsUrls(slug)) {
+    const file = await curlBytes(url, jar);
+    last = file;
+    if (isXlsx(file)) return file;
+  }
+  return last;
+}
+
+export async function fetchVaneck({ savedDates = new Map(), from = null } = {}) {
   const empty = { observations: [], refreshed: new Set(), firstNav: new Map(), skipped: true };
   const jarDir = await mkdtemp(path.join(tmpdir(), "etp-vaneck-"));
   const jar = path.join(jarDir, "cookies.txt");
@@ -393,15 +412,15 @@ export async function fetchVaneck({ savedDates = new Map() } = {}) {
         console.log(`ETP vaneck ${slug}-etp skipped (NAV workbook had no rows).`);
         continue;
       }
-      const unitsUrl = `https://www.vaneck.com/de/en/etf/digital-assets/investments/${slug}-etp/downloads/coin-entitlement-history/`;
       let unitsByDate = new Map();
       try {
-        const unitsFile = await curlBytes(unitsUrl, jar);
-        if (isXlsx(unitsFile)) unitsByDate = parseVaneckUnitsSheet(readXlsx(unitsFile.body).rows);
-        else console.log(`ETP vaneck ${parsed.ticker}: no units workbook (HTTP ${unitsFile.status}).`);
+        const unitsFile = await fetchVaneckUnits(slug, jar);
+        if (unitsFile && isXlsx(unitsFile)) unitsByDate = parseVaneckUnitsSheet(readXlsx(unitsFile.body).rows);
+        else console.log(`ETP vaneck ${parsed.ticker}: no units workbook (HTTP ${unitsFile?.status ?? "none"}).`);
       } catch (err) {
         console.log(`ETP vaneck ${parsed.ticker}: units workbook skipped (${err.message}).`);
       }
+      if (!unitsByDate.size) console.log(`ETP vaneck ${parsed.ticker}: units workbook had no ETP Shares Outstanding rows.`);
       let isin = null;
       try {
         const info = await curlBytes(`https://www.vaneck.com/de/en/investments/${slug}-etp/`, jar);
@@ -410,7 +429,7 @@ export async function fetchVaneck({ savedDates = new Map() } = {}) {
         isin = null;
       }
       const key = fundKey({ issuer: "vaneck", ticker: parsed.ticker });
-      const recent = selectHistoryPoints(parsed.points, { savedDates: savedDates.get(key) || [] });
+      const recent = selectHistoryPoints(parsed.points, { savedDates: savedDates.get(key) || [], from });
       const latestNav = parsed.points[0]?.date || null;
       const latestUnits = [...unitsByDate.keys()].sort().at(-1) || null;
       if (latestUnits && latestNav && latestUnits !== latestNav) {

@@ -5,6 +5,7 @@
  * process still exits 0. Nothing is posted.
  *
  * Usage: node scripts/etp/snapshot.mjs [--dir data/etp] [--issuer 21shares|vaneck|bitwise]
+ *        node scripts/etp/snapshot.mjs --backfill-from 2026-11-24
  */
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -36,14 +37,16 @@ async function savedDatesByFund(dir) {
   return saved;
 }
 
-export async function recordSnapshots({ dir, issuers, fetchedAt = new Date().toISOString() }) {
+export async function recordSnapshots({ dir, issuers, fetchedAt = new Date().toISOString(), backfillFrom = null }) {
   const savedDates = await savedDatesByFund(dir);
   const observations = [];
   const refreshed = new Set();
   const firstNav = new Map();
   for (const issuer of issuers) {
     try {
-      const result = await FETCHERS[issuer]({ savedDates });
+      const from = issuer === "bitwise" ? null : backfillFrom;
+      if (from) console.log(`ETP ${issuer}: backfill from ${from}.`);
+      const result = await FETCHERS[issuer]({ savedDates, from });
       if (!result || result.skipped) continue;
       for (const row of result.observations) {
         observations.push({ ...row, fetched_at: fetchedAt });
@@ -68,11 +71,15 @@ export async function recordSnapshots({ dir, issuers, fetchedAt = new Date().toI
 async function main() {
   const dir = path.resolve(argValue("--dir") || process.env.ETP_DIR || path.join(process.cwd(), "data", "etp"));
   const only = argValue("--issuer");
+  const backfillFrom = argValue("--backfill-from");
   const issuers = only ? [only] : Object.keys(FETCHERS);
   for (const issuer of issuers) {
     if (!FETCHERS[issuer]) throw new Error(`Unknown issuer ${issuer}.`);
   }
-  await recordSnapshots({ dir, issuers });
+  if (backfillFrom && !/^\d{4}-\d{2}-\d{2}$/.test(backfillFrom)) {
+    throw new Error("--backfill-from must be YYYY-MM-DD.");
+  }
+  await recordSnapshots({ dir, issuers, backfillFrom });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

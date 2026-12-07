@@ -209,7 +209,9 @@
       "nav_date": "2026-12-01",
       "units_date": "2026-12-01",
       "fetched_at": "2026-12-07T20:06:33.842Z",
-      "flags": []
+      "flags": [
+        "flow_over_20pct_aum"
+      ]
     },
     {
       "issuer": "21shares",
@@ -892,11 +894,11 @@
       "isin": "DE000A3GV1T7",
       "currency": "USD",
       "nav_per_share": 0.674,
-      "units_outstanding": null,
-      "aum": null,
+      "units_outstanding": 9433000,
+      "aum": 6357842,
       "nav_date": "2026-12-01",
-      "units_date": null,
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "units_date": "2026-12-01",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {
@@ -920,11 +922,25 @@
       "isin": "DE000A3GSUC5",
       "currency": "USD",
       "nav_per_share": 0.203,
-      "units_outstanding": null,
-      "aum": null,
+      "units_outstanding": 5156000,
+      "aum": 1046668.0000000001,
       "nav_date": "2026-12-01",
-      "units_date": null,
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "units_date": "2026-12-01",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VETH",
+      "name": "VanEck Ethereum ETN",
+      "isin": "DE000A3GPSP7",
+      "currency": "USD",
+      "nav_per_share": 10.2189,
+      "units_outstanding": 11632000,
+      "aum": 118866244.8,
+      "nav_date": "2026-12-01",
+      "units_date": "2026-12-01",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {
@@ -948,11 +964,11 @@
       "isin": "DE000A3GXNV0",
       "currency": "USD",
       "nav_per_share": 6.504,
-      "units_outstanding": null,
-      "aum": null,
+      "units_outstanding": 832000,
+      "aum": 5411328,
       "nav_date": "2026-12-01",
-      "units_date": null,
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "units_date": "2026-12-01",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {
@@ -967,6 +983,20 @@
       "nav_date": "2026-12-01",
       "units_date": "2026-12-01",
       "fetched_at": "2026-12-07T20:02:22.910Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VSOL",
+      "name": "VanEck Solana ETN",
+      "isin": "DE000A3GSUD3",
+      "currency": "USD",
+      "nav_per_share": 4.1403,
+      "units_outstanding": 11305000,
+      "aum": 46806091.5,
+      "nav_date": "2026-12-01",
+      "units_date": "2026-12-01",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {
@@ -990,11 +1020,11 @@
       "isin": "DE000A3GWEU3",
       "currency": "USD",
       "nav_per_share": 6.354,
-      "units_outstanding": null,
-      "aum": null,
+      "units_outstanding": 5276000,
+      "aum": 33523704,
       "nav_date": "2026-12-01",
-      "units_date": null,
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "units_date": "2026-12-01",
+      "fetched_at": "2026-12-07T20:29:06.806Z",
       "flags": []
     },
     {
