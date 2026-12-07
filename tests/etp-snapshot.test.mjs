@@ -6,6 +6,7 @@ import path from "node:path";
 import { parse21SharesList, parseBitwiseIndex, parseBitwiseProduct, parseDate, parseMoney, parseVaneckNavSheet, parseVaneckUnitsSheet } from "../scripts/etp/parse.mjs";
 import { applyObservations, docJson, flagsFor, mergeFund, saveObservations } from "../scripts/etp/store.mjs";
 import { dailyFlow, formatAmount, mondayOf, summarizeWeek } from "../scripts/etp/flows.mjs";
+import { selectHistoryPoints } from "../scripts/etp/sources.mjs";
 import { readXlsx } from "../scripts/etp/xlsx.mjs";
 
 test("parseMoney and parseDate keep source units", () => {
@@ -210,6 +211,24 @@ test("VanEck flow below 1000 times NAV is zero, and the week sums by currency", 
   assert.equal(formatAmount(-1234.5), "-1,234.50");
   assert.ok(summary.missing.includes("2026-11-30"));
   assert.ok(!summary.missing.includes("2026-12-04"));
+});
+
+test("a gap longer than five NAV days is filled back to the oldest save", () => {
+  const points = Array.from({ length: 12 }, (_, index) => ({
+    date: `2026-12-${String(index + 1).padStart(2, "0")}`,
+  })).reverse();
+  assert.deepEqual(
+    selectHistoryPoints(points, { keep: 5 }).map((point) => point.date),
+    ["2026-12-12", "2026-12-11", "2026-12-10", "2026-12-09", "2026-12-08"],
+  );
+  const selected = selectHistoryPoints(points, {
+    keep: 5,
+    savedDates: ["2026-12-01", "2026-12-12"],
+  }).map((point) => point.date);
+  assert.deepEqual(selected[0], "2026-12-12");
+  assert.deepEqual(selected.at(-1), "2026-12-02");
+  assert.equal(selected.includes("2026-12-01"), false);
+  assert.equal(selected.includes("2026-11-30"), false);
 });
 
 test("VanEck workbook rows use dd/mm/yyyy and one units figure per date", () => {

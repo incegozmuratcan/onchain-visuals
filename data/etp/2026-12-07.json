@@ -595,12 +595,12 @@
       "name": "21shares Lighter ETP",
       "isin": "CH1615641755",
       "currency": "USD",
-      "nav_per_share": 6.28673369,
+      "nav_per_share": 6.287,
       "units_outstanding": 20000,
       "aum": 125751.89946054,
       "nav_date": "2026-12-07",
       "units_date": "2026-12-07",
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "fetched_at": "2026-12-07T20:19:49.645Z",
       "flags": []
     },
     {
@@ -721,12 +721,12 @@
       "name": "21shares Venice Token ETP",
       "isin": "CH1614108301",
       "currency": "USD",
-      "nav_per_share": 20.50323603,
+      "nav_per_share": 20.503,
       "units_outstanding": 25000,
       "aum": 512651.12452394,
       "nav_date": "2026-12-07",
       "units_date": "2026-12-07",
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "fetched_at": "2026-12-07T20:19:49.645Z",
       "flags": []
     },
     {
@@ -749,12 +749,12 @@
       "name": "21shares Zcash ETP",
       "isin": "CH1608218801",
       "currency": "USD",
-      "nav_per_share": 10.23479513,
+      "nav_per_share": 10.235,
       "units_outstanding": 225000,
       "aum": 2303144.39209993,
       "nav_date": "2026-12-07",
       "units_date": "2026-12-07",
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "fetched_at": "2026-12-07T20:19:49.645Z",
       "flags": []
     },
     {

@@ -9,7 +9,7 @@
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { fetch21Shares, fetchBitwise, fetchVaneck } from "./sources.mjs";
-import { fundKey, saveObservations } from "./store.mjs";
+import { fundKey, loadDocs, saveObservations } from "./store.mjs";
 
 const FETCHERS = {
   "21shares": fetch21Shares,
@@ -23,13 +23,27 @@ function argValue(flag) {
   return process.argv[index + 1] || null;
 }
 
+async function savedDatesByFund(dir) {
+  const docs = await loadDocs(dir);
+  const saved = new Map();
+  for (const doc of docs.values()) {
+    for (const fund of doc.funds || []) {
+      const key = fundKey(fund);
+      if (!saved.has(key)) saved.set(key, []);
+      saved.get(key).push(fund.nav_date);
+    }
+  }
+  return saved;
+}
+
 export async function recordSnapshots({ dir, issuers, fetchedAt = new Date().toISOString() }) {
+  const savedDates = await savedDatesByFund(dir);
   const observations = [];
   const refreshed = new Set();
   const firstNav = new Map();
   for (const issuer of issuers) {
     try {
-      const result = await FETCHERS[issuer]();
+      const result = await FETCHERS[issuer]({ savedDates });
       if (!result || result.skipped) continue;
       for (const row of result.observations) {
         observations.push({ ...row, fetched_at: fetchedAt });
