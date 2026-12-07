@@ -1,0 +1,73 @@
+name: ETP daily snapshot
+
+# Records 21Shares, VanEck Europe, and Bitwise Europe NAVs into
+# data/etp/YYYY-MM-DD.json. The date is the source NAV date. Retries fill
+# gaps. A down issuer is skipped and the job still succeeds.
+#
+# Nothing is posted to X. There is no card in this workflow.
+#
+# X jobs keep a single posted-state.json in an Actions artifact. Artifacts
+# expire, and the restore step keeps only the latest one, so that store would
+# drop Bitwise history (Bitwise publishes no history of its own). sync-logos
+# is the workflow that writes repo files back, and it opens a pull request.
+# Four pull requests a day is the wrong shape for this log. This job commits
+# the JSON files straight to main. main is unprotected. The commit is skipped
+# when the snapshot did not change.
+#
+# Schedule is Europe/Istanbul (UTC+3, no daylight saving). Weekdays run at
+# 07:00, 11:00, 19:00, and 23:00. Saturday morning runs at 07:00 and 11:00.
+# cron itself is UTC.
+
+on:
+  schedule:
+    # 07:00 Europe/Istanbul, Monday–Saturday.
+    - cron: "0 4 * * 1-6"
+    # 11:00 Europe/Istanbul, Monday–Saturday.
+    - cron: "0 8 * * 1-6"
+    # 19:00 Europe/Istanbul, Monday–Friday.
+    - cron: "0 16 * * 1-5"
+    # 23:00 Europe/Istanbul, Monday–Friday.
+    - cron: "0 20 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: etp-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    name: Record ETP NAV snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Record snapshots
+        run: node scripts/etp/snapshot.mjs
+
+      - name: Commit snapshot to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- data/etp)" ]; then
+            echo "ETP snapshot unchanged. Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/etp
+          git commit -m "Record European ETP NAV snapshot"
+          git pull --rebase origin main
+          git push origin HEAD:main

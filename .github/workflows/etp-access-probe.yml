@@ -1,0 +1,28 @@
+name: ETP access probe
+
+# Manual check that the European ETP sources answer. Logs HTTP status, the
+# final URL, content-type, and byte size for curl and Node fetch. No secrets.
+# A down source is a log line, not a failed job.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe 21Shares, VanEck, and Bitwise
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Probe sources
+        run: node scripts/etp/probe.mjs
