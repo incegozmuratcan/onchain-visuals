@@ -92,6 +92,7 @@ export function PromptPanel({
   loading,
   activeDataset,
   queryLabels,
+  locked = false,
 }: {
   prompt: string;
   setPrompt: (v: string) => void;
@@ -99,6 +100,7 @@ export function PromptPanel({
   loading: boolean;
   activeDataset: ActiveDataset;
   queryLabels: string[];
+  locked?: boolean;
 }) {
   const detected = parsePromptLabels(prompt || queryLabels.join(" "));
   const currentLimit = String(detected.limit);
@@ -118,6 +120,8 @@ export function PromptPanel({
 
       <div className="mt-5 flex flex-col gap-3 md:flex-row">
         <input
+          disabled={locked}
+          readOnly={locked}
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
           onKeyDown={(event) => {
@@ -128,8 +132,8 @@ export function PromptPanel({
           maxLength={240}
         />
         <button
-          onClick={() => onRun()}
-          disabled={loading}
+          onClick={() => !locked && onRun()}
+          disabled={loading || locked}
           className="rounded-3xl bg-slate-950 px-7 py-4 font-black text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Loading..." : "Create card"}
@@ -161,6 +165,7 @@ export function PromptPanel({
             <>
               <select
                 aria-label="Select result count"
+                disabled={locked}
                 value={currentLimit}
                 onChange={(event) => setPrompt(replaceLimit(prompt, Number(event.target.value)))}
                 className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-black text-slate-700 shadow-sm outline-none"
@@ -177,6 +182,7 @@ export function PromptPanel({
               {!isCurrentOnly && (
                 <select
                   aria-label="Select timeframe"
+                  disabled={locked}
                   value={currentTimeframe}
                   onChange={(event) => setPrompt(replaceTimeframe(prompt, event.target.value))}
                   className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-black text-slate-700 shadow-sm outline-none"

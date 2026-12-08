@@ -7,6 +7,7 @@ import { DatasetLibrary } from "@/components/DatasetLibrary";
 import { PromptPanel } from "@/components/PromptPanel";
 import { ShareCard } from "@/components/ShareCard";
 import { datasetGroups } from "@/lib/datasets";
+import { SITE_LOCKED } from "@/lib/siteLock";
 import type { ChainRevenueRow } from "@/lib/defillama";
 import type { ChartSnapshot } from "@/lib/onchain/types";
 
@@ -107,6 +108,8 @@ export function HomeClient({ brand }: { brand: import("@/lib/brandTypes").Public
   }, [prompt]);
 
   useEffect(() => {
+    // Site lock: do not auto-load the default card for visitors.
+    if (SITE_LOCKED) return;
     if (didLoadDefault.current) return;
     didLoadDefault.current = true;
     runQuery(DEFAULT_CARD_INPUT);
@@ -165,13 +168,13 @@ export function HomeClient({ brand }: { brand: import("@/lib/brandTypes").Public
 
       <section className="grid gap-6 lg:grid-cols-[1fr_390px] lg:items-start">
         <div className="grid gap-5">
-          <PromptPanel prompt={prompt} setPrompt={setPrompt} onRun={runQuery} loading={loading} activeDataset={activeDataset} queryLabels={queryLabels} />
+          <PromptPanel prompt={prompt} setPrompt={setPrompt} onRun={runQuery} loading={loading} activeDataset={activeDataset} queryLabels={queryLabels} locked={SITE_LOCKED} />
 
           <div className="rounded-[26px] border border-slate-200 bg-white p-4 shadow-soft">
             <div className="text-xs font-black uppercase tracking-[0.18em] text-slate-400">Try these cards</div>
             <div className="mt-3 flex flex-wrap gap-2">
               {tryCards.map((cardInput) => (
-                <button key={cardInput} onClick={() => selectPrompt(cardInput)} className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-black text-slate-950 transition hover:border-slate-950 hover:bg-white">
+                <button key={cardInput} onClick={() => !SITE_LOCKED && selectPrompt(cardInput)} disabled={SITE_LOCKED} className={SITE_LOCKED ? "cursor-not-allowed rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-black text-slate-400 opacity-70" : "rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-black text-slate-950 transition hover:border-slate-950 hover:bg-white"}>
                   {cardInput}
                 </button>
               ))}
