@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import type { DatasetGroup } from "@/lib/datasets";
+import { SITE_LOCKED } from "@/lib/siteLock";
 import { APP_VERSION_BADGE } from "@/lib/version";
 
 function isPeriodChip(chip: string) {
@@ -74,7 +75,8 @@ export function DatasetLibrary({
                     {group.metrics.map((metric) => {
                       const defaultQuery = metric.queries[0];
                       const active =
-                        metric.status === "active" && !!defaultQuery;
+                        !SITE_LOCKED && metric.status === "active" && !!defaultQuery;
+                      const comingSoon = SITE_LOCKED || metric.status !== "active";
                       return (
                         <div
                           key={metric.id}
@@ -92,7 +94,7 @@ export function DatasetLibrary({
                             }
                           >
                             {metric.label}
-                            {metric.status !== "active" ? " soon" : ""}
+                            {comingSoon ? " soon" : ""}
                           </button>
                           {active &&
                           (metric.queries.length > 1 ||
