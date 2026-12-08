@@ -30,17 +30,18 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 - Chain Revenue Weekly: `*/30 16-23 * * 1`, job 8919886. Mondays 16:00–23:30 TR. GitHub backup 16:30 and 19:30 TR. The weekly no longer waits for the daily.
 - Chain Revenue Monthly: `*/30 16-23 1-5 * *`, job 8919887. Days 1–5, 16:00–23:30 TR. GitHub backup 16:30, 19:30, and 20:30 TR. On a Monday the server gate holds it until 4 hours after the weekly post. No cron-job.org schedule change.
 - Stablecoin supply weekly and monthly are live on cron-job.org. Weekly: job 8928991, `*/30 16-23 * * 2`, Tuesdays 16:00–23:30 TR, workflow `x-chain-stablecoin-supply-weekly.yml`. Monthly: job 8928992, `*/30 16-23 2-5 * *`, days 2–5, workflow `x-chain-stablecoin-supply-monthly.yml`. On a Tuesday the monthly gate waits 4 hours after the weekly post.
+- European ETP recorder (no X post): cron-job.org jobs 9033888 'ETP snapshot weekday' (Mon–Fri 07:00, 11:00, 19:00, 23:00 TR) and 9033889 'ETP snapshot saturday' (Sat 07:00, 11:00 TR). GitHub's own schedule did not fire on 2026-12-08.
 - GitHub backup crons follow repo var `X_DRY_RUN` (unset, or anything other than `false` / `0` / `off`, is a dry run). Owner reports `X_DRY_RUN=false`.
 
 ## Son yapılanlar
 
+- 2026-12-08: Farside BTC BTCO 2026-12-07 = 0 override eklendi (Farside toplamı 214.0 = dolu hücrelerin toplamı; Coin365 BTCO $0.0M, 12/12 reported). Günlük kart 7 Aralık'ı paylaşabilir.
 - 2026-12-07: Avrupa kripto ETP kayıtçısı. 24 Kasım'dan NAV dolduruldu. Akışlar USD (ECB). X'e gitmez.
 - 2026-12-06: Farside '-' veya boş hücre data/farside-overrides.json ile dolar (ETH EZET 2026-12-03 = 0). Günlük kart 3 ve 4 Aralık'ı paylaşmaz; haftalık o haftayı paylaşabilir. Gerçek değer kazanır.
 - 2026-12-04: Polygon mint/burn günlük karta alındı (06:00 TR, native USDC). Anlık uyarı kapalı. Saatler: ETH 04:00, Solana 04:30, Tron 05:00, Arbitrum 05:30, Polygon 06:00 (cron-job.org).
 - 2026-12-03: Arbitrum mint/burn günlük karta alındı (07:00 TR, native USDC ve USDT0). Anlık uyarı yalnız Polygon. Cron oluşturulmadı.
 - 2026-12-01: Chain Revenue aylık caption en fazla 3 X etiketi (`Name (@handle)`). Yeni giren varsa lider etiketsiz; yoksa lider ve yükselenler. Bitcoin ve onaysız isim düz. Haftalık aynı.
 - 2026-12-01: ETF günlük/haftalık/aylık caption BTC+ETH net inflow/outflow. Chain Revenue aylık caption toplam, yüzde, lider, iki yükselen, bir yeni. Kısa gün, eksik zincirler top 10 dışındaysa geçer; değer uydurulmaz.
-- 2026-12-01: Günlük mint/burn tek taraflı gün tek cümle (yakım 0 / basım 0). Kart PNG oxipng -o 4 --strip safe; hata olursa orijinal yüklenir.
 
 ## Sıradakiler
 
