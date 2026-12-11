@@ -31,6 +31,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "ABBA",
+      "name": "21shares Bitcoin Ethereum Core ETP",
+      "isin": "CH0496484640",
+      "currency": "CHF",
+      "nav_per_share": 14.658,
+      "units_outstanding": 995000,
+      "aum": 14585462.511890205,
+      "nav_date": "2026-12-11",
+      "units_date": "2026-12-11",
+      "fetched_at": "2026-12-11T20:32:47.659Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "ABCH",
       "name": "21shares Bitcoin Cash ETP",
       "isin": "CH0475552201",
@@ -573,6 +587,20 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-11T20:00:59.949Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "POLY",
+      "name": "21shares Polygon ETP",
+      "isin": "CH1129538448",
+      "currency": "USD",
+      "nav_per_share": 0.676,
+      "units_outstanding": 21665925,
+      "aum": 14656741.1538315,
+      "nav_date": "2026-12-11",
+      "units_date": "2026-12-11",
+      "fetched_at": "2026-12-11T20:32:47.659Z",
       "flags": []
     },
     {
