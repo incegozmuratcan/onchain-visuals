@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2026-12-07. Read this and `docs/DESIGN.md` before older history.
+Updated 2026-12-13. Read this, `docs/DESIGN.md` and `docs/BOTS.md` (bot roles and shared rules) before older history.
 
 ## Live X posts
 
@@ -35,12 +35,12 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
+- 2026-12-13: docs/BOTS.md eklendi: çoklu bot düzeni, X algoritma notları, devir kuralı.
 - 2026-12-08: Site geçici kilit (yalnız arayüz): `lib/siteLock.ts` `SITE_LOCKED = true`. Data library'deki tüm metrik butonları ve dönem çipleri "soon" görünümünde ve tıklanamaz; ana sayfadaki sorgu kutusu, "Try these cards" ve varsayılan BTC ETF kartının otomatik yüklenmesi kapalı. API'ler, veri tanımları ve X kart sayfaları değişmedi.
 - 2026-12-08: Farside BTC BTCO 2026-12-07 = 0 override eklendi (Farside toplamı 214.0 = dolu hücrelerin toplamı; Coin365 BTCO $0.0M, 12/12 reported). Günlük kart 7 Aralık'ı paylaşabilir.
 - 2026-12-07: Avrupa kripto ETP kayıtçısı. 24 Kasım'dan NAV dolduruldu. Akışlar USD (ECB). X'e gitmez.
 - 2026-12-06: Farside '-' veya boş hücre data/farside-overrides.json ile dolar (ETH EZET 2026-12-03 = 0). Günlük kart 3 ve 4 Aralık'ı paylaşmaz; haftalık o haftayı paylaşabilir. Gerçek değer kazanır.
 - 2026-12-04: Polygon mint/burn günlük karta alındı (06:00 TR, native USDC). Anlık uyarı kapalı. Saatler: ETH 04:00, Solana 04:30, Tron 05:00, Arbitrum 05:30, Polygon 06:00 (cron-job.org).
-- 2026-12-03: Arbitrum mint/burn günlük karta alındı (07:00 TR, native USDC ve USDT0). Anlık uyarı yalnız Polygon. Cron oluşturulmadı.
 
 ## Sıradakiler
 
