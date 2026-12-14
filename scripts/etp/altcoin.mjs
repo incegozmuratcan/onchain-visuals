@@ -3,6 +3,9 @@
  * Flow is the existing daily formula in scripts/etp/flows.mjs:
  *   flow = (units_t − units_{t−1}) × NAV_t
  *   VanEck |flow| below 1,000×NAV is 0.
+ * A weekly total counts a day only when the previous units baseline is also
+ * inside that Monday–Friday week. Monday's print against the previous Friday
+ * is the move into the week, not the week's own movement.
  * CHF ABBA is excluded. Bitcoin and Ethereum products are excluded.
  * Baskets and indexes are not a single altcoin. Missing numbers are not
  * filled with zero. A week with no snapshot file, or a non-USD fund that
@@ -10,7 +13,7 @@
  */
 import path from "node:path";
 import { loadDocs } from "./store.mjs";
-import { addDays, loadUsdRates, mondayOf, summarizeWeek, weekdays } from "./flows.mjs";
+import { addDays, dailyFlow, loadUsdRates, mondayOf, weekdays } from "./flows.mjs";
 
 const DISPLAY = {
   xrp: "Ripple",
@@ -295,63 +298,89 @@ function weekdayFilesMissing(docs, monday) {
   return weekdays(monday).filter((day) => !docs.has(day));
 }
 
-function issuerGaps(docs, monday) {
-  const days = weekdays(monday);
-  const byIssuer = new Map();
-  for (const day of days) {
-    const doc = docs.get(day);
-    if (!doc) continue;
-    const seen = new Set();
-    for (const fund of doc.funds || []) {
-      const asset = classifyFund(fund);
-      if (asset.exclude) continue;
-      seen.add(fund.issuer);
-    }
-    for (const issuer of seen) {
-      if (!byIssuer.has(issuer)) byIssuer.set(issuer, new Set());
-      byIssuer.get(issuer).add(day);
-    }
-  }
-  const gaps = [];
-  for (const [issuer, present] of byIssuer) {
-    for (const day of days) {
-      if (!present.has(day)) gaps.push(`${issuer} ${day}`);
-    }
-  }
-  return gaps;
-}
-
-function fundIndex(docs) {
-  const map = new Map();
+function seriesByFund(docs) {
+  const byKey = new Map();
   for (const doc of docs.values()) {
     for (const fund of doc.funds || []) {
-      map.set(`${fund.issuer}\t${fund.ticker}`, fund);
+      const key = `${fund.issuer}\t${fund.ticker}`;
+      if (!byKey.has(key)) byKey.set(key, []);
+      byKey.get(key).push(fund);
     }
   }
-  return map;
+  for (const funds of byKey.values()) {
+    funds.sort((a, b) => (a.nav_date < b.nav_date ? -1 : a.nav_date > b.nav_date ? 1 : 0));
+  }
+  return byKey;
 }
 
-function classifyRow(row, index) {
-  const saved = index.get(`${row.issuer}\t${row.ticker}`);
-  return classifyFund({ ...(saved || {}), ...row, name: saved?.name || row.name || "" });
+function previousBaseline(funds, index) {
+  for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
+    const fund = funds[cursor];
+    if (finite(fund.units_outstanding) && finite(fund.nav_per_share)) return fund;
+  }
+  return null;
 }
 
-function flowsByAsset(summary, index) {
+function issuersInWeek(docs, monday) {
+  const set = new Set();
+  for (const day of weekdays(monday)) {
+    const doc = docs.get(day);
+    if (!doc) continue;
+    for (const fund of doc.funds || []) {
+      if (classifyFund(fund).exclude) continue;
+      set.add(fund.issuer);
+    }
+  }
+  return set;
+}
+
+/** Prior week is a number only when every current-week altcoin issuer is present on every prior weekday. */
+function priorIsComparable(docs, monday, priorMonday) {
+  if (weekdayFilesMissing(docs, priorMonday).length) return false;
+  const current = issuersInWeek(docs, monday);
+  if (!current.size) return false;
+  for (const issuer of current) {
+    for (const day of weekdays(priorMonday)) {
+      const doc = docs.get(day);
+      const present = (doc?.funds || []).some((fund) => fund.issuer === issuer && !classifyFund(fund).exclude);
+      if (!present) return false;
+    }
+  }
+  return true;
+}
+
+function flowsByAsset(docs, monday, usdRate) {
+  const friday = addDays(monday, 4);
+  const days = new Set(weekdays(monday));
   const totals = new Map();
   const issuers = new Map();
   const unclassified = [];
-  for (const row of summary.fundFlows) {
-    const asset = classifyRow(row, index);
-    if (asset.exclude) {
-      if (asset.reason === "unclassified" && finite(row.flow) && row.flow !== 0) {
-        unclassified.push(`${row.issuer} ${row.ticker}`);
+  const missingRates = [];
+  for (const funds of seriesByFund(docs).values()) {
+    const asset = classifyFund(funds[0]);
+    for (let index = 0; index < funds.length; index += 1) {
+      const current = funds[index];
+      if (!days.has(current.nav_date)) continue;
+      const prev = previousBaseline(funds, index);
+      if (!prev || prev.nav_date < monday || prev.nav_date > friday) continue;
+      const flow = dailyFlow(prev, current);
+      if (!finite(flow) || flow === 0) continue;
+      if (asset.exclude) {
+        if (asset.reason === "unclassified") unclassified.push(`${current.issuer} ${current.ticker}`);
+        continue;
       }
-      continue;
+      const rate = rateFor(current, current.nav_date, usdRate);
+      if (!finite(rate)) {
+        missingRates.push(`${current.issuer} ${current.ticker} ${current.nav_date}`);
+        continue;
+      }
+      totals.set(asset.id, (totals.get(asset.id) || 0) + flow * rate);
+      if (!issuers.has(asset.id)) issuers.set(asset.id, new Set());
+      issuers.get(asset.id).add(current.issuer);
     }
-    if (!finite(row.flow)) continue;
-    totals.set(asset.id, (totals.get(asset.id) || 0) + row.flow);
-    if (!issuers.has(asset.id)) issuers.set(asset.id, new Set());
-    issuers.get(asset.id).add(row.issuer);
+  }
+  if (missingRates.length) {
+    throw new Error(`Altcoin ETP week ${monday} is missing a USD rate (${missingRates[0]}).`);
   }
   return { totals, issuers, unclassified };
 }
@@ -381,15 +410,6 @@ function aumByAsset(docs, monday, usdRate) {
     issuers.get(row.asset).add(row.issuer);
   }
   return { sums, issuers };
-}
-
-function assertRates(summary) {
-  const blocked = (summary.warnings || []).filter(
-    (warning) => warning.includes("missing USD rate") && !warning.includes("ABBA"),
-  );
-  if (blocked.length) {
-    throw new Error(`Altcoin ETP week ${summary.monday} is missing a USD rate (${blocked[0]}).`);
-  }
 }
 
 function topBoard(flows, aums) {
@@ -429,29 +449,6 @@ function topBoard(flows, aums) {
   };
 }
 
-function coinSharesNote(docs, monday, summary, index) {
-  const days = new Set(weekdays(monday));
-  let aum = false;
-  const dates = new Set();
-  for (const doc of docs.values()) {
-    for (const fund of doc.funds || []) {
-      if (fund.issuer !== "coinshares") continue;
-      const asset = classifyFund(fund);
-      if (asset.exclude) continue;
-      if (days.has(fund.nav_date) && finite(fund.aum)) {
-        aum = true;
-        dates.add(fund.nav_date);
-      }
-    }
-  }
-  if (!aum) return false;
-  const flowed = summary.fundFlows.some((row) => {
-    if (row.issuer !== "coinshares" || !finite(row.flow) || row.flow === 0) return false;
-    return !classifyRow(row, index).exclude;
-  });
-  return !flowed || dates.size < 2;
-}
-
 export function buildAltcoinBoard(docs, { now = new Date(), usdRate = () => 1, logos = () => ({}) } = {}) {
   if (!docs || !docs.size) throw new Error("Altcoin ETP card has no snapshots.");
   const monday = latestCompletedWeek(now);
@@ -460,22 +457,15 @@ export function buildAltcoinBoard(docs, { now = new Date(), usdRate = () => 1, l
   if (missing.length) {
     throw new Error(`Altcoin ETP week ${monday} is missing ${missing.join(", ")}.`);
   }
-  const summary = summarizeWeek(docs, monday, { usdRate });
-  assertRates(summary);
-  const index = fundIndex(docs);
-  const flows = flowsByAsset(summary, index);
+  const flows = flowsByAsset(docs, monday, usdRate);
   const aums = aumByAsset(docs, monday, usdRate);
   const board = topBoard(flows, aums);
   if (!board.rows.length) throw new Error(`Altcoin ETP week ${monday} has no altcoin flows.`);
 
   const priorMonday = addDays(monday, -7);
-  const priorMissing = weekdayFilesMissing(docs, priorMonday);
-  const priorGaps = priorMissing.length ? priorMissing : issuerGaps(docs, priorMonday);
   let prior = null;
-  if (!priorGaps.length) {
-    const priorSummary = summarizeWeek(docs, priorMonday, { usdRate });
-    assertRates(priorSummary);
-    const priorBoard = topBoard(flowsByAsset(priorSummary, index), aumByAsset(docs, priorMonday, usdRate));
+  if (priorIsComparable(docs, monday, priorMonday)) {
+    const priorBoard = topBoard(flowsByAsset(docs, priorMonday, usdRate), aumByAsset(docs, priorMonday, usdRate));
     if (priorBoard.rows.length) prior = priorBoard.net;
   }
 
@@ -514,8 +504,7 @@ export function buildAltcoinBoard(docs, { now = new Date(), usdRate = () => 1, l
       ? { value: prior, formattedValue: formatFlow(prior), hint: priorHint(board.net, prior) }
       : { value: null, formattedValue: "—", hint: null },
     rows,
-    coinSharesNote: coinSharesNote(docs, monday, summary, index),
-    warnings: [...(summary.warnings || []), ...flows.unclassified.map((item) => `unclassified ${item}`)],
+    warnings: flows.unclassified.map((item) => `unclassified ${item}`),
   };
 }
 

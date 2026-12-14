@@ -12,7 +12,7 @@ export function AltcoinFlowboard({ data, capture = false }: { data: any; capture
   const card = (data?.series?.cards?.[0] || null) as AltcoinBoard | null;
   if (!card) return null;
   const board: AltcoinBoard = card;
-  const height = (board.coinSharesNote ? 1198 : 1182) * SCALE;
+  const height = 1182 * SCALE;
 
   async function downloadCard() {
     const node = cardRef.current;

@@ -115,13 +115,13 @@ export function ShareCardFrame({
       </p>
 
       <div className={`relative mt-6 flex min-h-0 flex-1 flex-col ${weekly ? "lg:mt-[26px]" : "lg:mt-12"}`}>
+        <div className="relative z-[1] flex min-h-0 flex-1 flex-col">{children}</div>
         <img
           src="/logos/ov-watermark.png"
           alt=""
           data-card-watermark=""
-          className="pointer-events-none absolute left-1/2 top-1/2 z-[1] w-[375px] max-w-none -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.08] lg:w-[480px]"
+          className="pointer-events-none absolute left-1/2 top-1/2 z-10 w-[375px] max-w-none -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.08] lg:w-[480px]"
         />
-        <div className="relative z-[2] flex min-h-0 flex-1 flex-col">{children}</div>
       </div>
 
       <div

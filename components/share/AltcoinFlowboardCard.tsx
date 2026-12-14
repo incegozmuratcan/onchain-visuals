@@ -28,7 +28,6 @@ export type AltcoinBoard = {
   outflowCount: number;
   prior: { value: number | null; formattedValue: string; hint: string | null };
   rows: AltcoinRow[];
-  coinSharesNote: boolean;
 };
 
 const CSS = `
@@ -64,7 +63,7 @@ const CSS = `
 .altcoin-root .breadth b{font-weight:800}
 .altcoin-root .breadth .dot{color:#b8bec8;margin:0 3px}
 .altcoin-root .panel{position:relative;overflow:hidden;margin-top:22px;background:#f5f6f8;border:1.5px solid #cfd4dc;border-radius:22px;padding:14px 16px}
-.altcoin-root .wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:375px;opacity:.08;pointer-events:none;z-index:1}
+.altcoin-root .wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:375px;opacity:.08;pointer-events:none;z-index:5}
 .altcoin-root .rows{position:relative;display:flex;flex-direction:column;gap:7px;z-index:2}
 .altcoin-root .row{display:grid;grid-template-columns:230px minmax(0,1fr) 132px;column-gap:8px;align-items:center;height:60px;border-radius:12px;background:#e8eaee;padding:0 20px}
 .altcoin-root .nm{display:flex;align-items:center;gap:13px;font-size:23px;font-weight:800;line-height:1.2;color:#111;letter-spacing:-0.01em}
@@ -83,7 +82,6 @@ const CSS = `
 .altcoin-root .val{text-align:right;white-space:nowrap;font-size:24.5px;font-weight:900;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
 .altcoin-root .row.topin{background:#e3efe7;box-shadow:inset 3px 0 0 rgba(27,143,88,.55)}
 .altcoin-root .row.topout{background:#f4e6ea;box-shadow:inset 3px 0 0 rgba(200,32,63,.5)}
-.altcoin-root .csnote{position:absolute;left:44px;bottom:57px;font-size:11px;font-weight:500;color:#a3a8b0;line-height:1;letter-spacing:.1px;white-space:nowrap}
 .altcoin-root .foot{position:absolute;left:44px;right:44px;bottom:22px;display:flex;justify-content:space-between;align-items:center;height:30px}
 .altcoin-root .issuers{display:flex;align-items:center;height:30px}
 .altcoin-root .issuers .lbl{display:flex;align-items:center;height:30px;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:#8a8f99;margin-right:20px;line-height:1}
@@ -136,7 +134,7 @@ export function AltcoinFlowboardCard({
   updatedAt?: string | null;
   cardRef?: Ref<HTMLDivElement>;
 }) {
-  const height = board.coinSharesNote ? 1198 : 1182;
+  const height = 1182;
   const outflow = board.net < 0;
   const magnitude = Math.abs(board.inflows) + Math.abs(board.outflows);
   const green = magnitude > 0 ? (Math.abs(board.inflows) / magnitude) * 100 : 0;
@@ -198,7 +196,6 @@ export function AltcoinFlowboardCard({
           </div>
         </div>
         <div className="panel">
-          <img className="wm" src="/logos/ov-watermark.png" alt="" />
           <div className="rows">
             {board.rows.map((row) => {
               const positive = row.flow >= 0;
@@ -230,8 +227,8 @@ export function AltcoinFlowboardCard({
               );
             })}
           </div>
+          <img className="wm" src="/logos/ov-watermark.png" alt="" />
         </div>
-        {board.coinSharesNote ? <div className="csnote">CoinShares: AUM only · flows from next week</div> : null}
         <div className="foot">
           <div className="issuers">
             <span className="lbl">Issuers</span>

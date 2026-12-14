@@ -2110,7 +2110,6 @@ async function buildAltcoinEtp(d: DatasetRegistryItem, period: string, now: Date
         chartType: "altcoin_etp_flowboard",
         weekStart: board.monday,
         weekEnd: board.friday,
-        coinSharesNote: board.coinSharesNote,
         prior: board.prior,
       },
     };

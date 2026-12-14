@@ -60,13 +60,6 @@ export default async function DatasetPage({params, searchParams}:{params:{slug:s
     }
   }
   if (!data) notFound();
-  if (preview === "flows-ready" && params.slug === "altcoin-etp-flowboard" && data.series?.cards?.[0]) {
-    data = {
-      ...data,
-      series: { ...data.series, cards: [{ ...data.series.cards[0], coinSharesNote: false }] },
-      metadata: { ...data.metadata, coinSharesNote: false },
-    };
-  }
   const shareBrandSlug = params.slug === 'btc-eth-etf-daily-flowboard' || params.slug === 'btc-eth-etf-weekly-flowboard' || params.slug === 'btc-eth-etf-monthly-flowboard' || params.slug === 'chain-revenue-daily' || params.slug === 'chain-revenue-weekly' || params.slug === 'chain-revenue-monthly' || params.slug === 'chain-stablecoin-supply-weekly' || params.slug === 'chain-stablecoin-supply-monthly' || params.slug === 'altcoin-etp-flowboard';
   // capture=1 is the X render. Freeze the card chrome to code defaults so an
   // admin-panel edit cannot change a posted card. The frame draws the shared

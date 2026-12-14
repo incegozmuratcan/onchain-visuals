@@ -35,7 +35,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
-- 2026-12-14: Altcoin ETP Flowboard sitede (`/onchain/altcoin-etp-flowboard`). CoinShares günlük snapshot ETP kaydına eklendi. Kart filigranı ve SOURCE altlığı tüm paylaşım kartlarında. X'e bağlı değil.
+- 2026-12-14: Altcoin ETP Flowboard sitede (`/onchain/altcoin-etp-flowboard`). Haftalık akış yalnızca haftanın içindeki iki snapshot arasında. Önceki hafta aynı ihraççı kapsamı yoksa "—". CoinShares notu yok. Filigran panellerin üstünde. X'e bağlı değil.
 - 2026-12-13: docs/BOTS.md eklendi: çoklu bot düzeni, X algoritma notları, devir kuralı.
 - 2026-12-08: Site geçici kilit (yalnız arayüz): `lib/siteLock.ts` `SITE_LOCKED = true`. Data library'deki tüm metrik butonları ve dönem çipleri "soon" görünümünde ve tıklanamaz; ana sayfadaki sorgu kutusu, "Try these cards" ve varsayılan BTC ETF kartının otomatik yüklenmesi kapalı. API'ler, veri tanımları ve X kart sayfaları değişmedi.
 - 2026-12-08: Farside BTC BTCO 2026-12-07 = 0 override eklendi (Farside toplamı 214.0 = dolu hücrelerin toplamı; Coin365 BTCO $0.0M, 12/12 reported). Günlük kart 7 Aralık'ı paylaşabilir.
