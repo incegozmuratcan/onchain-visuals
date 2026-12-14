@@ -225,7 +225,8 @@ export function WeeklyFlowboardCard({
       brand={brand}
       density="weekly"
       eyebrow="Capital Flows · BTC + ETH ETF"
-      title={data.title || "ETF Weekly Flowboard"}
+      region="US"
+      title={data.title || (timeline === "month" ? "ETF Monthly Flowboard" : "ETF Weekly Flowboard")}
       description={
         data.subtitle || "Weekly capital movement across US spot Bitcoin and Ethereum ETFs."
       }

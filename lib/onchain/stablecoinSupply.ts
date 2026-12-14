@@ -27,7 +27,7 @@ const PANEL_MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "S
 
 const DISPLAY_NAMES: Record<string, string> = {
   bsc: "BNB Chain",
-  "hyperliquid-l1": "Hyperliquid L1",
+  "hyperliquid-l1": "Hyperliquid",
   zksync: "ZKsync",
   "zksync-era": "ZKsync",
 };
@@ -116,6 +116,7 @@ export function stablecoinSlug(raw: string) {
 export function stablecoinDisplayName(raw: string) {
   const slug = stablecoinSlug(raw);
   const display = sanitizeChainName(DISPLAY_NAMES[slug] || raw);
+  if (display === "Hyperliquid L1") return "Hyperliquid";
   if (slug === "robinhood-chain" || display === "Robinhood Chain") return "Robinhood";
   return display;
 }

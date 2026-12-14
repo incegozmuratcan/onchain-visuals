@@ -163,6 +163,7 @@ export function SplitFlowboardCard({
       cardRef={cardRef}
       brand={brand}
       eyebrow="Capital Flows · BTC + ETH ETF"
+      region="US"
       title={data.title || "ETF Daily Flowboard"}
       description={
         data.subtitle ||

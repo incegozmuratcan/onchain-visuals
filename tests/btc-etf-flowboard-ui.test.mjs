@@ -559,8 +559,9 @@ test("combined BTC and ETH daily card keeps one-decimal heroes, whole-million is
   assert.equal((medallions.match(/<circle /g) || []).length, 2);
   assert.doesNotMatch(medallions, />₿<|>BTC</);
   assert.match(frame, /id="share-card"/);
-  assert.match(frame, /Source: \{source\}/);
-  assert.match(frame, /shareFooterCredit\(brand\)/);
+  assert.match(frame, /data-card-watermark/);
+  assert.match(frame, /farside-wordmark-grey/);
+  assert.doesNotMatch(frame, /shareFooterCredit/);
   assert.match(frame, /Updated:/);
   assert.match(frame, /formatShareUpdated/);
   assert.match(frame, /\{brand\.shortName\}/);

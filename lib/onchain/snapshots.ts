@@ -1,3 +1,4 @@
+import { loadAltcoinEtpBoard } from "./altcoinEtp";
 import { datasetRegistry } from "./registry";
 import type {
   ChartSnapshot,
@@ -1752,9 +1753,8 @@ async function buildStablecoinSupplyPeriod(d: DatasetRegistryItem, period: strin
   });
 }
 
-async function buildChainRevenueWeekly(d: DatasetRegistryItem, period: string) {
+async function buildChainRevenueWeekly(d: DatasetRegistryItem, period: string, now = new Date()) {
   return withFallback(d, period, async () => {
-    const now = new Date();
     const result: any = await resultOrThrow(
       d.slug,
       "DefiLlama",
@@ -2070,6 +2070,51 @@ function configSnapshot(
     ],
   };
 }
+async function buildAltcoinEtp(d: DatasetRegistryItem, period: string, now: Date = new Date()) {
+  return withFallback(d, period, async () => {
+    const board = await loadAltcoinEtpBoard(now);
+    return {
+      ...sourceSafeBase(
+        d,
+        period,
+        "Altcoin ETP Flowboard",
+        "Weekly capital movement across European altcoin ETPs.",
+      ),
+      sourceLabel: "Issuers",
+      status: "active" as const,
+      freshness: {
+        status: "fresh" as const,
+        lastUpdatedAt: new Date().toISOString(),
+        source: "Issuers",
+        fallbackUsed: false,
+        missingConfig: [],
+        message: null,
+      },
+      headlineMetrics: [
+        metric("Net flow", board.net, board.formattedNet),
+        metric("Inflow", board.inflows, board.formattedIn),
+        metric("Outflow", board.outflows, board.formattedOut),
+      ],
+      series: {
+        ...emptySeries(),
+        cards: [board],
+        tables: board.rows,
+      },
+      insights: [
+        `European altcoin ETPs recorded ${board.formattedNet} for ${board.periodLabel}.`,
+      ],
+      warnings: board.warnings || [],
+      metadata: {
+        ...base(d, period).metadata,
+        layout: "altcoin-etp-weekly",
+        chartType: "altcoin_etp_flowboard",
+        weekStart: board.monday,
+        weekEnd: board.friday,
+        prior: board.prior,
+      },
+    };
+  });
+}
 export async function buildChartSnapshot(
   slug: string,
   period?: string,
@@ -2135,7 +2180,7 @@ export async function buildChartSnapshot(
     case "chain-revenue-daily":
       return buildChainRevenueDaily(d, p);
     case "chain-revenue-weekly":
-      return buildChainRevenueWeekly(d, p);
+      return buildChainRevenueWeekly(d, p, options?.now);
     case "chain-revenue-monthly":
       return buildChainRevenueMonthly(d, p);
     case "chain-stablecoin-supply-weekly":
@@ -2146,6 +2191,8 @@ export async function buildChartSnapshot(
       return buildEtfFlowSnapshot(d, p, "BTC");
     case "btc-eth-etf-daily-flowboard":
       return buildBtcEthDailySplit(d, p);
+    case "altcoin-etp-flowboard":
+      return buildAltcoinEtp(d, p, options?.now);
     case "btc-eth-etf-weekly-flowboard":
       return buildBtcEthWeeklySplit(d, p);
     case "btc-eth-etf-monthly-flowboard":

@@ -52,7 +52,7 @@ const issuerMap: Record<string, { ticker: string; issuer: string }> = {
   ezet: { ticker: 'EZET', issuer: 'Franklin' },
   ethe: { ticker: 'ETHE', issuer: 'Grayscale ETHE' },
   eth: { ticker: 'ETH', issuer: 'Grayscale Mini' },
-  ethb: { ticker: 'ETHB', issuer: 'BlackRock' },
+  ethb: { ticker: 'ETHB', issuer: 'BlackRock Staked' },
   teth: { ticker: 'TETH', issuer: '21Shares' },
   msse: { ticker: 'MSSE', issuer: 'Morgan Stanley' },
 };

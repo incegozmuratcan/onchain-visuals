@@ -1,5 +1,6 @@
 /**
- * Fetch 21Shares, VanEck Europe, and Bitwise Europe NAV snapshots.
+ * Fetch 21Shares, VanEck Europe, Bitwise Europe, and CoinShares NAV snapshots.
+ * CoinShares lives in coinshares.mjs. It publishes AUM and price, not units.
  * A failed issuer returns no rows. One product failing does not drop the rest.
  */
 import { execFile } from "node:child_process";

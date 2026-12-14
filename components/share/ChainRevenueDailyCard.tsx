@@ -89,7 +89,7 @@ function ChainLogo({ src, name, size }: { src?: string | null; name: string; siz
 }
 
 /**
- * Long chain names (Robinhood Chain, Hyperliquid L1) fit the 330px name column
+ * Long chain names (Robinhood Chain, Hyperliquid) fit the 330px name column
  * at 38px. Anything wider steps down 1px at a time, to 75% at most, so it never
  * runs into the bar. data-name-fit flips to "ready" for the capture script.
  */

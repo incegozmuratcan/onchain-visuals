@@ -27,7 +27,7 @@ test('Farside ETH parser accepts the current all-data header without a Date labe
   const { rows } = mod.parseFarsideEtfTable(html, 'ETH');
   assert.equal(rows.find((r)=>r.date==='2026-10-30' && r.ticker==='ETHA').issuer, 'BlackRock');
   assert.equal(rows.find((r)=>r.date==='2026-10-30' && r.ticker==='ETHA').flowUsd, -76_600_000);
-  assert.equal(rows.find((r)=>r.date==='2026-10-30' && r.ticker==='ETHB').issuer, 'BlackRock');
+  assert.equal(rows.find((r)=>r.date==='2026-10-30' && r.ticker==='ETHB').issuer, 'BlackRock Staked');
   assert.equal(rows.find((r)=>r.date==='2026-10-30' && r.ticker==='TETH').issuer, '21Shares');
   assert.equal(rows.find((r)=>r.date==='2026-10-30' && r.ticker==='MSSE').issuer, 'Morgan Stanley');
   const btcHtml = `<table><tr><th>Date</th><th>IBIT</th><th>MSBT</th><th>Total</th></tr><tr><td>30 Oct 2026</td><td>1.0</td><td>(2.5)</td><td>(1.5)</td></tr></table>`;

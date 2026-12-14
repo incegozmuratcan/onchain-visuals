@@ -4,11 +4,12 @@
  * The file date is the source NAV date. A failed issuer is skipped and the
  * process still exits 0. Nothing is posted.
  *
- * Usage: node scripts/etp/snapshot.mjs [--dir data/etp] [--issuer 21shares|vaneck|bitwise]
+ * Usage: node scripts/etp/snapshot.mjs [--dir data/etp] [--issuer 21shares|vaneck|bitwise|coinshares]
  *        node scripts/etp/snapshot.mjs --backfill-from 2026-11-24
  */
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { fetchCoinShares } from "./coinshares.mjs";
 import { fetch21Shares, fetchBitwise, fetchVaneck } from "./sources.mjs";
 import { fundKey, loadDocs, saveObservations } from "./store.mjs";
 
@@ -16,6 +17,7 @@ const FETCHERS = {
   "21shares": fetch21Shares,
   vaneck: fetchVaneck,
   bitwise: fetchBitwise,
+  coinshares: fetchCoinShares,
 };
 
 function argValue(flag) {
