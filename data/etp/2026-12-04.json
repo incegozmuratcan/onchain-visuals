@@ -49,12 +49,12 @@
       "name": "21shares Bitcoin Ethereum Core ETP",
       "isin": "CH0496484640",
       "currency": "CHF",
-      "nav_per_share": 15.926,
+      "nav_per_share": 15.927,
       "units_outstanding": 995000,
       "aum": 15847083.830719387,
       "nav_date": "2026-12-04",
       "units_date": "2026-12-04",
-      "fetched_at": "2026-12-07T20:02:22.910Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -119,12 +119,12 @@
       "name": "21shares Ethereum Staking ETP",
       "isin": "CH0454664027",
       "currency": "USD",
-      "nav_per_share": 17.17,
+      "nav_per_share": 17.172,
       "units_outstanding": 10835000,
       "aum": 186062706.72739,
       "nav_date": "2026-12-04",
       "units_date": "2026-12-04",
-      "fetched_at": "2026-12-07T20:06:33.842Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -441,12 +441,12 @@
       "name": "21shares Anthropic Synthetic ETP",
       "isin": "CH1606386675",
       "currency": "USD",
-      "nav_per_share": 7.593,
+      "nav_per_share": 7.594,
       "units_outstanding": 110000,
       "aum": 835340.859278,
       "nav_date": "2026-12-04",
       "units_date": "2026-12-04",
-      "fetched_at": "2026-12-07T20:10:20.449Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -595,12 +595,12 @@
       "name": "21shares Crypto Basket Index ETP",
       "isin": "CH0445689208",
       "currency": "USD",
-      "nav_per_share": 9.449,
+      "nav_per_share": 9.45,
       "units_outstanding": 11110000,
       "aum": 104984092.48891015,
       "nav_date": "2026-12-04",
       "units_date": "2026-12-04",
-      "fetched_at": "2026-12-07T20:10:20.449Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -609,12 +609,12 @@
       "name": "21shares Crypto Basket Equal Weight ETP",
       "isin": "CH1135202161",
       "currency": "USD",
-      "nav_per_share": 17.924,
+      "nav_per_share": 17.928,
       "units_outstanding": 630000,
       "aum": 11294373.409044197,
       "nav_date": "2026-12-04",
       "units_date": "2026-12-04",
-      "fetched_at": "2026-12-07T20:10:20.449Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -623,12 +623,12 @@
       "name": "21shares Crypto Basket 10 Core ETP",
       "isin": "CH1135202179",
       "currency": "USD",
-      "nav_per_share": 16.641,
+      "nav_per_share": 16.642,
       "units_outstanding": 1685000,
       "aum": 28041292.58922689,
       "nav_date": "2026-12-04",
       "units_date": "2026-12-04",
-      "fetched_at": "2026-12-07T20:10:20.449Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -693,12 +693,12 @@
       "name": "21shares Lighter ETP",
       "isin": "CH1615641755",
       "currency": "USD",
-      "nav_per_share": 7.85,
+      "nav_per_share": 7.852,
       "units_outstanding": 20000,
       "aum": 157031.10021177,
       "nav_date": "2026-12-04",
       "units_date": "2026-12-04",
-      "fetched_at": "2026-12-07T20:10:20.449Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -805,12 +805,12 @@
       "name": "21shares Render ETP",
       "isin": "CH1396343266",
       "currency": "USD",
-      "nav_per_share": 3.063,
+      "nav_per_share": 3.064,
       "units_outstanding": 845000,
       "aum": 2588972.38477148,
       "nav_date": "2026-12-04",
       "units_date": "2026-12-04",
-      "fetched_at": "2026-12-07T20:10:20.449Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {

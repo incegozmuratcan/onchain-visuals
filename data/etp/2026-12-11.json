@@ -21,12 +21,12 @@
       "name": "21shares Arbitrum ETP",
       "isin": "CH1304867463",
       "currency": "USD",
-      "nav_per_share": 1.658,
+      "nav_per_share": 1.659,
       "units_outstanding": 930000,
       "aum": 1542474.65498664,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -35,12 +35,12 @@
       "name": "21shares Aave ETP",
       "isin": "CH1135202120",
       "currency": "USD",
-      "nav_per_share": 10.312,
+      "nav_per_share": 10.315,
       "units_outstanding": 470000,
       "aum": 4847857.11935372,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -49,12 +49,12 @@
       "name": "21shares Bitcoin Ethereum Core ETP",
       "isin": "CH0496484640",
       "currency": "CHF",
-      "nav_per_share": 14.658,
+      "nav_per_share": 14.659,
       "units_outstanding": 995000,
       "aum": 14585462.511890205,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:32:47.659Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -63,12 +63,12 @@
       "name": "21shares Bitcoin Cash ETP",
       "isin": "CH0475552201",
       "currency": "USD",
-      "nav_per_share": 7.342,
+      "nav_per_share": 7.344,
       "units_outstanding": 587703,
       "aum": 4315919.20012827,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -77,12 +77,12 @@
       "name": "21shares Binance BNB ETP",
       "isin": "CH0496454155",
       "currency": "USD",
-      "nav_per_share": 28.83,
+      "nav_per_share": 28.836,
       "units_outstanding": 282500,
       "aum": 8146244.21324893,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -91,12 +91,12 @@
       "name": "21shares Bitcoin ETP",
       "isin": "CH0454664001",
       "currency": "USD",
-      "nav_per_share": 15.159,
+      "nav_per_share": 15.161,
       "units_outstanding": 24967500,
       "aum": 378526592.348727,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -119,12 +119,12 @@
       "name": "21shares Ethereum Staking ETP",
       "isin": "CH0454664027",
       "currency": "USD",
-      "nav_per_share": 15.734,
+      "nav_per_share": 15.736,
       "units_outstanding": 10895000,
       "aum": 171445865.086854,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -133,12 +133,12 @@
       "name": "21shares Artificial Superintelligence Alliance ETP",
       "isin": "CH1480821375",
       "currency": "USD",
-      "nav_per_share": 2.626,
+      "nav_per_share": 2.627,
       "units_outstanding": 300000,
       "aum": 787982.52538375,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -147,12 +147,12 @@
       "name": "21shares Injective Staking ETP",
       "isin": "CH1360612134",
       "currency": "USD",
-      "nav_per_share": 4.575,
+      "nav_per_share": 4.576,
       "units_outstanding": 395000,
       "aum": 1807513.56834279,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -161,12 +161,12 @@
       "name": "21shares Jupiter ETP",
       "isin": "CH1480821383",
       "currency": "USD",
-      "nav_per_share": 8.135,
+      "nav_per_share": 8.137,
       "units_outstanding": 40000,
       "aum": 325474.75456175,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -189,12 +189,12 @@
       "name": "21shares Crypto Mid-Cap Index ETP",
       "isin": "CH1130675676",
       "currency": "USD",
-      "nav_per_share": 7.834,
+      "nav_per_share": 7.836,
       "units_outstanding": 825000,
       "aum": 6464352.677517604,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -217,12 +217,12 @@
       "name": "21shares Pendle ETP",
       "isin": "CH1495416997",
       "currency": "USD",
-      "nav_per_share": 5.851,
+      "nav_per_share": 5.852,
       "units_outstanding": 30000,
       "aum": 175559.45252567,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -231,12 +231,12 @@
       "name": "21shares Aptos Staking ETP",
       "isin": "CH1396281391",
       "currency": "USD",
-      "nav_per_share": 0.511,
+      "nav_per_share": 0.512,
       "units_outstanding": 620000,
       "aum": 317160.96836411,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -245,12 +245,12 @@
       "name": "21shares Raydium ETP",
       "isin": "CH1480821391",
       "currency": "USD",
-      "nav_per_share": 6.883,
+      "nav_per_share": 6.885,
       "units_outstanding": 15000,
       "aum": 103270.67113979,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -259,12 +259,12 @@
       "name": "21shares Solana Staking ETP",
       "isin": "CH1114873776",
       "currency": "USD",
-      "nav_per_share": 37.667,
+      "nav_per_share": 37.674,
       "units_outstanding": 6648500,
       "aum": 250477451.139038,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -287,12 +287,12 @@
       "name": "21shares Sui Staking ETP",
       "isin": "CH1360612159",
       "currency": "USD",
-      "nav_per_share": 16.247,
+      "nav_per_share": 16.25,
       "units_outstanding": 1925000,
       "aum": 31282139.4504238,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -301,12 +301,12 @@
       "name": "21shares Bittensor ETP",
       "isin": "CH1495416971",
       "currency": "USD",
-      "nav_per_share": 6.969,
+      "nav_per_share": 6.971,
       "units_outstanding": 385000,
       "aum": 2683650.7866627,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -329,12 +329,12 @@
       "name": "21shares Uniswap ETP",
       "isin": "CH1135202096",
       "currency": "USD",
-      "nav_per_share": 5.655,
+      "nav_per_share": 5.656,
       "units_outstanding": 710000,
       "aum": 4015839.53748549,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -357,12 +357,12 @@
       "name": "21shares Stellar ETP",
       "isin": "CH1109575535",
       "currency": "USD",
-      "nav_per_share": 5.424,
+      "nav_per_share": 5.425,
       "units_outstanding": 1885000,
       "aum": 10226568.8330077,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -371,12 +371,12 @@
       "name": "21shares XRP ETP",
       "isin": "CH0454664043",
       "currency": "USD",
-      "nav_per_share": 20.649,
+      "nav_per_share": 20.653,
       "units_outstanding": 9090000,
       "aum": 187738007.479933,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -399,12 +399,12 @@
       "name": "21shares Bitcoin Gold ETP",
       "isin": "CH1146882308",
       "currency": "USD",
-      "nav_per_share": 34.955,
+      "nav_per_share": 34.957,
       "units_outstanding": 820000,
       "aum": 28664716.463492125,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -413,12 +413,12 @@
       "name": "21shares Canton Network ETP",
       "isin": "CH1503127917",
       "currency": "USD",
-      "nav_per_share": 12.853,
+      "nav_per_share": 12.856,
       "units_outstanding": 285000,
       "aum": 3663826.71977275,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -441,12 +441,12 @@
       "name": "21shares Anthropic Synthetic ETP",
       "isin": "CH1606386675",
       "currency": "USD",
-      "nav_per_share": 7.708,
+      "nav_per_share": 7.709,
       "units_outstanding": 110000,
       "aum": 847999.56684376,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -455,12 +455,12 @@
       "name": "21shares Cronos Staking ETP",
       "isin": "CH1443364232",
       "currency": "USD",
-      "nav_per_share": 7.607,
+      "nav_per_share": 7.609,
       "units_outstanding": 2660000,
       "aum": 20240100.9478543,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -497,12 +497,12 @@
       "name": "21shares Ethena ETP",
       "isin": "CH1506167035",
       "currency": "USD",
-      "nav_per_share": 7.099,
+      "nav_per_share": 7.1,
       "units_outstanding": 45000,
       "aum": 319515.46748882,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -525,12 +525,12 @@
       "name": "21shares ether.fi ETP",
       "isin": "CH1608218819",
       "currency": "USD",
-      "nav_per_share": 9.088,
+      "nav_per_share": 9.09,
       "units_outstanding": 5000,
       "aum": 45449.27440161,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -539,12 +539,12 @@
       "name": "21shares Flexible Crypto Index ETP",
       "isin": "CH1468906669",
       "currency": "USD",
-      "nav_per_share": 10.993,
+      "nav_per_share": 10.994,
       "units_outstanding": 325000,
       "aum": 3573148.514042598,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -553,12 +553,12 @@
       "name": "21shares Future of Crypto Index ETP",
       "isin": "CH1382892102",
       "currency": "USD",
-      "nav_per_share": 9.453,
+      "nav_per_share": 9.455,
       "units_outstanding": 150000,
       "aum": 1418197.857641412,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -581,12 +581,12 @@
       "name": "21shares Hedera Staking ETP",
       "isin": "CH1456607683",
       "currency": "USD",
-      "nav_per_share": 5.311,
+      "nav_per_share": 5.312,
       "units_outstanding": 144000,
       "aum": 764987.3095868,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -595,12 +595,12 @@
       "name": "21shares Crypto Basket Index ETP",
       "isin": "CH0445689208",
       "currency": "USD",
-      "nav_per_share": 8.563,
+      "nav_per_share": 8.564,
       "units_outstanding": 11110000,
       "aum": 95144128.62199968,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -609,12 +609,12 @@
       "name": "21shares Crypto Basket Equal Weight ETP",
       "isin": "CH1135202161",
       "currency": "USD",
-      "nav_per_share": 16.365,
+      "nav_per_share": 16.369,
       "units_outstanding": 630000,
       "aum": 10312331.514132105,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -623,12 +623,12 @@
       "name": "21shares Crypto Basket 10 Core ETP",
       "isin": "CH1135202179",
       "currency": "USD",
-      "nav_per_share": 15.234,
+      "nav_per_share": 15.235,
       "units_outstanding": 1745000,
       "aum": 26584334.378348332,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -637,12 +637,12 @@
       "name": "21shares Hyperliquid Staking ETP",
       "isin": "CH1471826029",
       "currency": "USD",
-      "nav_per_share": 23.299,
+      "nav_per_share": 23.304,
       "units_outstanding": 645000,
       "aum": 15030785.9269971,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -651,12 +651,12 @@
       "name": "21shares Jito Staked SOL ETP",
       "isin": "CH1521714696",
       "currency": "USD",
-      "nav_per_share": 9.299,
+      "nav_per_share": 9.3,
       "units_outstanding": 20000,
       "aum": 186000.66623908,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -665,12 +665,12 @@
       "name": "21shares Bitwise Select 10 ETP",
       "isin": "CH0475986318",
       "currency": "USD",
-      "nav_per_share": 14.389,
+      "nav_per_share": 14.392,
       "units_outstanding": 730000,
       "aum": 10505849.18467593,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -693,12 +693,12 @@
       "name": "21shares Lighter ETP",
       "isin": "CH1615641755",
       "currency": "USD",
-      "nav_per_share": 6.088,
+      "nav_per_share": 6.089,
       "units_outstanding": 20000,
       "aum": 121778.05011867,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -707,12 +707,12 @@
       "name": "21shares Chainlink ETP",
       "isin": "CH1100083471",
       "currency": "USD",
-      "nav_per_share": 7.118,
+      "nav_per_share": 7.12,
       "units_outstanding": 2103639,
       "aum": 14977425.377707,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -721,12 +721,12 @@
       "name": "Sygnum Platform Winners Index ETP",
       "isin": "CH0508793459",
       "currency": "USD",
-      "nav_per_share": 6.061,
+      "nav_per_share": 6.062,
       "units_outstanding": 2045000,
       "aum": 12396552.600100001,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -735,12 +735,12 @@
       "name": "21shares Morpho ETP",
       "isin": "CH1506167027",
       "currency": "USD",
-      "nav_per_share": 16.922,
+      "nav_per_share": 16.925,
       "units_outstanding": 60000,
       "aum": 1015509.02575578,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -749,12 +749,12 @@
       "name": "21shares NEAR Protocol Staking ETP",
       "isin": "CH1162108893",
       "currency": "USD",
-      "nav_per_share": 7.567,
+      "nav_per_share": 7.568,
       "units_outstanding": 680000,
       "aum": 5146493.45820066,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -791,12 +791,12 @@
       "name": "21shares Pyth Network ETP",
       "isin": "CH1396389939",
       "currency": "USD",
-      "nav_per_share": 1.733,
+      "nav_per_share": 1.734,
       "units_outstanding": 365000,
       "aum": 632803.8028927,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -833,12 +833,12 @@
       "name": "21shares Maple Finance ETP",
       "isin": "CH1495416989",
       "currency": "USD",
-      "nav_per_share": 3.783,
+      "nav_per_share": 3.784,
       "units_outstanding": 80000,
       "aum": 302718.47370866,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -847,12 +847,12 @@
       "name": "21shares Venice Token ETP",
       "isin": "CH1614108301",
       "currency": "USD",
-      "nav_per_share": 18.812,
+      "nav_per_share": 18.816,
       "units_outstanding": 25000,
       "aum": 470393.19813299,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -861,12 +861,12 @@
       "name": "21shares XDC Network Staking ETP",
       "isin": "CH1464217285",
       "currency": "USD",
-      "nav_per_share": 7.164,
+      "nav_per_share": 7.165,
       "units_outstanding": 1160500,
       "aum": 8315033.4602048,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-12T00:53:50.452Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -875,12 +875,12 @@
       "name": "21shares Zcash ETP",
       "isin": "CH1608218801",
       "currency": "USD",
-      "nav_per_share": 9.231,
+      "nav_per_share": 9.233,
       "units_outstanding": 225000,
       "aum": 2077444.92818899,
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
-      "fetched_at": "2026-12-11T20:00:59.949Z",
+      "fetched_at": "2026-12-14T20:01:04.260Z",
       "flags": []
     },
     {
@@ -1133,9 +1133,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1149,9 +1147,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1165,9 +1161,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1181,9 +1175,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1197,9 +1189,7 @@
       "nav_date": "2026-12-11",
       "units_date": null,
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1213,9 +1203,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1229,9 +1217,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1245,9 +1231,7 @@
       "nav_date": "2026-12-11",
       "units_date": null,
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1261,9 +1245,7 @@
       "nav_date": "2026-12-11",
       "units_date": null,
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1277,9 +1259,7 @@
       "nav_date": "2026-12-11",
       "units_date": null,
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1293,9 +1273,7 @@
       "nav_date": "2026-12-11",
       "units_date": null,
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1309,9 +1287,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1325,9 +1301,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1341,9 +1315,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1357,9 +1329,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1373,9 +1343,7 @@
       "nav_date": "2026-12-11",
       "units_date": null,
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1389,9 +1357,7 @@
       "nav_date": "2026-12-11",
       "units_date": null,
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1405,9 +1371,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1421,9 +1385,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1437,9 +1399,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1469,9 +1429,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1485,9 +1443,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1501,9 +1457,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1517,9 +1471,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1533,9 +1485,7 @@
       "nav_date": "2026-12-11",
       "units_date": "2026-12-11",
       "fetched_at": "2026-12-14T00:37:32.815Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "vaneck",
