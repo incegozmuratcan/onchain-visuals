@@ -45,6 +45,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "ABBA",
+      "name": "21shares Bitcoin Ethereum Core ETP",
+      "isin": "CH0496484640",
+      "currency": "CHF",
+      "nav_per_share": 14.875,
+      "units_outstanding": 995000,
+      "aum": 14800363.395246604,
+      "nav_date": "2026-12-14",
+      "units_date": "2026-12-14",
+      "fetched_at": "2026-12-14T20:30:12.707Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "ABCH",
       "name": "21shares Bitcoin Cash ETP",
       "isin": "CH0475552201",
@@ -97,6 +111,20 @@
       "nav_date": "2026-12-14",
       "units_date": "2026-12-14",
       "fetched_at": "2026-12-14T20:01:04.260Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "AETH",
+      "name": "21shares Ethereum Staking ETP",
+      "isin": "CH0454664027",
+      "currency": "USD",
+      "nav_per_share": 16.132,
+      "units_outstanding": 10895000,
+      "aum": 175762104.40231,
+      "nav_date": "2026-12-14",
+      "units_date": "2026-12-14",
+      "fetched_at": "2026-12-14T20:30:12.707Z",
       "flags": []
     },
     {
@@ -195,6 +223,20 @@
       "nav_date": "2026-12-14",
       "units_date": "2026-12-14",
       "fetched_at": "2026-12-14T20:01:04.260Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "APTOS",
+      "name": "21shares Aptos Staking ETP",
+      "isin": "CH1396281391",
+      "currency": "USD",
+      "nav_per_share": 0.507,
+      "units_outstanding": 620000,
+      "aum": 314614.6784977,
+      "nav_date": "2026-12-14",
+      "units_date": "2026-12-14",
+      "fetched_at": "2026-12-14T20:30:12.707Z",
       "flags": []
     },
     {
@@ -451,6 +493,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "ETHC",
+      "name": "21shares Ethereum Core Staking ETP",
+      "isin": "CH1209763130",
+      "currency": "USD",
+      "nav_per_share": 5.469,
+      "units_outstanding": 13350000,
+      "aum": 73012980.1977757,
+      "nav_date": "2026-12-14",
+      "units_date": "2026-12-14",
+      "fetched_at": "2026-12-14T20:30:12.707Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "ETHFI",
       "name": "21shares ether.fi ETP",
       "isin": "CH1608218819",
@@ -521,6 +577,34 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "HODL",
+      "name": "21shares Crypto Basket Index ETP",
+      "isin": "CH0445689208",
+      "currency": "USD",
+      "nav_per_share": 8.738,
+      "units_outstanding": 11110000,
+      "aum": 97082068.79022357,
+      "nav_date": "2026-12-14",
+      "units_date": "2026-12-14",
+      "fetched_at": "2026-12-14T20:30:12.707Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "HODLV",
+      "name": "21shares Crypto Basket Equal Weight ETP",
+      "isin": "CH1135202161",
+      "currency": "USD",
+      "nav_per_share": 16.534,
+      "units_outstanding": 630000,
+      "aum": 10416545.608244149,
+      "nav_date": "2026-12-14",
+      "units_date": "2026-12-14",
+      "fetched_at": "2026-12-14T20:30:12.707Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "HYPE",
       "name": "21shares Hyperliquid Staking ETP",
       "isin": "CH1471826029",
@@ -573,6 +657,20 @@
       "nav_date": "2026-12-14",
       "units_date": "2026-12-14",
       "fetched_at": "2026-12-14T20:01:04.260Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "LIHT",
+      "name": "21shares Lighter ETP",
+      "isin": "CH1615641755",
+      "currency": "USD",
+      "nav_per_share": 6.865,
+      "units_outstanding": 20000,
+      "aum": 137300.53188343,
+      "nav_date": "2026-12-14",
+      "units_date": "2026-12-14",
+      "fetched_at": "2026-12-14T20:30:12.707Z",
       "flags": []
     },
     {
@@ -657,6 +755,20 @@
       "nav_date": "2026-12-14",
       "units_date": "2026-12-14",
       "fetched_at": "2026-12-14T20:01:04.260Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "RNDR",
+      "name": "21shares Render ETP",
+      "isin": "CH1396343266",
+      "currency": "USD",
+      "nav_per_share": 2.457,
+      "units_outstanding": 845000,
+      "aum": 2075847.2585939,
+      "nav_date": "2026-12-14",
+      "units_date": "2026-12-14",
+      "fetched_at": "2026-12-14T20:30:12.707Z",
       "flags": []
     },
     {
