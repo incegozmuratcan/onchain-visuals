@@ -60,13 +60,17 @@ export default async function DatasetPage({params, searchParams}:{params:{slug:s
     }
   }
   if (!data) notFound();
-  const shareBrandSlug = params.slug === 'btc-eth-etf-daily-flowboard' || params.slug === 'btc-eth-etf-weekly-flowboard' || params.slug === 'btc-eth-etf-monthly-flowboard' || params.slug === 'chain-revenue-daily' || params.slug === 'chain-revenue-weekly' || params.slug === 'chain-revenue-monthly' || params.slug === 'chain-stablecoin-supply-weekly' || params.slug === 'chain-stablecoin-supply-monthly';
+  if (preview === "flows-ready" && params.slug === "altcoin-etp-flowboard" && data.series?.cards?.[0]) {
+    data = {
+      ...data,
+      series: { ...data.series, cards: [{ ...data.series.cards[0], coinSharesNote: false }] },
+      metadata: { ...data.metadata, coinSharesNote: false },
+    };
+  }
+  const shareBrandSlug = params.slug === 'btc-eth-etf-daily-flowboard' || params.slug === 'btc-eth-etf-weekly-flowboard' || params.slug === 'btc-eth-etf-monthly-flowboard' || params.slug === 'chain-revenue-daily' || params.slug === 'chain-revenue-weekly' || params.slug === 'chain-revenue-monthly' || params.slug === 'chain-stablecoin-supply-weekly' || params.slug === 'chain-stablecoin-supply-monthly' || params.slug === 'altcoin-etp-flowboard';
   // capture=1 is the X render. Freeze the card chrome to code defaults so an
-  // admin-panel edit cannot change a posted card. Production currently stores
-  // cardFooterText "Created with" and createdWithText "Onchain Visuals", which
-  // shareFooterCredit draws as the same "Created with · Onchain Visuals" line
-  // as these defaults. The watermark mark is empty and these cards do not draw
-  // brand logos.
+  // admin-panel edit cannot change a posted card. The frame draws the shared
+  // watermark and the SOURCE wordmark. These cards do not draw extra brand logos.
   const brand = shareBrandSlug
     ? (capture ? defaultShareCardBrand : await getPublicBrandSettings())
     : undefined;

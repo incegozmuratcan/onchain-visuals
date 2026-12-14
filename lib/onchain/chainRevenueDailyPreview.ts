@@ -13,7 +13,7 @@ const PREVIEW_DATE = "2026-11-16";
 const chains: RevenueChain[] = [
   { slug: "tron", name: "Tron", logoKey: "tron" },
   { slug: "robinhood-chain", name: "Robinhood Chain", logoKey: "robinhood chain" },
-  { slug: "hyperliquid-l1", name: "Hyperliquid L1", logoKey: "hyperliquid l1" },
+  { slug: "hyperliquid-l1", name: "Hyperliquid", logoKey: "hyperliquid l1" },
   { slug: "gravity-by-galxe", name: "Gravity by Galxe", logoKey: "gravity by galxe" },
   { slug: "immutable-zkevm", name: "Immutable zkEVM", logoKey: "immutable zkevm" },
   { slug: "babylon-genesis", name: "Babylon Genesis", logoKey: "babylon genesis" },

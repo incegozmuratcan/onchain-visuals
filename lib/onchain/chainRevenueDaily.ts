@@ -59,6 +59,7 @@ const DAY_MS = 86_400_000;
 /** Card names where DefiLlama's label is a ticker or a run-together word. */
 const DISPLAY_NAMES: Record<string, string> = {
   bsc: "BNB Chain",
+  "hyperliquid-l1": "Hyperliquid",
   doge: "Dogecoin",
   bitcoincash: "Bitcoin Cash",
   near: "NEAR",
@@ -146,7 +147,9 @@ export function sanitizeChainName(raw: string) {
 }
 
 export function chainDisplayName(slug: string, name: string) {
-  return sanitizeChainName(DISPLAY_NAMES[slug] || String(name || slug));
+  const display = sanitizeChainName(DISPLAY_NAMES[slug] || String(name || slug));
+  if (display === "Hyperliquid L1") return "Hyperliquid";
+  return display;
 }
 
 /**

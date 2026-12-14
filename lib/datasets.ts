@@ -55,6 +55,7 @@ export const datasetGroups: DatasetGroup[] = [
         status: "active",
         queries: [
           { id: "btc_eth_etf_daily_flowboard", label: "ETF Daily Flowboard", prompt: "ETF Daily Flowboard", status: "active", source: "Farside", chip: "Daily" },
+          { id: "altcoin_etp_flowboard", label: "Altcoin ETP Flowboard", prompt: "Altcoin ETP Flowboard", status: "active", source: "Issuers", chip: "Weekly" },
         ],
       },
     ],

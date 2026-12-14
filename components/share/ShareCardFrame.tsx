@@ -1,5 +1,6 @@
 import type { ReactNode, Ref } from "react";
-import { formatShareUpdated, shareFooterCredit } from "@/lib/formatters";
+import { formatShareUpdated } from "@/lib/formatters";
+import { RegionTag } from "./RegionTag";
 
 export type ShareCardBrand = {
   shortName: string;
@@ -14,6 +15,13 @@ export const defaultShareCardBrand: ShareCardBrand = {
 };
 
 export { formatShareUpdated };
+
+function sourceWordmark(source: string) {
+  const key = source.toLowerCase();
+  if (key.includes("farside")) return { src: "/logos/farside-wordmark-grey.png", alt: "Farside" };
+  if (key.includes("defillama") || key.includes("llama")) return { src: "/logos/defillama-wordmark-grey.png", alt: "DefiLlama" };
+  return null;
+}
 
 /**
  * Site share-card shell: category line, title, subtitle, brand pill, and footer.
@@ -31,6 +39,8 @@ export function ShareCardFrame({
   density = "daily",
   titleBadge,
   spacedFooterMeta = false,
+  region,
+  footerLeft,
 }: {
   brand?: ShareCardBrand;
   eyebrow: string;
@@ -46,9 +56,13 @@ export function ShareCardFrame({
   titleBadge?: string;
   /** Chain Revenue v17 footer: 6px between Source, the dot, and Updated. ETF cards keep the tight footer. */
   spacedFooterMeta?: boolean;
+  /** US or EU pill drawn before the title. */
+  region?: "US" | "EU";
+  /** Replaces the SOURCE wordmark. The altcoin card passes its issuer strip. */
+  footerLeft?: ReactNode;
 }) {
-  const credit = shareFooterCredit(brand);
   const weekly = density === "weekly";
+  const wordmark = sourceWordmark(source);
   return (
     <div
       ref={cardRef}
@@ -73,6 +87,7 @@ export function ShareCardFrame({
       </p>
       {titleBadge ? (
         <div className="mt-2 flex min-w-0 items-center gap-[10px] pr-24 lg:mt-[10px] lg:gap-[14px] lg:pr-[250px]">
+          {region ? <RegionTag code={region} /> : null}
           <h2 className="whitespace-nowrap text-[32px] font-black leading-none tracking-[-0.055em] text-[#020617] lg:text-[48px]">
             {title}
           </h2>
@@ -84,9 +99,12 @@ export function ShareCardFrame({
           </span>
         </div>
       ) : (
-        <h2 className="mt-2 text-[32px] font-black leading-[0.95] tracking-[-0.055em] text-[#020617] lg:mt-[10px] lg:text-[48px]">
-          {title}
-        </h2>
+        <div className="mt-2 flex items-center gap-[12px] lg:mt-[10px] lg:gap-4">
+          {region ? <RegionTag code={region} /> : null}
+          <h2 className="text-[32px] font-black leading-[0.95] tracking-[-0.055em] text-[#020617] lg:text-[48px]">
+            {title}
+          </h2>
+        </div>
       )}
       <p
         className={`mt-2 text-[15px] font-normal text-[#7b808a] lg:text-[22px] ${
@@ -96,26 +114,39 @@ export function ShareCardFrame({
         {description}
       </p>
 
-      <div className={`mt-6 flex min-h-0 flex-1 flex-col ${weekly ? "lg:mt-[26px]" : "lg:mt-12"}`}>{children}</div>
+      <div className={`relative mt-6 flex min-h-0 flex-1 flex-col ${weekly ? "lg:mt-[26px]" : "lg:mt-12"}`}>
+        <img
+          src="/logos/ov-watermark.png"
+          alt=""
+          data-card-watermark=""
+          className="pointer-events-none absolute left-1/2 top-1/2 z-[1] w-[375px] max-w-none -translate-x-1/2 -translate-y-1/2 select-none opacity-[0.08] lg:w-[480px]"
+        />
+        <div className="relative z-[2] flex min-h-0 flex-1 flex-col">{children}</div>
+      </div>
 
       <div
-        className={`mt-6 flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[13px] text-[#9aa0a8] lg:text-[18px] ${
+        className={`mt-6 flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 ${
           weekly ? "lg:mt-[22px]" : "lg:mt-10"
         }`}
       >
-        <span>
-          {credit.prefix}
-          <span className="font-bold text-[#111]">{credit.emphasis}</span>
-        </span>
-        <span className={`inline-flex flex-wrap items-center ${spacedFooterMeta ? "gap-[6px]" : ""}`}>
-          <span>Source: {source}</span>
-          <span aria-hidden="true" className="mx-[7px] text-[18px] text-[#c4c8cd] lg:text-[22px]">
-            ·
-          </span>
-          <span>
-            Updated:{" "}
-            <span className="font-bold text-[#111]">{formatShareUpdated(updatedAt)}</span>
-          </span>
+        {footerLeft ?? (
+          <div className="flex h-[30px] items-center lg:h-[38.4px]">
+            <span
+              className="mr-5 flex h-[30px] items-center text-[13px] font-bold uppercase leading-none tracking-[3px] text-[#8a8f99] lg:mr-[25.6px] lg:h-[38.4px] lg:text-[16.64px] lg:tracking-[3.84px]"
+              style={{ position: "relative", top: "0.96px" }}
+            >
+              Source
+            </span>
+            {wordmark ? (
+              <img src={wordmark.src} alt={wordmark.alt} className="block h-[21.5px] w-auto lg:h-[27.52px]" />
+            ) : null}
+          </div>
+        )}
+        <span
+          className={`inline-flex items-center text-[13px] text-[#9aa0a8] lg:text-[18px] ${spacedFooterMeta ? "gap-[6px]" : "gap-[5px] lg:gap-[6px]"}`}
+        >
+          <span>Updated:</span>
+          <span className="font-bold text-[#111]">{formatShareUpdated(updatedAt)}</span>
         </span>
       </div>
     </div>
