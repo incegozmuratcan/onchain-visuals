@@ -437,6 +437,22 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "CHAT",
+      "name": "21shares OpenAI Synthetic ETP",
+      "isin": "CH1637988614",
+      "currency": "USD",
+      "nav_per_share": 10,
+      "units_outstanding": 5000,
+      "aum": 50000.00001039,
+      "nav_date": "2026-12-14",
+      "units_date": "2026-12-14",
+      "fetched_at": "2026-12-15T08:01:05.153Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "21shares",
       "ticker": "CLAU",
       "name": "21shares Anthropic Synthetic ETP",
       "isin": "CH1606386675",
