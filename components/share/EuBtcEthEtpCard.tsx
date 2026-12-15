@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import { Fragment, type Ref } from "react";
 import { dayBarPercent, issuerBarPercent } from "@/lib/onchain/btcEthEtfWeek";
 import { formatShareUpdated } from "@/lib/formatters";
 import { BitcoinMedallion, EthereumMedallion } from "./AssetMedallions";
@@ -32,6 +32,7 @@ export type EuEtpPanel = {
 
 export type EuEtpBoard = {
   panels: EuEtpPanel[];
+  issuers?: string[];
 };
 
 const CSS = `
@@ -86,6 +87,7 @@ const CSS = `
 .eu-etp .issuers .sep{width:1.28px;height:25.6px;background:#d9dce2;margin:0 25.6px}
 .eu-etp .issuers img{display:block;position:relative;flex:none}
 .eu-etp .issuers .i21{width:143.97px;height:27.49px;top:0.31px}
+.eu-etp .issuers .ics{width:186.09px;height:27.57px;top:-0.17px}
 .eu-etp .issuers .ibw{width:125.75px;height:27.19px;top:0.15px}
 .eu-etp .issuers .ive{width:124.72px;height:29.49px;top:-0.54px}
 .eu-etp .upd{display:inline-flex;align-items:center;gap:6px;font-size:18px;color:#9aa0a8}
@@ -180,6 +182,29 @@ function Panel({ panel }: { panel: EuEtpPanel }) {
   );
 }
 
+const ISSUER_LOGOS = [
+  { id: "21shares", className: "i21", src: "/logos/issuers/21shares.png", alt: "21Shares" },
+  { id: "coinshares", className: "ics", src: "/logos/issuers/coinshares.png", alt: "CoinShares" },
+  { id: "bitwise", className: "ibw", src: "/logos/issuers/bitwise.png", alt: "Bitwise" },
+  { id: "vaneck", className: "ive", src: "/logos/issuers/vaneck.png", alt: "VanEck" },
+];
+
+function IssuerLogos({ issuers }: { issuers?: string[] }) {
+  const shown = (issuers?.length ? issuers : ["21shares", "bitwise", "vaneck"])
+    .map((id) => ISSUER_LOGOS.find((logo) => logo.id === id))
+    .filter((logo): logo is (typeof ISSUER_LOGOS)[number] => Boolean(logo));
+  return (
+    <>
+      {shown.map((logo, index) => (
+        <Fragment key={logo.id}>
+          {index > 0 ? <div className="sep" /> : null}
+          <img className={logo.className} src={logo.src} alt={logo.alt} />
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
 export function EuBtcEthEtpCard({
   board,
   updatedAt,
@@ -224,11 +249,7 @@ export function EuBtcEthEtpCard({
         <div className="foot">
           <div className="issuers">
             <span className="lbl">Issuers</span>
-            <img className="i21" src="/logos/issuers/21shares.png" alt="21Shares" />
-            <div className="sep" />
-            <img className="ibw" src="/logos/issuers/bitwise.png" alt="Bitwise" />
-            <div className="sep" />
-            <img className="ive" src="/logos/issuers/vaneck.png" alt="VanEck" />
+            <IssuerLogos issuers={board.issuers} />
           </div>
           <div className="upd">
             <span>Updated:</span>

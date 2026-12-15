@@ -37,7 +37,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
-- 2026-12-15: EU BTC+ETH ETP Weekly Flowboard (`/onchain/eu-btc-eth-etp-weekly-flowboard`). Monday flow is prior Friday × NAV when that snapshot exists. Altcoin and EU weekly X workflows are dry-run; cron-job.org jobs come after merge. ETF weekly starts Sunday 16:00 TR.
+- 2026-12-15: EU BTC+ETH ETP Weekly Flowboard (`/onchain/eu-btc-eth-etp-weekly-flowboard`). Monday flow is prior Friday × NAV when that snapshot exists. CoinShares joins that card only when every Mon–Fri BTC/ETH flow can be computed; otherwise the three issuers stay, with no note. Altcoin still will not post unless CoinShares flows can be computed. X workflows are dry-run; cron-job.org jobs come after merge. ETF weekly starts Sunday 16:00 TR.
 - 2026-12-14: Altcoin ETP Flowboard sitede (`/onchain/altcoin-etp-flowboard`). Önceki hafta aynı ihraççı kapsamı yoksa "—". CoinShares notu yok. Filigran panellerin üstünde. X akışı bu turda eklendi, canlı değil.
 - 2026-12-13: docs/BOTS.md eklendi: çoklu bot düzeni, X algoritma notları, devir kuralı.
 - 2026-12-08: Site geçici kilit (yalnız arayüz): `lib/siteLock.ts` `SITE_LOCKED = true`. Data library'deki tüm metrik butonları ve dönem çipleri "soon" görünümünde ve tıklanamaz; ana sayfadaki sorgu kutusu, "Try these cards" ve varsayılan BTC ETF kartının otomatik yüklenmesi kapalı. API'ler, veri tanımları ve X kart sayfaları değişmedi.

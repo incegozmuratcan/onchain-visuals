@@ -46,6 +46,8 @@ const HANDLES: Record<string, string> = {
   "21shares": "21shares",
   bitwise: "Bitwise",
   vaneck: "vaneck_us",
+  // CoinShares lists twitter.com/coinsharesco on its LinkedIn company page.
+  coinshares: "CoinSharesCo",
   xrp: "Ripple",
   ripple: "Ripple",
   dogecoin: "dogecoin",
