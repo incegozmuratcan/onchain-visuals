@@ -41,6 +41,23 @@ const HANDLES: Record<string, string> = {
   celo: "Celo",
   near: "NEARProtocol",
   cardano: "Cardano",
+  // European ETP issuers and altcoins. Keys are the lowercased names the
+  // caption builders pass ("XRP", "21Shares", "VanEck", "Dogecoin", …).
+  "21shares": "21shares",
+  bitwise: "Bitwise",
+  vaneck: "vaneck_us",
+  // CoinShares lists twitter.com/coinsharesco on its LinkedIn company page.
+  coinshares: "CoinSharesCo",
+  xrp: "Ripple",
+  ripple: "Ripple",
+  dogecoin: "dogecoin",
+  doge: "dogecoin",
+  hedera: "hedera",
+  hbar: "hedera",
+  algorand: "Algorand",
+  algo: "Algorand",
+  bittensor: "opentensor",
+  tao: "opentensor",
 };
 
 const NEVER_TAG = new Set(["bitcoin", "btc"]);

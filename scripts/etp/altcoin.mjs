@@ -3,9 +3,10 @@
  * Flow is the existing daily formula in scripts/etp/flows.mjs:
  *   flow = (units_t − units_{t−1}) × NAV_t
  *   VanEck |flow| below 1,000×NAV is 0.
- * A weekly total counts a day only when the previous units baseline is also
- * inside that Monday–Friday week. Monday's print against the previous Friday
- * is the move into the week, not the week's own movement.
+ * Tuesday–Friday count only when the previous units baseline is also inside
+ * that Monday–Friday week. Monday's flow is (Monday units − prior Friday
+ * units) × Monday NAV when that prior Friday snapshot exists for the ETP.
+ * Otherwise Monday stays out of the total.
  * CHF ABBA is excluded. Bitcoin and Ethereum products are excluded.
  * Baskets and indexes are not a single altcoin. Missing numbers are not
  * filled with zero. A week with no snapshot file, or a non-USD fund that
@@ -13,7 +14,7 @@
  */
 import path from "node:path";
 import { loadDocs } from "./store.mjs";
-import { addDays, dailyFlow, loadUsdRates, mondayOf, weekdays } from "./flows.mjs";
+import { addDays, dailyFlow, loadUsdRates, mondayOf, weekdayFlowBaseline, weekdays } from "./flows.mjs";
 
 const DISPLAY = {
   xrp: "Ripple",
@@ -313,14 +314,6 @@ function seriesByFund(docs) {
   return byKey;
 }
 
-function previousBaseline(funds, index) {
-  for (let cursor = index - 1; cursor >= 0; cursor -= 1) {
-    const fund = funds[cursor];
-    if (finite(fund.units_outstanding) && finite(fund.nav_per_share)) return fund;
-  }
-  return null;
-}
-
 function issuersInWeek(docs, monday) {
   const set = new Set();
   for (const day of weekdays(monday)) {
@@ -349,8 +342,51 @@ function priorIsComparable(docs, monday, priorMonday) {
   return true;
 }
 
+/**
+ * Altcoin X posts only when every CoinShares altcoin in the week can produce
+ * a flow. A missing units print, or a day with no baseline (Monday needs the
+ * prior Friday snapshot), means the flow cannot be computed.
+ */
+export function coinsharesFlowsStatus(docs, monday) {
+  const days = weekdays(monday);
+  const gaps = [];
+  let seen = 0;
+  for (const funds of seriesByFund(docs).values()) {
+    const asset = classifyFund(funds[0]);
+    if (funds[0]?.issuer !== "coinshares" || asset.exclude) continue;
+    for (let index = 0; index < funds.length; index += 1) {
+      const current = funds[index];
+      if (!days.includes(current.nav_date)) continue;
+      seen += 1;
+      const unitsOk = finite(current.units_outstanding) && finite(current.nav_per_share);
+      const missingUnits = (current.flags || []).includes("missing_units");
+      if (!unitsOk || missingUnits) {
+        gaps.push(`${current.ticker} ${current.nav_date} has no units`);
+        continue;
+      }
+      if (!weekdayFlowBaseline(funds, index, monday)) {
+        gaps.push(`${current.ticker} ${current.nav_date} has no prior units baseline`);
+      }
+    }
+  }
+  if (!seen) {
+    return {
+      ok: false,
+      reason: `CoinShares altcoin flows cannot be computed for the week of ${monday}: no CoinShares altcoin products in the snapshots.`,
+    };
+  }
+  if (gaps.length) {
+    const shown = gaps.slice(0, 4).join("; ");
+    const more = gaps.length > 4 ? `; and ${gaps.length - 4} more` : "";
+    return {
+      ok: false,
+      reason: `CoinShares altcoin flows cannot be computed for the week of ${monday}: ${shown}${more}.`,
+    };
+  }
+  return { ok: true, reason: null };
+}
+
 function flowsByAsset(docs, monday, usdRate) {
-  const friday = addDays(monday, 4);
   const days = new Set(weekdays(monday));
   const totals = new Map();
   const issuers = new Map();
@@ -361,8 +397,8 @@ function flowsByAsset(docs, monday, usdRate) {
     for (let index = 0; index < funds.length; index += 1) {
       const current = funds[index];
       if (!days.has(current.nav_date)) continue;
-      const prev = previousBaseline(funds, index);
-      if (!prev || prev.nav_date < monday || prev.nav_date > friday) continue;
+      const prev = weekdayFlowBaseline(funds, index, monday);
+      if (!prev) continue;
       const flow = dailyFlow(prev, current);
       if (!finite(flow) || flow === 0) continue;
       if (asset.exclude) {
@@ -462,6 +498,15 @@ export function buildAltcoinBoard(docs, { now = new Date(), usdRate = () => 1, l
   const board = topBoard(flows, aums);
   if (!board.rows.length) throw new Error(`Altcoin ETP week ${monday} has no altcoin flows.`);
 
+  const inflowLeaders = [...flows.totals.entries()]
+    .filter(([, flow]) => flow > 0)
+    .map(([id, flow]) => ({ id, name: DISPLAY[id] || id, flow }))
+    .sort((a, b) => b.flow - a.flow || a.name.localeCompare(b.name));
+  let totalOutflow = 0;
+  for (const flow of flows.totals.values()) {
+    if (flow < 0) totalOutflow += flow;
+  }
+
   const priorMonday = addDays(monday, -7);
   let prior = null;
   if (priorIsComparable(docs, monday, priorMonday)) {
@@ -503,6 +548,8 @@ export function buildAltcoinBoard(docs, { now = new Date(), usdRate = () => 1, l
     prior: finite(prior)
       ? { value: prior, formattedValue: formatFlow(prior), hint: priorHint(board.net, prior) }
       : { value: null, formattedValue: "—", hint: null },
+    inflowLeaders,
+    totalOutflow,
     rows,
     warnings: flows.unclassified.map((item) => `unclassified ${item}`),
   };

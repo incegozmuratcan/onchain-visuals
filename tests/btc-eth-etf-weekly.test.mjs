@@ -508,7 +508,8 @@ test("weekly posts Sunday through Tuesday for the previous week, then closes", (
   const days = week.expectedTradingDays("2026-11-16");
   const btc = filledDays("BTC", days, "IBIT");
   const eth = filledDays("ETH", days, "ETHA");
-  const sunday = new Date("2026-11-22T05:00:00.000Z");
+  const sundayMorning = new Date("2026-11-22T05:00:00.000Z");
+  const sunday = new Date("2026-11-22T13:00:00.000Z");
   const monday = new Date("2026-11-23T07:00:00.000Z");
   const tuesdayLate = new Date("2026-11-24T20:30:00.000Z");
   const wednesdayEarly = new Date("2026-11-24T21:30:00.000Z");
@@ -535,7 +536,14 @@ test("weekly posts Sunday through Tuesday for the previous week, then closes", (
   assert.equal(closedDecision.proceed, false);
   assert.equal(closedDecision.reason, "outside_window");
 
-  const nextSunday = new Date("2026-11-29T05:00:00.000Z");
+  const morningShare = week.selectShareWeek(btc, eth, sundayMorning);
+  assert.equal(morningShare.outsideWindow, true);
+  assert.equal(
+    decideWeeklyEtfShare({ week: morningShare, dryRun: false, posts: [], now: sundayMorning, dailyDue: false }).reason,
+    "outside_window",
+  );
+
+  const nextSunday = new Date("2026-11-29T13:00:00.000Z");
   const movedOn = week.selectShareWeek(btc, eth, nextSunday);
   assert.equal(movedOn.weekStart, "2026-11-23");
   assert.equal(movedOn.complete, false);
@@ -569,7 +577,7 @@ test("weekly posts Sunday through Tuesday for the previous week, then closes", (
 
 test("an incomplete week retries through Tuesday, and a due daily post goes first", () => {
   const days = week.expectedTradingDays("2026-11-16");
-  const sunday = new Date("2026-11-22T05:00:00.000Z");
+  const sunday = new Date("2026-11-22T13:00:00.000Z");
   const tuesday = new Date("2026-11-24T09:00:00.000Z");
   const btc = filledDays("BTC", days, "IBIT", "2026-11-20");
   const eth = filledDays("ETH", days, "ETHA", "2026-11-20");
@@ -602,8 +610,10 @@ test("weekly workflow stays a dry-run and posts Sunday through Tuesday", async (
   const daily = await readFile(new URL("../.github/workflows/x-btc-eth-etf-daily.yml", import.meta.url), "utf8");
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /dry_run:[\s\S]*default:\s*true/);
-  assert.match(workflow, /cron: "30 5 \* \* 0-2"/);
-  assert.match(workflow, /cron: "30 8 \* \* 0-2"/);
+  assert.match(workflow, /cron: "30 13 \* \* 0"/);
+  assert.match(workflow, /cron: "30 16 \* \* 0"/);
+  assert.match(workflow, /cron: "30 5 \* \* 1-2"/);
+  assert.match(workflow, /cron: "30 8 \* \* 1-2"/);
   assert.match(workflow, /Restore the daily post state/);
   assert.match(workflow, /btc-eth-etf-daily/);
   assert.match(workflow, /scripts\/x-btc-eth-etf-weekly\.mjs/);

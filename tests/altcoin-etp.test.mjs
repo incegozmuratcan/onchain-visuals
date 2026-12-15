@@ -127,29 +127,28 @@ test("a prior week with the same issuers is shown, and a new issuer makes it a d
   assert.equal(sameIssuers.rows[0].name, "Ripple");
 });
 
-test("Dec 7–11 keeps only in-week baselines and matches the approved totals", async () => {
+test("Dec 7–11 counts Monday against the prior Friday and matches the saved totals", async () => {
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/etp");
   const board = await buildAltcoinBoardFromDir(dir, { now: new Date("2026-12-14T12:00:00Z") });
-  assert.equal(board.formattedNet, "−$0.71M");
-  assert.equal(board.formattedIn, "+$2.10M");
-  assert.equal(board.formattedOut, "−$2.81M");
+  assert.equal(board.formattedNet, "+$1.10M");
+  assert.equal(board.formattedIn, "+$3.66M");
+  assert.equal(board.formattedOut, "−$2.56M");
   assert.deepEqual(
     board.rows.map((row) => [row.name, row.formattedFlow]),
     [
+      ["Polygon", "−$1.81M"],
+      ["Solana", "+$1.28M"],
       ["Ripple", "+$1.15M"],
-      ["Solana", "−$1.11M"],
-      ["Polygon", "−$0.95M"],
       ["Hyperliquid", "−$0.75M"],
       ["Algorand", "+$0.27M"],
+      ["Zcash", "+$0.26M"],
       ["Dogecoin", "+$0.18M"],
       ["NEAR", "+$0.18M"],
       ["Bittensor", "+$0.18M"],
-      ["Arbitrum", "+$0.08M"],
-      ["Hedera", "+$0.06M"],
+      ["Sui", "+$0.17M"],
     ],
   );
   assert.equal(board.prior.formattedValue, "—");
-  assert.equal(board.rows.some((row) => row.name === "Zcash" || row.name === "Sui"), false);
 });
 
 test("a missing weekday snapshot blocks the card", () => {

@@ -80,6 +80,27 @@ function previousBaseline(funds, index) {
   return null;
 }
 
+/**
+ * Tuesday–Friday use the previous units print inside the same Monday–Friday.
+ * Monday is (Monday units − prior Friday units) × Monday NAV, and only when
+ * that prior Friday snapshot exists for this ETP. Otherwise Monday has no flow.
+ */
+export function weekdayFlowBaseline(funds, index, monday) {
+  const current = funds[index];
+  if (!current) return null;
+  if (current.nav_date === monday) {
+    const friday = addDays(monday, -3);
+    const prev = funds.find((fund) => fund.nav_date === friday);
+    if (!prev || !finite(prev.units_outstanding) || !finite(prev.nav_per_share)) return null;
+    return prev;
+  }
+  const prev = previousBaseline(funds, index);
+  if (!prev) return null;
+  const weekFriday = addDays(monday, 4);
+  if (prev.nav_date < monday || prev.nav_date > weekFriday) return null;
+  return prev;
+}
+
 export function summarizeWeek(docs, monday, { usdRate = (currency) => (currency === "USD" || !currency ? 1 : null) } = {}) {
   const days = weekdays(monday);
   const friday = addDays(monday, 4);
@@ -107,7 +128,7 @@ export function summarizeWeek(docs, monday, { usdRate = (currency) => (currency 
       const label = `${current.issuer} ${current.ticker} ${day}`;
       if (!finite(current.nav_per_share)) warnings.push(`${label}: missing NAV`);
       if (!finite(current.units_outstanding)) warnings.push(`${label}: missing units`);
-      const prev = previousBaseline(funds, index);
+      const prev = weekdayFlowBaseline(funds, index, monday);
       if (!prev) warnings.push(`${label}: missing prior-day baseline`);
       const flow = dailyFlow(prev, current);
       if (flow == null) continue;
