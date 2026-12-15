@@ -167,7 +167,7 @@ test("captions cover inflow counts, outflows, and approved handles only", async 
   };
   assert.equal(
     eu.buildEuBtcEthEtpWeeklyCaption(board),
-    "European Bitcoin ETPs recorded $41.6 million in net inflows during the week of Dec 7 – Dec 11, while European Ethereum ETPs saw $4.1 million in net outflows over the same week.",
+    "European Bitcoin ETPs recorded $41.6 million in net inflows during the week of Dec 7 – Dec 11, while European Ethereum ETPs saw $4.1 million in net outflows over the same week.\n\n@21shares @vaneck_us @Bitwise",
   );
   const tagged = eu.buildEuBtcEthEtpWeeklyCaption(board, (name) =>
     ({ "21Shares": "21shares", Bitwise: "Bitwise", VanEck: "vaneck_us", Bitcoin: "bitcoin" })[name] || null,
@@ -194,8 +194,9 @@ test("captions cover inflow counts, outflows, and approved handles only", async 
   );
   assert.equal(
     three,
-    "Solana was Europe's favorite altcoin this week with $1.2 million, while Ripple added $900.0 thousand and Chainlink $400.0 thousand.\n\nWeek of Dec 7 – Dec 11.\n\n@solana",
+    "Solana was Europe's favorite altcoin this week with $1.2 million, while XRP added $900.0 thousand and Chainlink $400.0 thousand.\n\nWeek of Dec 7 – Dec 11.\n\n@solana @Ripple",
   );
+  assert.doesNotMatch(three, /Ripple was|while Ripple/);
   const two = alt.buildAltcoinEtpWeeklyCaption(
     coins([
       { id: "sol", name: "Solana", flow: 2_000_000 },
@@ -254,6 +255,26 @@ test("EU and altcoin windows stay on Saturday and skip a recorded week", () => {
   });
   assert.equal(blocked.proceed, false);
   assert.match(blocked.message, /CoinShares/);
+});
+
+test("approved handles resolve the names the ETP captions pass", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "handles-"));
+  const source = await readFile(new URL("../lib/share/chain-x-handles.ts", import.meta.url), "utf8");
+  const js = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.ES2022, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  await writeFile(path.join(dir, "handles.mjs"), js);
+  const handles = await import(pathToFileURL(path.join(dir, "handles.mjs")).href);
+  assert.equal(handles.chainXHandle("XRP"), "Ripple");
+  assert.equal(handles.chainXHandle("Dogecoin"), "dogecoin");
+  assert.equal(handles.chainXHandle("Hedera"), "hedera");
+  assert.equal(handles.chainXHandle("Algorand"), "Algorand");
+  assert.equal(handles.chainXHandle("Bittensor"), "opentensor");
+  assert.equal(handles.chainXHandle("21Shares"), "21shares");
+  assert.equal(handles.chainXHandle("VanEck"), "vaneck_us");
+  assert.equal(handles.chainXHandle("Bitwise"), "Bitwise");
+  assert.equal(handles.chainXHandle("Bitcoin"), null);
+  assert.equal(handles.chainXHandle("BTC"), null);
 });
 
 test("workflows stay dry-run unless dispatched with dry_run false", async () => {

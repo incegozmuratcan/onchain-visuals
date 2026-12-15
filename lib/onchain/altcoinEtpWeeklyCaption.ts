@@ -22,8 +22,16 @@ function leaders(board: Board) {
     .sort((a, b) => Number(b.flow) - Number(a.flow) || String(a.name).localeCompare(String(b.name)));
 }
 
+/** The caption says XRP. The card can still use the longer display name. */
+export function altcoinCaptionName(row: Leader) {
+  const id = String(row.id || "").toLowerCase();
+  const name = String(row.name || "").toLowerCase();
+  if (id === "xrp" || name === "ripple" || name === "xrp") return "XRP";
+  return String(row.name || "");
+}
+
 function coinHandle(row: Leader, lookup: HandleLookup) {
-  return lookup(String(row.name || "")) || lookup(String(row.id || ""));
+  return lookup(altcoinCaptionName(row)) || lookup(String(row.name || "")) || lookup(String(row.id || ""));
 }
 
 /**
@@ -40,12 +48,15 @@ export function buildAltcoinEtpWeeklyCaption(board: Board, lookup: HandleLookup 
     return `No new money for altcoins in Europe this week. Investors pulled a net ${spellUsdWords(outflow)} from altcoin ETPs.`;
   }
   const [first, second, third] = top;
+  const c1 = altcoinCaptionName(first);
+  const c2 = second ? altcoinCaptionName(second) : "";
+  const c3 = third ? altcoinCaptionName(third) : "";
   const sentence =
     top.length >= 3
-      ? `${first.name} was Europe's favorite altcoin this week with ${spellUsdWords(Number(first.flow))}, while ${second.name} added ${spellUsdWords(Number(second.flow))} and ${third.name} ${spellUsdWords(Number(third.flow))}.`
+      ? `${c1} was Europe's favorite altcoin this week with ${spellUsdWords(Number(first.flow))}, while ${c2} added ${spellUsdWords(Number(second.flow))} and ${c3} ${spellUsdWords(Number(third.flow))}.`
       : top.length === 2
-        ? `European investors picked two altcoins this week: ${first.name} with ${spellUsdWords(Number(first.flow))} and ${second.name} with ${spellUsdWords(Number(second.flow))}.`
-        : `Only one altcoin caught Europe's attention this week: ${first.name}, with ${spellUsdWords(Number(first.flow))} in fresh inflows.`;
+        ? `European investors picked two altcoins this week: ${c1} with ${spellUsdWords(Number(first.flow))} and ${c2} with ${spellUsdWords(Number(second.flow))}.`
+        : `Only one altcoin caught Europe's attention this week: ${c1}, with ${spellUsdWords(Number(first.flow))} in fresh inflows.`;
   const handles = top
     .map((row) => coinHandle(row, lookup))
     .filter((handle): handle is string => Boolean(handle))

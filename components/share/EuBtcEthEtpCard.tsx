@@ -49,7 +49,7 @@ const CSS = `
 .eu-etp .sub{margin-top:10px;font-size:22px;color:#7b808a}
 .eu-etp .main{position:relative;margin-top:26px;flex:1;min-height:0;display:flex;flex-direction:column}
 .eu-etp .panels{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:28px}
-.eu-etp .wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:480px;opacity:.08;z-index:10;pointer-events:none}
+.eu-etp .wm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:480px;max-width:none;height:auto;opacity:.08;z-index:10;pointer-events:none}
 .eu-etp .panel{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:22px;border:1.5px solid #cfd4dc;background:#f5f6f8;padding:36px 32px 30px}
 .eu-etp .plabel{font-size:27px;font-weight:800;line-height:1.1;color:#111}
 .eu-etp .metric{margin-top:4px;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:3px;color:#9aa0a8}
@@ -67,8 +67,8 @@ const CSS = `
 .eu-etp .track{position:relative;height:36px}
 .eu-etp .zero{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;border-radius:1px;background:#020617;z-index:2}
 .eu-etp .bar{position:absolute;top:50%;margin-top:-6px;height:12px;border-radius:6px;min-width:12px}
-.eu-etp .bar.p{background:#1b8f58;left:50%}
-.eu-etp .bar.n{background:#b0153f;right:50%}
+.eu-etp .bar.p{background:#1b8f58;left:50%;right:auto}
+.eu-etp .bar.n{background:#b0153f;right:50%;left:auto}
 .eu-etp .days .v{text-align:right;white-space:nowrap;font-size:22px;font-weight:900;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
 .eu-etp .days .v.na{color:#6b7079}
 .eu-etp .iss{margin-top:11px;border-top:1px solid #eef0f3;padding-top:6px;list-style:none}
@@ -137,9 +137,16 @@ function Panel({ panel }: { panel: EuEtpPanel }) {
               <div className="d">{day.label}</div>
               <div className="track">
                 {value != null && value !== 0 ? (
-                  <div className={value < 0 ? "bar n" : "bar p"} style={{ width: `${width}%` }} />
+                  <div
+                    className={value < 0 ? "bar n" : "bar p"}
+                    style={
+                      value < 0
+                        ? { width: `${width}%`, right: "50%", left: "auto" }
+                        : { width: `${width}%`, left: "50%", right: "auto" }
+                    }
+                  />
                 ) : null}
-                <div className="zero" />
+                <div className="zero" style={{ left: "50%" }} />
               </div>
               <div className={`v ${amountClass(value)}`} data-day-flow={day.formattedValue}>
                 {day.formattedValue}
@@ -212,7 +219,7 @@ export function EuBtcEthEtpCard({
               <Panel key={panel.asset} panel={panel} />
             ))}
           </div>
-          <img className="wm" src="/logos/ov-watermark.png" alt="" />
+          <img className="wm" src="/logos/ov-watermark.png" alt="" data-card-watermark="" draggable={false} />
         </div>
         <div className="foot">
           <div className="issuers">
