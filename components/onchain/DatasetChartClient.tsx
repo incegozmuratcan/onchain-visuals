@@ -8,6 +8,7 @@ import { MonthlyFlowboard } from "./templates/MonthlyFlowboard";
 import { ChainRevenueDaily } from "./templates/ChainRevenueDaily";
 import { StablecoinSupply } from "./templates/StablecoinSupply";
 import { AltcoinFlowboard } from "./templates/AltcoinFlowboard";
+import { EuBtcEthEtpFlowboard } from "./templates/EuBtcEthEtpFlowboard";
 import type { ShareCardBrand } from "@/components/share/ShareCardFrame";
 import { BtcEthEtfComparison } from "./templates/BtcEthEtfComparison";
 import { HolderConcentration, LiquidationPulse, StablecoinFlowBoard, UnlockCalendar, WhaleTransferCards } from "./templates/SpecialBoards";
@@ -27,6 +28,7 @@ export default function DatasetChartClient({ data, capture = false, brand }: { d
     if (template === 'weekly_flowboard' || data?.metadata?.layout === 'btc-eth-weekly-split') return <WeeklyFlowboard data={data} capture={capture} brand={brand}/>;
     if (template === 'split_flowboard' || data?.metadata?.layout === 'btc-eth-split') return <SplitFlowboard data={data} capture={capture} brand={brand}/>;
     if (template === 'altcoin_etp_flowboard' || data?.metadata?.layout === 'altcoin-etp-weekly') return <AltcoinFlowboard data={data} capture={capture}/>;
+    if (template === 'eu_btc_eth_etp_weekly' || data?.metadata?.layout === 'eu-btc-eth-etp-weekly') return <EuBtcEthEtpFlowboard data={data} capture={capture}/>;
     if (template === 'etf_flowboard') return <EtfFlowboard data={data}/>;
     if (template === 'btc_eth_comparison') return <BtcEthEtfComparison data={data}/>;
     if (template === 'stablecoin_flow_board' || slug === 'chain-stablecoin-supply' || slug === 'stablecoin-net-transfers-by-chain') return <StablecoinFlowBoard data={data}/>;
@@ -51,6 +53,8 @@ export default function DatasetChartClient({ data, capture = false, brand }: { d
       template === "stablecoin_supply_card" ||
       template === "altcoin_etp_flowboard" ||
       data?.metadata?.layout === "altcoin-etp-weekly" ||
+      template === "eu_btc_eth_etp_weekly" ||
+      data?.metadata?.layout === "eu-btc-eth-etp-weekly" ||
       data?.metadata?.layout === "stablecoin-supply-weekly" ||
       data?.metadata?.layout === "stablecoin-supply-monthly") &&
     data.status !== "source_error" &&

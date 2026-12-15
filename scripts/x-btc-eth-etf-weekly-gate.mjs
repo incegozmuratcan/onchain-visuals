@@ -1,8 +1,9 @@
 /**
  * Skip rules for the combined BTC+ETH ETF weekly X share.
  * The date key is the Monday of the trading week.
- * Posts run Sunday through Tuesday (Europe/Istanbul) for the previous
- * Mon–Fri week. A recorded live post blocks every later run of that week.
+ * Posts run from Sunday 16:00 through Tuesday (Europe/Istanbul) for the
+ * previous Mon–Fri week. Sunday morning is outside the window. A recorded
+ * live post blocks every later run of that week.
  * A recorded dry-run blocks later dry-runs only. A daily post due in the
  * same run makes the weekly wait. A week is not posted once the following
  * week's weekly is due or a later week is already posted.
@@ -30,6 +31,15 @@ function istanbulWeekday(now) {
   return WEEKDAYS.indexOf(name);
 }
 
+function istanbulHour(now) {
+  const hour = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Istanbul",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+  return Number(hour);
+}
+
 function addDays(iso, days) {
   const date = new Date(`${iso}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + days);
@@ -39,7 +49,8 @@ function addDays(iso, days) {
 export function weeklyWindowOpen(now) {
   if (!(now instanceof Date) || Number.isNaN(now.getTime())) return false;
   const weekday = istanbulWeekday(now);
-  return weekday >= 0 && weekday <= 2;
+  if (weekday === 0) return istanbulHour(now) >= 16;
+  return weekday === 1 || weekday === 2;
 }
 
 /** The following week's window opens on the Sunday 13 days after this Monday. */
@@ -69,7 +80,7 @@ export function decideWeeklyEtfShare({ week, dryRun, posts, now, dailyDue = fals
       "outside_window",
       weekStart,
       week,
-      week?.message || "ETF weekly posts Sunday through Tuesday (Europe/Istanbul).",
+      week?.message || "ETF weekly posts from Sunday 16:00 through Tuesday (Europe/Istanbul).",
       false,
     );
   }

@@ -114,6 +114,15 @@ export function istanbulWeekday(now: Date) {
   return WEEKDAY_LABELS.indexOf(name);
 }
 
+export function istanbulHour(now: Date) {
+  const hour = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Istanbul",
+    hour: "2-digit",
+    hourCycle: "h23",
+  }).format(now);
+  return Number(hour);
+}
+
 export function mondayOf(isoDate: string) {
   const day = utcDate(isoDate).getUTCDay();
   const delta = day === 0 ? -6 : 1 - day;
@@ -364,15 +373,16 @@ export function selectLatestCompletedWeek(
 }
 
 /**
- * Sunday–Tuesday in Europe/Istanbul, for the Mon–Fri week that just ended.
+ * Sunday 16:00 through Tuesday in Europe/Istanbul, for the Mon–Fri week that just ended.
  * Sunday is 6 days after that Monday, Monday is 7, Tuesday is 8.
- * The X weekly job uses this. `selectPostingWeek` stays the older Sunday-only
- * lookup used by tests of the fallback rule.
+ * Sunday before 16:00 stays closed. The X weekly job uses this.
+ * `selectPostingWeek` stays the older Sunday-only lookup used by tests of the fallback rule.
  */
 export function weeklyPostWindow(now: Date) {
   const today = istanbulDate(now);
   const weekday = istanbulWeekday(now);
-  if (weekday < 0 || weekday > 2) {
+  const sundayEarly = weekday === 0 && istanbulHour(now) < 16;
+  if (weekday < 0 || weekday > 2 || sundayEarly) {
     return { open: false, weekStart: null as string | null, today, weekday };
   }
   const back = weekday === 0 ? 6 : weekday + 6;
@@ -391,7 +401,7 @@ export function selectShareWeek(
 ): WeekDecision {
   const window = weeklyPostWindow(now);
   if (!window.open || !window.weekStart) {
-    const message = "ETF weekly posts Sunday through Tuesday (Europe/Istanbul) for the previous trading week.";
+    const message = "ETF weekly posts from Sunday 16:00 through Tuesday (Europe/Istanbul) for the previous trading week.";
     return { ...emptyDecision(message), outsideWindow: true };
   }
   const week = assessWeek(btcRows, ethRows, window.weekStart, now);

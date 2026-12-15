@@ -7,8 +7,8 @@
  * false (or 0 / off), ONCHAIN_PUBLISH_SECRET is set, the four OAuth 1.0a
  * secrets below are set, and --preview is unset.
  *
- * The share runs Sunday through Tuesday (Europe/Istanbul) for the previous
- * Mon–Fri week, and only when every NYSE trading day of that week has a
+ * The share runs from Sunday 16:00 through Tuesday (Europe/Istanbul) for the
+ * previous Mon–Fri week, and only when every NYSE trading day of that week has a
  * total and issuer numbers in both Farside tables. Those rows already include
  * a '-' or blank cell filled from data/farside-overrides.json. A number
  * Farside printed is kept. An incomplete week exits

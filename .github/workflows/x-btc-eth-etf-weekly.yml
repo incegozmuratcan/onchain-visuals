@@ -12,10 +12,13 @@ name: X BTC+ETH ETF weekly
 #   ref: main
 #   inputs: { "dry_run": false } for a live post, true to render only
 #
-# Required cron-job.org schedule (Europe/Istanbul, UTC+3, no DST):
-#   */30 8-23 * * 0-2
-#   Sunday through Tuesday, every 30 minutes from 08:00 through 23:30.
-# The GitHub crons below are the backup (08:30 and 11:30 Istanbul, Sun–Tue).
+# Required cron-job.org schedule after merge (Europe/Istanbul, UTC+3, no DST).
+# Job 8859799 still has the old Sunday 08:00 start until the owner changes it.
+# The gate skips Sunday before 16:00, so those morning dispatches do not post.
+#   Sunday:    */30 16-23 * * 0
+#   Mon–Tue:   */30 8-23 * * 1-2
+# The GitHub crons below are the backup: Sunday 16:30 and 19:30, and
+# Monday–Tuesday 08:30 and 11:30 as catch-up.
 # Both triggers run this same workflow. The concurrency group queues them, and
 # both restore the same posted-state.json artifact, so a week already shared
 # by either path is skipped by the other.
@@ -79,10 +82,14 @@ name: X BTC+ETH ETF weekly
 
 on:
   schedule:
-    # Sunday–Tuesday 08:30 Europe/Istanbul
-    - cron: "30 5 * * 0-2"
-    # Sunday–Tuesday 11:30 Europe/Istanbul
-    - cron: "30 8 * * 0-2"
+    # Sunday 16:30 Europe/Istanbul
+    - cron: "30 13 * * 0"
+    # Sunday 19:30 Europe/Istanbul
+    - cron: "30 16 * * 0"
+    # Monday–Tuesday 08:30 Europe/Istanbul (catch-up)
+    - cron: "30 5 * * 1-2"
+    # Monday–Tuesday 11:30 Europe/Istanbul (catch-up)
+    - cron: "30 8 * * 1-2"
   workflow_dispatch:
     inputs:
       dry_run:

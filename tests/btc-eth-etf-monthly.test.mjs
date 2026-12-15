@@ -510,8 +510,8 @@ test("monthly workflow is a days 1–5 dry-run and does not reuse the weekly day
   assert.match(card, /min\(\$\{width\}%, calc\(50% - 12px\)\)/);
   assert.match(card, /monthTimeline \? `min\(\$\{width\}%, calc\(50% - 12px\)\)` : `\$\{width\}%`/);
   assert.match(card, /IssuerFlowRow/);
-  assert.match(weeklyWorkflow, /cron: "30 5 \* \* 0-2"/);
-  assert.match(weeklyWorkflow, /cron: "30 8 \* \* 0-2"/);
+  assert.match(weeklyWorkflow, /cron: "30 13 \* \* 0"/);
+  assert.match(weeklyWorkflow, /cron: "30 5 \* \* 1-2"/);
   assert.doesNotMatch(weeklyWorkflow, /1-5/);
   assert.doesNotMatch(daily, /btc-eth-etf-monthly/);
 });

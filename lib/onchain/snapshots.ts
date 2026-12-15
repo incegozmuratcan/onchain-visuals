@@ -1,4 +1,5 @@
 import { loadAltcoinEtpBoard } from "./altcoinEtp";
+import { loadEuBtcEthEtpBoard } from "./euBtcEthEtp";
 import { datasetRegistry } from "./registry";
 import type {
   ChartSnapshot,
@@ -2070,6 +2071,51 @@ function configSnapshot(
     ],
   };
 }
+async function buildEuBtcEthEtp(d: DatasetRegistryItem, period: string, now: Date = new Date()) {
+  return withFallback(d, period, async () => {
+    const board = await loadEuBtcEthEtpBoard(now);
+    const panels = board.panels.map((panel: any) => ({
+      ...panel,
+      funds: (panel.funds || []).map((row: any) => ({ ...row, value: row.flow })),
+    }));
+    return {
+      ...sourceSafeBase(
+        d,
+        period,
+        "BTC + ETH ETP Weekly Flowboard",
+        "Weekly capital movement across tracked European Bitcoin and Ethereum ETPs.",
+      ),
+      sourceLabel: "Issuers",
+      status: "active" as const,
+      freshness: {
+        status: "fresh" as const,
+        lastUpdatedAt: new Date().toISOString(),
+        source: "Issuers",
+        fallbackUsed: false,
+        missingConfig: [],
+        message: null,
+      },
+      headlineMetrics: panels.map((panel: any) => metric(`${panel.asset} net flow`, panel.netFlow, panel.formattedNet)),
+      series: {
+        ...emptySeries(),
+        cards: [{ ...board, panels }],
+      },
+      insights: [
+        `European Bitcoin and Ethereum ETPs for ${board.periodLabel}.`,
+      ],
+      warnings: [],
+      metadata: {
+        ...base(d, period).metadata,
+        layout: "eu-btc-eth-etp-weekly",
+        chartType: "eu_btc_eth_etp_weekly",
+        view: "weekly",
+        weekStart: board.monday,
+        weekEnd: board.friday,
+        captionRange: board.periodLabel,
+      },
+    };
+  });
+}
 async function buildAltcoinEtp(d: DatasetRegistryItem, period: string, now: Date = new Date()) {
   return withFallback(d, period, async () => {
     const board = await loadAltcoinEtpBoard(now);
@@ -2193,6 +2239,8 @@ export async function buildChartSnapshot(
       return buildBtcEthDailySplit(d, p);
     case "altcoin-etp-flowboard":
       return buildAltcoinEtp(d, p, options?.now);
+    case "eu-btc-eth-etp-weekly-flowboard":
+      return buildEuBtcEthEtp(d, p, options?.now);
     case "btc-eth-etf-weekly-flowboard":
       return buildBtcEthWeeklySplit(d, p);
     case "btc-eth-etf-monthly-flowboard":

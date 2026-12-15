@@ -32,7 +32,7 @@ function requirePanel(panel: CaptionPanel | undefined, asset: "BTC" | "ETH") {
 }
 
 /** Same spelling as formatSupplyWords: "$423.5 million", "$1.28 billion". */
-function spellUsdWords(value: number) {
+export function spellUsdWords(value: number) {
   const v = Math.abs(Number(value) || 0);
   if (v >= 1e9) return `$${(v / 1e9).toFixed(2)} billion`;
   if (v >= 1e6) return `$${(v / 1e6).toFixed(1)} million`;
@@ -40,7 +40,7 @@ function spellUsdWords(value: number) {
   return `$${Math.round(v)}`;
 }
 
-function flowWord(value: number) {
+export function flowWord(value: number) {
   return value >= 0 ? "inflows" : "outflows";
 }
 
@@ -51,6 +51,14 @@ function shortDate(date: string, withYear: boolean) {
     day: "numeric",
     ...(withYear ? { year: "numeric" as const } : {}),
   });
+}
+
+/** "Dec 7 – Dec 11". A one-day span names that day once. A cross-year span includes both years. */
+export function formatCaptionWeekRange(first: string, last: string) {
+  const crossYear = first.slice(0, 4) !== last.slice(0, 4);
+  const startLabel = shortDate(first, crossYear);
+  const endLabel = shortDate(last, crossYear);
+  return first === last ? startLabel : `${startLabel} – ${endLabel}`;
 }
 
 function tradingBounds(snapshot: CaptionSnapshot) {
@@ -75,10 +83,7 @@ export function buildBtcEthEtfWeeklyCaption(snapshot: CaptionSnapshot) {
   const eth = requirePanel(panelByAsset(cards, "ETH"), "ETH");
   const bounds = tradingBounds(snapshot);
   if (!bounds) throw new Error("ETF weekly caption requires the week's trading days.");
-  const crossYear = bounds.first.slice(0, 4) !== bounds.last.slice(0, 4);
-  const startLabel = shortDate(bounds.first, crossYear);
-  const endLabel = shortDate(bounds.last, crossYear);
-  const range = bounds.first === bounds.last ? startLabel : `${startLabel} – ${endLabel}`;
+  const range = formatCaptionWeekRange(bounds.first, bounds.last);
   const btcNet = Number(btc.netFlow);
   const ethNet = Number(eth.netFlow);
   return `US spot Bitcoin ETFs recorded ${spellUsdWords(btcNet)} in net ${flowWord(btcNet)} during the week of ${range}, while US spot Ethereum ETFs saw ${spellUsdWords(ethNet)} in net ${flowWord(ethNet)} over the same week.`;

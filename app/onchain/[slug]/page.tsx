@@ -60,7 +60,7 @@ export default async function DatasetPage({params, searchParams}:{params:{slug:s
     }
   }
   if (!data) notFound();
-  const shareBrandSlug = params.slug === 'btc-eth-etf-daily-flowboard' || params.slug === 'btc-eth-etf-weekly-flowboard' || params.slug === 'btc-eth-etf-monthly-flowboard' || params.slug === 'chain-revenue-daily' || params.slug === 'chain-revenue-weekly' || params.slug === 'chain-revenue-monthly' || params.slug === 'chain-stablecoin-supply-weekly' || params.slug === 'chain-stablecoin-supply-monthly' || params.slug === 'altcoin-etp-flowboard';
+  const shareBrandSlug = params.slug === 'btc-eth-etf-daily-flowboard' || params.slug === 'btc-eth-etf-weekly-flowboard' || params.slug === 'btc-eth-etf-monthly-flowboard' || params.slug === 'chain-revenue-daily' || params.slug === 'chain-revenue-weekly' || params.slug === 'chain-revenue-monthly' || params.slug === 'chain-stablecoin-supply-weekly' || params.slug === 'chain-stablecoin-supply-monthly' || params.slug === 'altcoin-etp-flowboard' || params.slug === 'eu-btc-eth-etp-weekly-flowboard';
   // capture=1 is the X render. Freeze the card chrome to code defaults so an
   // admin-panel edit cannot change a posted card. The frame draws the shared
   // watermark and the SOURCE wordmark. These cards do not draw extra brand logos.

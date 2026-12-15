@@ -1,11 +1,11 @@
 # STATUS
 
-Updated 2026-12-14. Read this, `docs/DESIGN.md` and `docs/BOTS.md` (bot roles and shared rules) before older history.
+Updated 2026-12-15. Read this, `docs/DESIGN.md` and `docs/BOTS.md` (bot roles and shared rules) before older history.
 
 ## Live X posts
 
 - ETF Daily (v5): one BTC+ETH card. Caption names both nets on {Mon D} (inflows or outflows, spelled million/billion). No leader fund and no Bitcoin tag. Site: `/onchain/btc-eth-etf-daily-flowboard`.
-- ETF Weekly (v21): Sunday–Tuesday, previous Mon–Fri week. Caption names both nets for the week of {Mon D} – {Mon D}. Site: `/onchain/btc-eth-etf-weekly-flowboard`.
+- ETF Weekly (v21): Sunday 16:00 through Tuesday, previous Mon–Fri week. Caption names both nets for the week of {Mon D} – {Mon D}. Site: `/onchain/btc-eth-etf-weekly-flowboard`.
 - ETF Monthly: days 1–5, previous Europe/Istanbul month. Caption names both nets for the month of {Month}. Site: `/onchain/btc-eth-etf-monthly-flowboard`.
 - Chain Revenue Daily (v17): site only, not posted on X since 2026-11-23. Caption `How much revenue did blockchains generate on {Month D}?` Site: `/onchain/chain-revenue-daily`.
 - Chain Revenue Weekly and Monthly: on X. Same v17 shell, badges `7D` and `1M`, rank-change chips. Weekly caption is unchanged. Monthly caption names the total, the percent change, the leader, up to two risers, and one new top-10 chain, with at most 3 `Name (@handle)` tags. A new top-10 entry leaves #1 untagged. Bitcoin is never tagged. Sites: `/onchain/chain-revenue-weekly`, `/onchain/chain-revenue-monthly`.
@@ -24,7 +24,9 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 - cron-job.org dispatches `workflow_dispatch` with `{"ref":"main","inputs":{"dry_run":false}}`. A period already shared is skipped via that job's `posted-state.json`.
 - ETF Daily: job 8833197, `*/30 8-23 * * *`, is updated on cron-job.org (every 30 min, 08:00–23:30 TR, including the Sun–Mon catch-up). GitHub backup is 08:30, 10:30, and 13:30 TR those days.
-- ETF Weekly: job 8859799, `*/30 8-23 * * 0-2`, is updated on cron-job.org (every 30 min, 08:00–23:30 TR, Sunday–Tuesday). GitHub backup is 08:30 and 11:30 TR those days.
+- ETF Weekly: job 8859799 still has `*/30 8-23 * * 0-2` on cron-job.org. After merge, change it to Sunday `*/30 16-23 * * 0` and Monday–Tuesday `*/30 8-23 * * 1-2`. The gate already skips Sunday before 16:00 TR. GitHub backup is Sunday 16:30 and 19:30, and Monday–Tuesday 08:30 and 11:30.
+- EU BTC+ETH ETP weekly: workflow `x-eu-btc-eth-etp-weekly.yml`, Saturday 20:00–23:30 TR. GitHub backup Saturday 20:30 and 21:30. Dry run unless dispatched with dry_run false. cron-job.org job is created after merge. Not live.
+- Altcoin ETP weekly: workflow `x-altcoin-etp-weekly.yml`, Saturday 16:00–23:30 TR (4 hours before the BTC+ETH post). GitHub backup Saturday 16:30 and 17:30. Posts only when CoinShares flows can be computed; otherwise it logs the reason and exits without posting. Dry run unless dispatched with dry_run false. cron-job.org job is created after merge. Not live.
 - ETF Monthly: `*/30 8-23 1-5 * *`, job 8869747. GitHub backup 08:30 and 11:30 TR on days 1–5.
 - Chain Revenue Daily: job 8880708 is disabled on cron-job.org and has no GitHub backup cron.
 - Chain Revenue Weekly: `*/30 16-23 * * 1`, job 8919886. Mondays 16:00–23:30 TR. GitHub backup 16:30 and 19:30 TR. The weekly no longer waits for the daily.
@@ -35,23 +37,19 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
-- 2026-12-14: Altcoin ETP Flowboard sitede (`/onchain/altcoin-etp-flowboard`). Haftalık akış yalnızca haftanın içindeki iki snapshot arasında. Önceki hafta aynı ihraççı kapsamı yoksa "—". CoinShares notu yok. Filigran panellerin üstünde. X'e bağlı değil.
+- 2026-12-15: EU BTC+ETH ETP Weekly Flowboard (`/onchain/eu-btc-eth-etp-weekly-flowboard`). Monday flow is prior Friday × NAV when that snapshot exists. Altcoin and EU weekly X workflows are dry-run; cron-job.org jobs come after merge. ETF weekly starts Sunday 16:00 TR.
+- 2026-12-14: Altcoin ETP Flowboard sitede (`/onchain/altcoin-etp-flowboard`). Önceki hafta aynı ihraççı kapsamı yoksa "—". CoinShares notu yok. Filigran panellerin üstünde. X akışı bu turda eklendi, canlı değil.
 - 2026-12-13: docs/BOTS.md eklendi: çoklu bot düzeni, X algoritma notları, devir kuralı.
 - 2026-12-08: Site geçici kilit (yalnız arayüz): `lib/siteLock.ts` `SITE_LOCKED = true`. Data library'deki tüm metrik butonları ve dönem çipleri "soon" görünümünde ve tıklanamaz; ana sayfadaki sorgu kutusu, "Try these cards" ve varsayılan BTC ETF kartının otomatik yüklenmesi kapalı. API'ler, veri tanımları ve X kart sayfaları değişmedi.
 - 2026-12-08: Farside BTC BTCO 2026-12-07 = 0 override eklendi (Farside toplamı 214.0 = dolu hücrelerin toplamı; Coin365 BTCO $0.0M, 12/12 reported). Günlük kart 7 Aralık'ı paylaşabilir.
 - 2026-12-07: Avrupa kripto ETP kayıtçısı. 24 Kasım'dan NAV dolduruldu. Akışlar USD (ECB). X'e gitmez.
-- 2026-12-06: Farside '-' veya boş hücre data/farside-overrides.json ile dolar (ETH EZET 2026-12-03 = 0). Günlük kart 3 ve 4 Aralık'ı paylaşmaz; haftalık o haftayı paylaşabilir. Gerçek değer kazanır.
-- 2026-12-04: Polygon mint/burn günlük karta alındı (06:00 TR, native USDC). Anlık uyarı kapalı. Saatler: ETH 04:00, Solana 04:30, Tron 05:00, Arbitrum 05:30, Polygon 06:00 (cron-job.org).
 
 ## Sıradakiler
 
 - Site hazır olunca kilidi aç: `lib/siteLock.ts` içinde `SITE_LOCKED = false`.
-- Altcoin ETP kartının X paylaşımı ve cron kurulumu (kart sitede; bu PR'da bağlanmadı)
 - X bio and banner for @OnchainVis. The banner tagline is cut on mobile, and the title font should match the cards' bold sans-serif (Inter, weight 900).
 - Fix the Farside 403, DefiLlama `/cexs`, and derivatives 402 sources.
-- Possible pie-chart card.
-- İçerik fikirleri: USDT/USDC basım uyarıları, VS kıyaslama kartları, Öne Çıkan Hareketler akışı
-- Base/BNB günlük kartları için ücretsiz veri kaynağı (Alchemy free tier aday).
+- İçerik fikirleri: USDT/USDC basım uyarıları, VS kıyaslama kartları, olası pasta grafik, Base/BNB için ücretsiz veri kaynağı.
 
 ## Known issues
 
