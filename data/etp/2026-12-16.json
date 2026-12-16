@@ -143,6 +143,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "AINJ",
+      "name": "21shares Injective Staking ETP",
+      "isin": "CH1360612134",
+      "currency": "USD",
+      "nav_per_share": 4.411,
+      "units_outstanding": 395000,
+      "aum": 1742538.17573016,
+      "nav_date": "2026-12-16",
+      "units_date": "2026-12-16",
+      "fetched_at": "2026-12-16T22:51:55.695Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "AJUP",
       "name": "21shares Jupiter ETP",
       "isin": "CH1480821383",
@@ -409,6 +423,48 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "CBTC",
+      "name": "21shares Bitcoin Core ETP",
+      "isin": "CH1199067674",
+      "currency": "USD",
+      "nav_per_share": 10.245,
+      "units_outstanding": 35855000,
+      "aum": 367330590.27156,
+      "nav_date": "2026-12-16",
+      "units_date": "2026-12-16",
+      "fetched_at": "2026-12-16T22:51:55.695Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "CHAT",
+      "name": "21shares OpenAI Synthetic ETP",
+      "isin": "CH1637988614",
+      "currency": "USD",
+      "nav_per_share": 10.298,
+      "units_outstanding": 5000,
+      "aum": 51488.4001736,
+      "nav_date": "2026-12-16",
+      "units_date": "2026-12-16",
+      "fetched_at": "2026-12-16T22:51:55.695Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "CLAU",
+      "name": "21shares Anthropic Synthetic ETP",
+      "isin": "CH1606386675",
+      "currency": "USD",
+      "nav_per_share": 8.392,
+      "units_outstanding": 110000,
+      "aum": 923095.19347937,
+      "nav_date": "2026-12-16",
+      "units_date": "2026-12-16",
+      "fetched_at": "2026-12-16T22:51:55.695Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "CRON",
       "name": "21shares Cronos Staking ETP",
       "isin": "CH1443364232",
@@ -549,6 +605,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "HODL",
+      "name": "21shares Crypto Basket Index ETP",
+      "isin": "CH0445689208",
+      "currency": "USD",
+      "nav_per_share": 8.008,
+      "units_outstanding": 11110000,
+      "aum": 88973592.39585444,
+      "nav_date": "2026-12-16",
+      "units_date": "2026-12-16",
+      "fetched_at": "2026-12-16T22:51:55.695Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "HODLV",
       "name": "21shares Crypto Basket Equal Weight ETP",
       "isin": "CH1135202161",
@@ -559,6 +629,20 @@
       "nav_date": "2026-12-16",
       "units_date": "2026-12-16",
       "fetched_at": "2026-12-16T20:01:06.584Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "HODLX",
+      "name": "21shares Crypto Basket 10 Core ETP",
+      "isin": "CH1135202179",
+      "currency": "USD",
+      "nav_per_share": 14.049,
+      "units_outstanding": 1745000,
+      "aum": 24515497.307183843,
+      "nav_date": "2026-12-16",
+      "units_date": "2026-12-16",
+      "fetched_at": "2026-12-16T22:51:55.695Z",
       "flags": []
     },
     {
@@ -647,6 +731,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "MOON",
+      "name": "Sygnum Platform Winners Index ETP",
+      "isin": "CH0508793459",
+      "currency": "USD",
+      "nav_per_share": 5.573,
+      "units_outstanding": 2045000,
+      "aum": 11396500.33306965,
+      "nav_date": "2026-12-16",
+      "units_date": "2026-12-16",
+      "fetched_at": "2026-12-16T22:51:55.695Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "MORPH",
       "name": "21shares Morpho ETP",
       "isin": "CH1506167027",
@@ -727,6 +825,20 @@
       "nav_date": "2026-12-16",
       "units_date": "2026-12-16",
       "fetched_at": "2026-12-16T20:01:06.584Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "STRC",
+      "name": "21shares Strategy Yield ETP",
+      "isin": "CH1528107811",
+      "currency": "USD",
+      "nav_per_share": 19.625,
+      "units_outstanding": 295000,
+      "aum": 5789460.29,
+      "nav_date": "2026-12-16",
+      "units_date": "2026-12-16",
+      "fetched_at": "2026-12-16T22:51:55.695Z",
       "flags": []
     },
     {
