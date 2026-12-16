@@ -437,6 +437,34 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "CHAT",
+      "name": "21shares OpenAI Synthetic ETP",
+      "isin": "CH1637988614",
+      "currency": "USD",
+      "nav_per_share": 10.363,
+      "units_outstanding": 5000,
+      "aum": 51814.30245655,
+      "nav_date": "2026-12-15",
+      "units_date": "2026-12-15",
+      "fetched_at": "2026-12-16T00:04:41.685Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "CLAU",
+      "name": "21shares Anthropic Synthetic ETP",
+      "isin": "CH1606386675",
+      "currency": "USD",
+      "nav_per_share": 8.296,
+      "units_outstanding": 110000,
+      "aum": 912550.26996555,
+      "nav_date": "2026-12-15",
+      "units_date": "2026-12-15",
+      "fetched_at": "2026-12-16T00:04:41.685Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "CRON",
       "name": "21shares Cronos Staking ETP",
       "isin": "CH1443364232",
@@ -797,6 +825,20 @@
       "nav_date": "2026-12-15",
       "units_date": "2026-12-15",
       "fetched_at": "2026-12-15T20:01:06.298Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "STRC",
+      "name": "21shares Strategy Yield ETP",
+      "isin": "CH1528107811",
+      "currency": "USD",
+      "nav_per_share": 20.247,
+      "units_outstanding": 295000,
+      "aum": 5972919.600000001,
+      "nav_date": "2026-12-15",
+      "units_date": "2026-12-15",
+      "fetched_at": "2026-12-16T00:04:41.685Z",
       "flags": []
     },
     {
