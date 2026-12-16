@@ -69,7 +69,7 @@ function nov2Week() {
         ["Fidelity", "FBTC", 93_000_000],
         ["Grayscale GBTC", "GBTC", -61_000_000],
         ["Bitwise", "BITB", -54_000_000],
-        ["ARK 21Shares", "ARKB", -50_000_000],
+        ["21Shares", "TBIT", -50_000_000],
       ],
     ],
   ];

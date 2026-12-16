@@ -68,6 +68,7 @@ const ISSUER_LABELS: Record<string, string> = {
   ETH: "Grayscale Mini",
   MSBT: "Morgan Stanley",
   MSSE: "Morgan Stanley",
+  TBIT: "21Shares",
 };
 
 function finite(value: number | null | undefined) {

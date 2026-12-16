@@ -16,7 +16,9 @@ test('Farside BTC parser fixture handles issuer columns, total/net flow, negativ
   assert.equal(rows.find((r)=>r.ticker==='GBTC').issuer, 'Grayscale GBTC');
   assert.equal(rows.find((r)=>r.ticker==='GBTC').flowUsd, -2_500_000);
   assert.equal(rows.find((r)=>r.ticker==='BTC').issuer, 'Grayscale Mini');
-  assert.equal(rows.find((r)=>r.ticker==='ARKB').flowUsd, null);
+  assert.equal(rows.find((r)=>r.date==='2026-01-01' && r.ticker==='TBIT').issuer, '21Shares');
+  assert.equal(rows.find((r)=>r.date==='2026-01-01' && r.ticker==='TBIT').flowUsd, null);
+  assert.equal(rows.filter((r)=>r.ticker==='ARKB').length, 0);
   assert.equal(rows.find((r)=>r.date==='2026-01-02' && r.ticker==='Total').flowUsd, -2_000_000);
   assert.ok(rows.some((r)=>r.isTotal && Math.abs(r.flowUsd - 1_038_100_000) < 1));
   assert.ok(!warnings.some((w)=>w.includes('No BTC ETF flow values parsed')));
@@ -195,6 +197,56 @@ test('overrides fill only a dash or blank on a printed day and recompute a missi
   assert.equal(sessions.find((row) => row.date === '2026-11-03').complete, true);
   assert.equal(sessions.find((row) => row.date === '2026-11-06').complete, false);
   assert.equal(sessions.find((row) => row.date === '2026-11-05'), undefined);
+});
+
+test('ARKB and TBIT headers both parse as one 21Shares TBIT row', () => {
+  const arkb = mod.parseFarsideEtfTable(`<table><tr><th>Date</th><th>IBIT</th><th>ARKB</th><th>Total</th></tr><tr><td>11 Dec 2026</td><td>1.0</td><td>(4.2)</td><td>(3.2)</td></tr></table>`, 'BTC').rows;
+  const tbit = mod.parseFarsideEtfTable(`<table><tr><th>Date</th><th>IBIT</th><th>TBIT</th><th>Total</th></tr><tr><td>11 Dec 2026</td><td>1.0</td><td>0.0</td><td>1.0</td></tr></table>`, 'BTC').rows;
+  const named = mod.parseFarsideEtfTable(`<table><tr><th>Date</th><th>ARK 21Shares</th><th>21Shares</th><th>Total</th></tr><tr><td>11 Dec 2026</td><td>(4.2)</td><td>0.0</td><td>0.0</td></tr></table>`, 'BTC').rows;
+  const fromArkb = arkb.find((row) => row.ticker === 'TBIT');
+  const fromTbit = tbit.find((row) => row.ticker === 'TBIT');
+  assert.equal(fromArkb.issuer, '21Shares');
+  assert.equal(fromArkb.flowUsd, -4_200_000);
+  assert.equal(fromTbit.issuer, '21Shares');
+  assert.equal(fromTbit.flowUsd, 0);
+  assert.equal(arkb.filter((row) => row.ticker === 'ARKB').length, 0);
+  assert.equal(tbit.filter((row) => row.ticker === 'ARKB').length, 0);
+  assert.equal(named.filter((row) => row.ticker === 'TBIT').length, 1);
+  assert.equal(named.find((row) => row.ticker === 'TBIT').issuer, '21Shares');
+  assert.equal(named.find((row) => row.ticker === 'TBIT').flowUsd, 0);
+  assert.deepEqual(mod.assessLatestEtfSession(arkb).missingTickers, []);
+  assert.deepEqual(mod.assessLatestEtfSession(tbit).missingTickers, []);
+
+  const arkbOnly = mod.parseFarsideEtfTable(`<table><tr><th>Date</th><th>ARKB</th><th>TBIT</th><th>Total</th></tr><tr><td>11 Dec 2026</td><td>(4.2)</td><td>-</td><td>(4.2)</td></tr></table>`, 'BTC').rows;
+  assert.equal(arkbOnly.filter((row) => row.ticker === 'TBIT').length, 1);
+  assert.equal(arkbOnly.find((row) => row.ticker === 'TBIT').flowUsd, -4_200_000);
+  assert.deepEqual(mod.assessLatestEtfSession(arkbOnly).missingTickers, []);
+});
+
+test('the committed TBIT override fills a dash under an ARKB or TBIT header and leaves a printed value', () => {
+  const logs = [];
+  const arkbHeader = mod.parseFarsideEtfTable(`<table><tr><th>Date</th><th>IBIT</th><th>ARKB</th><th>Total</th></tr><tr><td>12 Dec 2026</td><td>1.0</td><td>2.0</td><td>3.0</td></tr><tr><td>14 Dec 2026</td><td>10.0</td><td>-</td><td>5.8</td></tr><tr><td>15 Dec 2026</td><td>0.0</td><td>-</td><td>0.0</td></tr></table>`, 'BTC');
+  const dec14 = arkbHeader.rows.find((row) => row.date === '2026-12-14' && row.ticker === 'TBIT');
+  const dec15 = arkbHeader.rows.find((row) => row.date === '2026-12-15' && row.ticker === 'TBIT');
+  const dec12 = arkbHeader.rows.find((row) => row.date === '2026-12-12' && row.ticker === 'TBIT');
+  assert.equal(dec14.issuer, '21Shares');
+  assert.equal(dec14.flowUsd, -4_200_000);
+  assert.equal(dec15.flowUsd, 0);
+  assert.equal(dec15.issuer, '21Shares');
+  assert.equal(dec12.flowUsd, 2_000_000);
+  assert.equal(arkbHeader.rows.find((row) => row.date === '2026-12-14' && row.isTotal).flowUsd, 5_800_000);
+  assert.equal(mod.assessEtfSessions(arkbHeader.rows).find((row) => row.date === '2026-12-14').complete, true);
+  assert.equal(mod.assessEtfSessions(arkbHeader.rows).find((row) => row.date === '2026-12-15').complete, true);
+
+  const tbitHeader = mod.parseFarsideEtfTable(`<table><tr><th>Date</th><th>IBIT</th><th>TBIT</th><th>Total</th></tr><tr><td>14 Dec 2026</td><td>10.0</td><td>-</td><td>-</td></tr><tr><td>15 Dec 2026</td><td>1.0</td><td>3.0</td><td>4.0</td></tr></table>`, 'BTC');
+  assert.equal(tbitHeader.rows.find((row) => row.date === '2026-12-14' && row.ticker === 'TBIT').flowUsd, -4_200_000);
+  assert.equal(tbitHeader.rows.find((row) => row.date === '2026-12-14' && row.isTotal).flowUsd, 5_800_000);
+  assert.equal(tbitHeader.rows.find((row) => row.date === '2026-12-15' && row.ticker === 'TBIT').flowUsd, 3_000_000);
+
+  const rows = mod.parseFarsideEtfTable(`<table><tr><th>Date</th><th>IBIT</th><th>TBIT</th><th>Total</th></tr><tr><td>16 Nov 2026</td><td>1.0</td><td>-</td><td>1.0</td></tr></table>`, 'BTC').rows;
+  mod.applyFarsideOverrides(rows, 'BTC', { BTC: { '2026-11-16': { arkb: -4.2 } }, ETH: {} }, (line) => logs.push(line));
+  assert.equal(rows.find((row) => row.ticker === 'TBIT').flowUsd, -4_200_000);
+  assert.deepEqual(logs, ['override used: BTC tbit 2026-11-16 = -4.2']);
 });
 
 test('Farside parser falls back across tables and rejects invalid HTML without fake rows', () => {

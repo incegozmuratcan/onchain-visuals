@@ -119,7 +119,7 @@ function octoberModel() {
     [
       ["BlackRock", "IBIT", 932_100_000],
       ["Fidelity", "FBTC", -754_500_000],
-      ["ARK 21Shares", "ARKB", -444_000_000],
+      ["21Shares", "TBIT", -444_000_000],
       ["Grayscale", "GBTC", -249_500_000],
     ],
     ["2024-01-11", 54_916_300_000, [["BlackRock", "IBIT", 54_916_300_000]]],
@@ -220,7 +220,7 @@ test("headline and chip amounts use card formatting and week or issuer rows use 
     [
       ["IBIT", "BlackRock", "+$932M"],
       ["FBTC", "Fidelity", "-$755M"],
-      ["ARKB", "ARK 21Shares", "-$444M"],
+      ["TBIT", "21Shares", "-$444M"],
     ],
   );
   assert.deepEqual(

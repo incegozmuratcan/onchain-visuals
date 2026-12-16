@@ -141,7 +141,7 @@ const btcFlowResult = {
         -91_400_000,
         [
           ["BlackRock", "IBIT", -232_900_000],
-          ["ARK 21Shares", "ARKB", 63_100_000],
+          ["21Shares", "TBIT", 63_100_000],
           ["Fidelity", "FBTC", 59_400_000],
           ["Bitwise", "BITB", 14_100_000],
           ["MSBT", "MSBT", 4_900_000],
@@ -594,7 +594,7 @@ test("combined BTC and ETH daily card keeps one-decimal heroes, whole-million is
             [
               ["BlackRock", "IBIT", -233_400_000],
               ["Fidelity", "FBTC", -201_000_000],
-              ["ARK 21Shares", "ARKB", -130_000_000],
+              ["21Shares", "TBIT", -130_000_000],
               ["Bitwise", "BITB", -25_000_000],
             ],
           ],
@@ -648,7 +648,7 @@ test("combined BTC and ETH daily card keeps one-decimal heroes, whole-million is
     [
       ["IBIT", "-$233M"],
       ["FBTC", "-$201M"],
-      ["ARKB", "-$130M"],
+      ["TBIT", "-$130M"],
     ],
   );
   assert.equal(card.series.cards[1].formattedNet, "-$89.4M");

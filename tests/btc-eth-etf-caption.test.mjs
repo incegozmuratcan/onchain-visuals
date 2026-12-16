@@ -63,7 +63,7 @@ function panel(asset, overrides = {}) {
         : [
             { ticker: "IBIT", name: "BlackRock", value: -233_000_000, formattedValue: "-$233M" },
             { ticker: "FBTC", name: "Fidelity", value: -201_000_000, formattedValue: "-$201M" },
-            { ticker: "ARKB", name: "ARK 21Shares", value: -130_000_000, formattedValue: "-$130M" },
+            { ticker: "TBIT", name: "21Shares", value: -130_000_000, formattedValue: "-$130M" },
           ],
     ...overrides,
   };

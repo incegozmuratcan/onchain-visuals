@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2026-12-15. Read this, `docs/DESIGN.md` and `docs/BOTS.md` (bot roles and shared rules) before older history.
+Updated 2026-12-16. Read this, `docs/DESIGN.md` and `docs/BOTS.md` (bot roles and shared rules) before older history.
 
 ## Live X posts
 
@@ -24,9 +24,9 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 - cron-job.org dispatches `workflow_dispatch` with `{"ref":"main","inputs":{"dry_run":false}}`. A period already shared is skipped via that job's `posted-state.json`.
 - ETF Daily: job 8833197, `*/30 8-23 * * *`, is updated on cron-job.org (every 30 min, 08:00–23:30 TR, including the Sun–Mon catch-up). GitHub backup is 08:30, 10:30, and 13:30 TR those days.
-- ETF Weekly: job 8859799 still has `*/30 8-23 * * 0-2` on cron-job.org. After merge, change it to Sunday `*/30 16-23 * * 0` and Monday–Tuesday `*/30 8-23 * * 1-2`. The gate already skips Sunday before 16:00 TR. GitHub backup is Sunday 16:30 and 19:30, and Monday–Tuesday 08:30 and 11:30.
-- EU BTC+ETH ETP weekly: workflow `x-eu-btc-eth-etp-weekly.yml`, Saturday 20:00–23:30 TR. GitHub backup Saturday 20:30 and 21:30. Dry run unless dispatched with dry_run false. cron-job.org job is created after merge. Not live.
-- Altcoin ETP weekly: workflow `x-altcoin-etp-weekly.yml`, Saturday 16:00–23:30 TR (4 hours before the BTC+ETH post). GitHub backup Saturday 16:30 and 17:30. Posts only when CoinShares flows can be computed; otherwise it logs the reason and exits without posting. Dry run unless dispatched with dry_run false. cron-job.org job is created after merge. Not live.
+- ETF Weekly: job 8859799, `*/30 16-23 * * 0`, Sunday 16:00–23:30 TR. Catch-up job 9086141, `*/30 8-23 * * 1-2`, Monday–Tuesday 08:00–23:30 TR. Both every 30 min. The gate skips Sunday before 16:00 TR. GitHub backup is Sunday 16:30 and 19:30, and Monday–Tuesday 08:30 and 11:30.
+- EU BTC+ETH ETP weekly: workflow `x-eu-btc-eth-etp-weekly.yml`, cron-job.org job 9086146, `*/30 20-23 * * 6`, Saturday 20:00–23:30 TR, every 30 min. GitHub backup Saturday 20:30 and 21:30. Dry run unless dispatched with dry_run false.
+- Altcoin ETP weekly: workflow `x-altcoin-etp-weekly.yml`, cron-job.org job 9086144, `*/30 16-23 * * 6`, Saturday 16:00–23:30 TR, every 30 min (4 hours before the BTC+ETH post). GitHub backup Saturday 16:30 and 17:30. Posts only when CoinShares flows can be computed; otherwise it logs the reason and exits without posting. Dry run unless dispatched with dry_run false.
 - ETF Monthly: `*/30 8-23 1-5 * *`, job 8869747. GitHub backup 08:30 and 11:30 TR on days 1–5.
 - Chain Revenue Daily: job 8880708 is disabled on cron-job.org and has no GitHub backup cron.
 - Chain Revenue Weekly: `*/30 16-23 * * 1`, job 8919886. Mondays 16:00–23:30 TR. GitHub backup 16:30 and 19:30 TR. The weekly no longer waits for the daily.
@@ -37,7 +37,8 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
-- 2026-12-15: EU BTC+ETH ETP Weekly Flowboard (`/onchain/eu-btc-eth-etp-weekly-flowboard`). Monday flow is prior Friday × NAV when that snapshot exists. CoinShares joins that card only when every Mon–Fri BTC/ETH flow can be computed; otherwise the three issuers stay, with no note. Altcoin still will not post unless CoinShares flows can be computed. X workflows are dry-run; cron-job.org jobs come after merge. ETF weekly starts Sunday 16:00 TR.
+- 2026-12-16: ARKB is now TBIT (21Shares) on BTC ETF cards. Farside headers ARKB and TBIT both map to that fund. Overrides: BTC 2026-12-14 = -4.2, 2026-12-15 = 0.0. Already posted days stay posted.
+- 2026-12-15: EU BTC+ETH ETP Weekly Flowboard (`/onchain/eu-btc-eth-etp-weekly-flowboard`). Monday flow is prior Friday × NAV when that snapshot exists. CoinShares joins that card only when every Mon–Fri BTC/ETH flow can be computed; otherwise the three issuers stay, with no note. Altcoin still will not post unless CoinShares flows can be computed. X workflows stay dry-run unless dispatched with dry_run false. ETF weekly starts Sunday 16:00 TR.
 - 2026-12-14: Altcoin ETP Flowboard sitede (`/onchain/altcoin-etp-flowboard`). Önceki hafta aynı ihraççı kapsamı yoksa "—". CoinShares notu yok. Filigran panellerin üstünde. X akışı bu turda eklendi, canlı değil.
 - 2026-12-13: docs/BOTS.md eklendi: çoklu bot düzeni, X algoritma notları, devir kuralı.
 - 2026-12-08: Site geçici kilit (yalnız arayüz): `lib/siteLock.ts` `SITE_LOCKED = true`. Data library'deki tüm metrik butonları ve dönem çipleri "soon" görünümünde ve tıklanamaz; ana sayfadaki sorgu kutusu, "Try these cards" ve varsayılan BTC ETF kartının otomatik yüklenmesi kapalı. API'ler, veri tanımları ve X kart sayfaları değişmedi.

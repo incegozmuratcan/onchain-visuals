@@ -172,6 +172,46 @@ test("a newer ready session skips an older unready one, and nothing older than t
   assert.equal(tooOld.date, "2026-11-23");
 });
 
+test("filling 2026-12-14 and 2026-12-15 does not re-post an older day", () => {
+  const sessions = [
+    session("2026-12-12", true),
+    session("2026-12-14", true),
+    session("2026-12-15", true),
+  ];
+  const postedFriday = [{ date: "2026-12-12", mode: "live" }];
+  const next = selectDailyEtfSession({
+    btcSessions: sessions,
+    ethSessions: sessions,
+    dryRun: false,
+    posts: postedFriday,
+    today: "2026-12-16",
+  });
+  assert.equal(next.proceed, true);
+  assert.equal(next.date, "2026-12-14");
+  assert.deepEqual(next.skippedDates, []);
+
+  const afterMonday = selectDailyEtfSession({
+    btcSessions: sessions,
+    ethSessions: sessions,
+    dryRun: false,
+    posts: [...postedFriday, { date: "2026-12-14", mode: "live" }],
+    today: "2026-12-16",
+  });
+  assert.equal(afterMonday.proceed, true);
+  assert.equal(afterMonday.date, "2026-12-15");
+
+  const done = selectDailyEtfSession({
+    btcSessions: sessions,
+    ethSessions: sessions,
+    dryRun: false,
+    posts: [...postedFriday, { date: "2026-12-14", mode: "live" }, { date: "2026-12-15", mode: "live" }],
+    today: "2026-12-16",
+  });
+  assert.equal(done.proceed, false);
+  assert.equal(done.reason, "no_new_session");
+  assert.equal(done.date, "2026-12-15");
+});
+
 test("an unready session is retried, and a holiday is not the session", () => {
   const waiting = selectDailyEtfSession({
     btcSessions: [session("2026-11-20", false, ["IBIT"])],
@@ -259,7 +299,8 @@ test("2026-12-03 and 2026-12-04 are never the daily post, and that does not hold
   assert.equal(next.date, "2026-12-07");
   assert.deepEqual(next.skippedDates, []);
 
-  const sunday = new Date("2026-12-06T10:00:00.000Z");
+  // 17:00 Europe/Istanbul. Sunday before 16:00 TR is outside the weekly window.
+  const sunday = new Date("2026-12-06T14:00:00.000Z");
   const weekly = decideWeeklyEtfShare({
     week: {
       complete: true,

@@ -46,7 +46,7 @@ const oct30 = {
     tables: [
       { ticker: "IBIT", name: "BlackRock", value: -233_700_000 },
       { ticker: "FBTC", name: "Fidelity", value: -201_000_000 },
-      { ticker: "ARKB", name: "ARK 21Shares", value: -129_500_000 },
+      { ticker: "TBIT", name: "21Shares", value: -129_500_000 },
       { ticker: "GBTC", name: "Grayscale GBTC", value: -53_300_000 },
       { ticker: "BITB", name: "Bitwise", value: -25_700_000 },
     ],
@@ -58,7 +58,7 @@ test("daily caption includes date, net flow, largest issuer, and cumulative", ()
   assert.match(caption, /BTC ETF Daily Flowboard — Oct 30, 2026/);
   assert.match(caption, /US spot Bitcoin ETFs: -\$643\.2M net outflow/);
   assert.match(caption, /Largest outflow: \$IBIT \(BlackRock\) -\$233\.7M/);
-  assert.match(caption, /Also out: FBTC -\$201M · ARKB -\$129\.5M · GBTC -\$53\.3M · BITB -\$25\.7M/);
+  assert.match(caption, /Also out: FBTC -\$201M · TBIT -\$129\.5M · GBTC -\$53\.3M · BITB -\$25\.7M/);
   assert.match(caption, /Cumulative net flow: \+\$57\.0B/);
   assert.match(caption, /Source: Farside/);
   assert.match(caption, /#Bitcoin #ETF/);

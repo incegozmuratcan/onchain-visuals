@@ -8,6 +8,16 @@
   "BTC": {
     "2026-12-07": {
       "btco": 0
+    },
+    "2026-12-14": {
+      "_source": "TFTC + ByKaranteli (-4.2); ByKaranteli + InflowScan (0.0); ticker change ARKB->TBIT 2026-12-15",
+      "tbit": -4.2,
+      "arkb": -4.2
+    },
+    "2026-12-15": {
+      "_source": "TFTC + ByKaranteli (-4.2); ByKaranteli + InflowScan (0.0); ticker change ARKB->TBIT 2026-12-15",
+      "tbit": 0.0,
+      "arkb": 0.0
     }
   }
 }
