@@ -21,9 +21,15 @@ const issuerMap: Record<string, { ticker: string; issuer: string }> = {
   fidelity: { ticker: 'FBTC', issuer: 'Fidelity' },
   bitb: { ticker: 'BITB', issuer: 'Bitwise' },
   bitwise: { ticker: 'BITB', issuer: 'Bitwise' },
-  arkb: { ticker: 'ARKB', issuer: 'ARK 21Shares' },
-  ark21shares: { ticker: 'ARKB', issuer: 'ARK 21Shares' },
-  'ark21share': { ticker: 'ARKB', issuer: 'ARK 21Shares' },
+  // Same fund. 21Shares renamed ARK 21Shares Bitcoin ETF (ARKB) to
+  // 21Shares Bitcoin ETF (TBIT) on 2026-12-15. Farside still heads the
+  // column ARKB, so both headers stay.
+  arkb: { ticker: 'TBIT', issuer: '21Shares' },
+  ark21shares: { ticker: 'TBIT', issuer: '21Shares' },
+  ark21share: { ticker: 'TBIT', issuer: '21Shares' },
+  tbit: { ticker: 'TBIT', issuer: '21Shares' },
+  '21shares': { ticker: 'TBIT', issuer: '21Shares' },
+  '21share': { ticker: 'TBIT', issuer: '21Shares' },
   gbtc: { ticker: 'GBTC', issuer: 'Grayscale GBTC' },
   grayscalegbtc: { ticker: 'GBTC', issuer: 'Grayscale GBTC' },
   btc: { ticker: 'BTC', issuer: 'Grayscale Mini' },
@@ -91,9 +97,71 @@ export function parseFlowValue(raw: string): number | null {
 function cellsFromRow(rowHtml: string) { return [...rowHtml.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gi)].map((m) => decode(m[1])); }
 function splitTables(html: string) { const tables = [...html.matchAll(/<table[\s\S]*?<\/table>/gi)].map((m) => m[0]); return tables.length ? tables : [html]; }
 function isTotalHeader(value: string) { return /^(total|net\s*flow|net|total\s*net\s*flow|flow)$/i.test(decode(value).replace(/\*/g,'').trim()); }
+type ExpectedColumn = string | readonly string[];
+
+// arkb and tbit are one fund. Either header satisfies it, and the other is
+// not a second expected column.
+const btcExpectedColumns: ExpectedColumn[] = ['ibit','fbtc','bitb',['arkb','tbit','ark21shares','ark21share','21shares','21share'],'gbtc','btc','hodl','ezbc','btco','btcw','brrr','brtc','msbt'];
+const ethExpectedColumns: ExpectedColumn[] = ['etha','ethb','feth','ethw','ceth','teth','ethv','qeth','ezet','msse','ethe','eth'];
+
+function columnMatches(header: string, column: ExpectedColumn) {
+  const key = keyFor(header);
+  const lower = decode(header).toLowerCase();
+  const names = typeof column === 'string' ? [column] : column;
+  return names.some((name) => name === key || name === lower);
+}
+
 function issuerScore(headers: string[], asset: EtfAsset) {
-  const expected = asset === 'BTC' ? ['ibit','fbtc','bitb','arkb','gbtc','btc','hodl','ezbc','btco','btcw','brrr','brtc','msbt'] : ['etha','ethb','feth','ethw','ceth','teth','ethv','qeth','ezet','msse','ethe','eth'];
-  return headers.reduce((score, h) => score + (expected.includes(keyFor(h)) || expected.includes(h.toLowerCase()) || knownIssuerKeys.includes(keyFor(h)) ? 1 : 0), 0);
+  const expected = asset === 'BTC' ? btcExpectedColumns : ethExpectedColumns;
+  const matched = new Set<number>();
+  let score = 0;
+  for (const header of headers) {
+    const index = expected.findIndex((column) => columnMatches(header, column));
+    if (index >= 0) {
+      if (!matched.has(index)) {
+        matched.add(index);
+        score += 1;
+      }
+      continue;
+    }
+    if (knownIssuerKeys.includes(keyFor(header))) score += 1;
+  }
+  return score;
+}
+
+function fundHeaderRank(header: string) {
+  const key = keyFor(header);
+  if (key === 'tbit' || key === '21shares' || key === '21share') return 2;
+  if (key === 'arkb' || key === 'ark21shares' || key === 'ark21share') return 1;
+  return 0;
+}
+
+/** One row per fund. A numeric cell wins over a dash. TBIT wins when both are numeric. */
+function collapseFundRows(parsed: { row: EtfFlowRow; header: string }[]) {
+  const rows: EtfFlowRow[] = [];
+  const kept = new Map<string, { row: EtfFlowRow; header: string; index: number }>();
+  for (const item of parsed) {
+    if (item.row.isTotal) {
+      rows.push(item.row);
+      continue;
+    }
+    const key = `${item.row.date}:${item.row.ticker}`;
+    const prior = kept.get(key);
+    if (!prior) {
+      kept.set(key, { ...item, index: rows.length });
+      rows.push(item.row);
+      continue;
+    }
+    const priorFlow = finiteFlow(prior.row.flowUsd);
+    const nextFlow = finiteFlow(item.row.flowUsd);
+    const takeNext = nextFlow !== priorFlow
+      ? nextFlow
+      : fundHeaderRank(item.header) > fundHeaderRank(prior.header);
+    if (!takeNext) continue;
+    rows[prior.index] = item.row;
+    kept.set(key, { ...item, index: prior.index });
+  }
+  return rows;
 }
 function parseSingleTable(table: string, asset: EtfAsset, tableIndex: number): ParsedTable {
   const warnings: string[] = [];
@@ -112,7 +180,7 @@ function parseSingleTable(table: string, asset: EtfAsset, tableIndex: number): P
   const headerCells = cellsFromRow(tr[headerIndex]);
   const dataHeaders = headerCells.slice(1);
   const totalIdx = dataHeaders.findIndex(isTotalHeader);
-  const rows: EtfFlowRow[] = [];
+  const parsedCells: { row: EtfFlowRow; header: string }[] = [];
   let parsedValues = 0;
   let skippedRows = 0;
   for (const rowHtml of tr.slice(headerIndex + 1)) {
@@ -130,9 +198,10 @@ function parseSingleTable(table: string, asset: EtfAsset, tableIndex: number): P
       if (value != null) parsedValues++;
       else if (raw && !/^(-|n\/?a|pending|awaiting|tbc|\.)$/i.test(raw)) warnings.push(`Unknown ETF value for ${header} on ${date}`);
       const normalized = isTotal ? { ticker: 'Total', issuer: 'Total' } : normalizeIssuer(header);
-      rows.push({ date, asset, issuer: normalized.issuer, ticker: normalized.ticker, flowUsd: value, isTotal, rawValue: raw });
+      parsedCells.push({ header, row: { date, asset, issuer: normalized.issuer, ticker: normalized.ticker, flowUsd: value, isTotal, rawValue: raw } });
     }
   }
+  const rows = collapseFundRows(parsedCells);
   if (skippedRows) warnings.push(`Skipped ${skippedRows} non-date Farside rows.`);
   const totalRows = rows.filter((r) => r.isTotal).length;
   const uniqueDates = new Set(rows.map((r) => r.date)).size;
@@ -289,6 +358,23 @@ function isDashOrBlank(raw: string) {
   return text === '' || /^[-–—]$/.test(text);
 }
 
+// File keys are the canonical ticker. arkb still fills TBIT when that is the key on disk.
+const OVERRIDE_KEY_ALIASES: Record<string, readonly string[]> = {
+  tbit: ['tbit', 'arkb'],
+  arkb: ['tbit', 'arkb'],
+};
+
+function overrideMillions(day: Record<string, number> | undefined, ticker: string) {
+  if (!day) return undefined;
+  const key = ticker.toLowerCase();
+  const names = OVERRIDE_KEY_ALIASES[key] || [key];
+  for (const name of names) {
+    const value = day[name];
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+  }
+  return undefined;
+}
+
 /**
  * Fill issuer cells Farside left as '-' or blank. Values in the override file
  * are US$ millions. A printed number, including an explicit 0, is kept. The
@@ -310,7 +396,7 @@ export function applyFarsideOverrides(
   const touched = new Set<string>();
   for (const row of rows) {
     if (row.isTotal || row.asset !== asset || !printed.has(row.date)) continue;
-    const millions = days[row.date]?.[row.ticker.toLowerCase()];
+    const millions = overrideMillions(days[row.date], row.ticker);
     if (typeof millions !== 'number' || !Number.isFinite(millions)) continue;
     if (finiteFlow(row.flowUsd) || !isDashOrBlank(row.rawValue)) continue;
     row.flowUsd = millions * 1_000_000;

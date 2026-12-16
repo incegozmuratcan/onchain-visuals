@@ -6,7 +6,7 @@ const priorPreviewDate = "2026-06-07";
 
 const latestPreviewIssuers = [
   ["BlackRock", "IBIT", -232_900_000],
-  ["ARK 21Shares", "ARKB", 63_100_000],
+  ["21Shares", "TBIT", 63_100_000],
   ["Fidelity", "FBTC", 59_400_000],
   ["Bitwise", "BITB", 14_100_000],
   ["MSBT", "MSBT", 4_900_000],
@@ -54,7 +54,7 @@ const jun8PreviewRows = [
 const oct30PreviewIssuers = [
   ["BlackRock", "IBIT", -233_700_000],
   ["Fidelity", "FBTC", -201_000_000],
-  ["ARK 21Shares", "ARKB", -129_500_000],
+  ["21Shares", "TBIT", -129_500_000],
   ["Grayscale GBTC", "GBTC", -53_300_000],
   ["Bitwise", "BITB", -25_700_000],
 ] as const;
