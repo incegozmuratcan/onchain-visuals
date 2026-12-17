@@ -51,18 +51,34 @@ export function blockingPosts(posts, dryRun) {
 }
 
 /**
- * One daily post: the oldest NYSE session that is newer than the latest
- * posted date and fully ready on both BTC and ETH. An unready session is
- * left unposted so the next run can retry it. If a newer session is ready
- * first, the older unready dates are skipped for good. With no posted
- * history, only the latest started session is eligible, so a first run does
- * not walk back through the archive. `today` is the America/New_York date.
- * Dates in DAILY_SKIP_DATES are left unposted. Pass `skipDates` to replace
- * that list; an empty array posts every ready session.
+ * One daily post: the latest NYSE session that is newer than the latest
+ * posted date and fully ready on both BTC and ETH. When several ready
+ * sessions are pending, only that latest one is posted. Every older pending
+ * session in the pool is returned in `skippedDates` so the caller can record
+ * it and never post it later. An unready session newer than the chosen day
+ * stays unposted so the next run can retry it. With no posted history, only
+ * the latest started session is eligible, so a first run does not walk back
+ * through the archive. `today` is the America/New_York date. Dates in
+ * DAILY_SKIP_DATES, and dates passed in `recordedSkips`, are left unposted.
+ * Pass `skipDates` to replace DAILY_SKIP_DATES; an empty array posts every
+ * ready session that is not in `recordedSkips`.
  */
-export function selectDailyEtfSession({ btcSessions, ethSessions, dryRun, posts, today, isTradingDay, skipDates }) {
+export function selectDailyEtfSession({
+  btcSessions,
+  ethSessions,
+  dryRun,
+  posts,
+  today,
+  isTradingDay,
+  skipDates,
+  recordedSkips,
+}) {
   const tradingDay = typeof isTradingDay === "function" ? isTradingDay : () => true;
   const skip = dailySkipSet(skipDates);
+  for (const date of Array.isArray(recordedSkips) ? recordedSkips : []) {
+    const text = String(date || "");
+    if (DATE.test(text)) skip.add(text);
+  }
   const btcByDate = sessionByDate(btcSessions);
   const ethByDate = sessionByDate(ethSessions);
   const dates = [...new Set([...btcByDate.keys(), ...ethByDate.keys()])]
@@ -78,7 +94,8 @@ export function selectDailyEtfSession({ btcSessions, ethSessions, dryRun, posts,
   const newest = blocking.map((post) => post.date).sort().at(-1) || null;
   const pool = newest ? rows.filter((row) => row.date > newest) : rows.slice(-1);
 
-  const target = pool.find(ready) || null;
+  const readyRows = pool.filter(ready);
+  const target = readyRows.length ? readyRows[readyRows.length - 1] : null;
   if (!target) {
     if (!pool.length) {
       return {
@@ -117,7 +134,7 @@ export function selectDailyEtfSession({ btcSessions, ethSessions, dryRun, posts,
     };
   }
   const skippedDates = pool.filter((row) => row.date < target.date).map((row) => row.date);
-  const skippedText = skippedDates.length ? ` Skipping unready ${skippedDates.join(", ")}.` : "";
+  const skippedText = skippedDates.length ? ` Skipping ${skippedDates.join(", ")}.` : "";
   return {
     proceed: true,
     skipped: false,
@@ -201,6 +218,28 @@ export async function readPostState(file) {
   return Array.isArray(doc.posts) ? doc.posts : [];
 }
 
+export async function readSkippedDates(file) {
+  const doc = await readPostStateDocument(file);
+  const list = Array.isArray(doc.skipped) ? doc.skipped : [];
+  return [...new Set(list.map((date) => String(date || "")).filter((date) => DATE.test(date)))].sort();
+}
+
+export async function recordSkippedDates(file, dates) {
+  const incoming = (Array.isArray(dates) ? dates : [])
+    .map((date) => String(date || ""))
+    .filter((date) => DATE.test(date));
+  const doc = await readPostStateDocument(file);
+  const skipped = new Set(
+    (Array.isArray(doc.skipped) ? doc.skipped : []).map((date) => String(date || "")).filter((date) => DATE.test(date)),
+  );
+  if (!incoming.length) return [...skipped].sort();
+  for (const date of incoming) skipped.add(date);
+  const list = [...skipped].sort();
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, `${JSON.stringify({ ...doc, skipped: list }, null, 2)}\n`);
+  return list;
+}
+
 export async function recordShare(file, entry) {
   if (!DATE.test(String(entry?.date || ""))) {
     throw new Error("Share state date must be YYYY-MM-DD.");
@@ -212,13 +251,15 @@ export async function recordShare(file, entry) {
   const posts = (Array.isArray(doc.posts) ? doc.posts : []).filter(
     (post) => !(post?.date === entry.date && post?.mode === entry.mode),
   );
-  posts.push({
+  const saved = {
     date: entry.date,
     mode: entry.mode,
     at: entry.at || new Date().toISOString(),
     postId: entry.postId ?? null,
     postUrl: entry.postUrl ?? null,
-  });
+  };
+  if (entry.source) saved.source = entry.source;
+  posts.push(saved);
   posts.sort(
     (a, b) => String(a.date).localeCompare(String(b.date)) || String(a.at).localeCompare(String(b.at)),
   );

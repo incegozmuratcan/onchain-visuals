@@ -237,6 +237,11 @@ test("combined workflow is the daily X schedule and stays a dry run by default",
   assert.match(script, /selectDailyEtfSession/);
   assert.match(script, /ETF_DAILY_SESSION/);
   assert.match(script, /recordShare/);
+  assert.match(script, /recordSkippedDates/);
+  assert.match(script, /readSkippedDates/);
+  assert.match(workflow, /data\/tbit-shares\.json/);
+  assert.match(workflow, /Commit TBIT shares snapshot/);
+  assert.match(workflow, /contents: write/);
   assert.match(script, /if \(!share\.decision\.proceed\)/);
   assert.match(script, /Refusing to post a preview fixture/);
   assert.match(script, /Refusing to post: set ONCHAIN_PUBLISH_SECRET/);

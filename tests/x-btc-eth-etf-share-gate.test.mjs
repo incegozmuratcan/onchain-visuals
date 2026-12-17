@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { decideEtfShare, selectDailyEtfSession, readPostState, recordShare } from "../scripts/x-btc-eth-etf-share-gate.mjs";
+import { decideEtfShare, selectDailyEtfSession, readPostState, readSkippedDates, recordShare, recordSkippedDates } from "../scripts/x-btc-eth-etf-share-gate.mjs";
 import { decideWeeklyEtfShare } from "../scripts/x-btc-eth-etf-weekly-gate.mjs";
 
 function fill(date, overrides = {}) {
@@ -158,7 +158,8 @@ test("a newer ready session skips an older unready one, and nothing older than t
     today: "2026-11-24",
   });
   assert.equal(bothReady.proceed, true);
-  assert.equal(bothReady.date, "2026-11-20");
+  assert.equal(bothReady.date, "2026-11-23");
+  assert.deepEqual(bothReady.skippedDates, ["2026-11-20"]);
 
   const tooOld = selectDailyEtfSession({
     btcSessions: [session("2026-11-20", true), session("2026-11-23", true)],
@@ -172,7 +173,7 @@ test("a newer ready session skips an older unready one, and nothing older than t
   assert.equal(tooOld.date, "2026-11-23");
 });
 
-test("filling 2026-12-14 and 2026-12-15 does not re-post an older day", () => {
+test("several filled sessions post only the latest and never return to the skipped days", () => {
   const sessions = [
     session("2026-12-12", true),
     session("2026-12-14", true),
@@ -187,29 +188,56 @@ test("filling 2026-12-14 and 2026-12-15 does not re-post an older day", () => {
     today: "2026-12-16",
   });
   assert.equal(next.proceed, true);
-  assert.equal(next.date, "2026-12-14");
-  assert.deepEqual(next.skippedDates, []);
+  assert.equal(next.date, "2026-12-15");
+  assert.deepEqual(next.skippedDates, ["2026-12-14"]);
 
-  const afterMonday = selectDailyEtfSession({
+  const afterSkip = selectDailyEtfSession({
     btcSessions: sessions,
     ethSessions: sessions,
     dryRun: false,
-    posts: [...postedFriday, { date: "2026-12-14", mode: "live" }],
+    posts: postedFriday,
+    recordedSkips: next.skippedDates,
     today: "2026-12-16",
   });
-  assert.equal(afterMonday.proceed, true);
-  assert.equal(afterMonday.date, "2026-12-15");
+  assert.equal(afterSkip.proceed, true);
+  assert.equal(afterSkip.date, "2026-12-15");
+  assert.deepEqual(afterSkip.skippedDates, []);
 
-  const done = selectDailyEtfSession({
-    btcSessions: sessions,
-    ethSessions: sessions,
+  const tooOld = selectDailyEtfSession({
+    btcSessions: [session("2026-12-14", true)],
+    ethSessions: [session("2026-12-14", true)],
     dryRun: false,
-    posts: [...postedFriday, { date: "2026-12-14", mode: "live" }, { date: "2026-12-15", mode: "live" }],
+    posts: [...postedFriday, { date: "2026-12-15", mode: "live" }],
     today: "2026-12-16",
   });
-  assert.equal(done.proceed, false);
-  assert.equal(done.reason, "no_new_session");
-  assert.equal(done.date, "2026-12-15");
+  assert.equal(tooOld.proceed, false);
+  assert.equal(tooOld.reason, "no_new_session");
+  assert.equal(tooOld.date, "2026-12-15");
+
+  const waiting = selectDailyEtfSession({
+    btcSessions: [session("2026-12-14", true), session("2026-12-15", true), session("2026-12-16", false, ["IBIT"])],
+    ethSessions: [session("2026-12-14", true), session("2026-12-15", true), session("2026-12-16", false, ["ETHA"])],
+    dryRun: false,
+    posts: postedFriday,
+    recordedSkips: ["2026-12-14"],
+    today: "2026-12-17",
+  });
+  assert.equal(waiting.proceed, true);
+  assert.equal(waiting.date, "2026-12-15");
+  assert.deepEqual(waiting.skippedDates, []);
+
+  const held = selectDailyEtfSession({
+    btcSessions: [session("2026-12-14", true), session("2026-12-15", false, ["TBIT"])],
+    ethSessions: [session("2026-12-14", true), session("2026-12-15", true)],
+    dryRun: false,
+    posts: postedFriday,
+    recordedSkips: ["2026-12-14"],
+    today: "2026-12-16",
+  });
+  assert.equal(held.proceed, false);
+  assert.equal(held.reason, "incomplete");
+  assert.equal(held.date, "2026-12-15");
+  assert.deepEqual(held.skippedDates, []);
 });
 
 test("an unready session is retried, and a holiday is not the session", () => {
@@ -338,8 +366,20 @@ test("share state round-trips the ETF date and mode", async () => {
     postId: "1",
     postUrl: "https://x.com/OnchainVis/status/1",
   });
+  await recordShare(file, {
+    date: "2026-11-04",
+    mode: "live",
+    at: "2026-11-04T07:41:00.000Z",
+    source: { tbit: "21shares" },
+  });
   const posts = await readPostState(file);
-  assert.equal(posts.length, 2);
+  assert.equal(posts.length, 3);
   assert.equal(posts.find((post) => post.mode === "dry-run").at, "2026-11-03T07:40:00.000Z");
-  assert.equal(posts.find((post) => post.mode === "live").postUrl, "https://x.com/OnchainVis/status/1");
+  assert.equal(posts.find((post) => post.mode === "live" && post.date === "2026-11-03").postUrl, "https://x.com/OnchainVis/status/1");
+  assert.deepEqual(posts.find((post) => post.date === "2026-11-04").source, { tbit: "21shares" });
+  assert.deepEqual(await readSkippedDates(file), []);
+  await recordSkippedDates(file, ["2026-11-02", "2026-11-02"]);
+  await recordSkippedDates(file, ["2026-11-01"]);
+  assert.deepEqual(await readSkippedDates(file), ["2026-11-01", "2026-11-02"]);
+  assert.equal((await readPostState(file)).length, 3);
 });

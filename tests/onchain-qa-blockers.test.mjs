@@ -21,6 +21,8 @@ async function importSource(path, replacements = {}) {
 
 const farside = await importSource("../lib/onchain/sources/farside.ts", {
   "import { fetchText } from './http';": "const fetchText = async()=>'';",
+  "import { refreshTbitSnapshot, tbitFlowMillions, type TbitBook } from './tbit';":
+    "const refreshTbitSnapshot = async()=>({ pageAsOf: null, snapshots: {} }); const tbitFlowMillions = () => null;",
 });
 const defillama = await importSource("../lib/onchain/sources/defillama.ts", {
   "import { fetchJson } from './http';": "const fetchJson = async()=>({});",
