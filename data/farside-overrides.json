@@ -18,6 +18,11 @@
       "_source": "TFTC + ByKaranteli (-4.2); ByKaranteli + InflowScan (0.0); ticker change ARKB->TBIT 2026-12-15",
       "tbit": 0.0,
       "arkb": 0.0
+    },
+    "2026-12-16": {
+      "_source": "21Shares TBIT page: shares outstanding 81,770,000 on 2026-12-16 unchanged vs 2026-12-15 (81.77M); NAV $14.50, AUM $1,185,606,502.88 -> flow 0.0",
+      "tbit": 0.0,
+      "arkb": 0.0
     }
   }
 }
