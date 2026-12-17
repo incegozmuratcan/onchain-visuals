@@ -17,6 +17,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "AARB",
+      "name": "21shares Arbitrum ETP",
+      "isin": "CH1304867463",
+      "currency": "USD",
+      "nav_per_share": 1.818,
+      "units_outstanding": 930000,
+      "aum": 1691044.51985941,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "AAVE",
       "name": "21shares Aave ETP",
       "isin": "CH1135202120",
@@ -55,6 +69,20 @@
       "nav_date": "2026-12-17",
       "units_date": "2026-12-17",
       "fetched_at": "2026-12-17T20:01:09.618Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "ABTC",
+      "name": "21shares Bitcoin ETP",
+      "isin": "CH0454664001",
+      "currency": "USD",
+      "nav_per_share": 14.929,
+      "units_outstanding": 24817500,
+      "aum": 370499575.361551,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
       "flags": []
     },
     {
@@ -125,6 +153,20 @@
       "nav_date": "2026-12-17",
       "units_date": "2026-12-17",
       "fetched_at": "2026-12-17T20:01:09.618Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "ALTS",
+      "name": "21shares Crypto Mid-Cap Index ETP",
+      "isin": "CH1130675676",
+      "currency": "USD",
+      "nav_per_share": 7.948,
+      "units_outstanding": 825000,
+      "aum": 6556738.452629437,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
       "flags": []
     },
     {
@@ -257,6 +299,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "AXTZ",
+      "name": "21shares Tezos ETP",
+      "isin": "CH0491507486",
+      "currency": "USD",
+      "nav_per_share": 1.026,
+      "units_outstanding": 917500,
+      "aum": 941019.28728029,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "BOLD",
       "name": "21shares Bitcoin Gold ETP",
       "isin": "CH1146882308",
@@ -281,6 +337,20 @@
       "nav_date": "2026-12-17",
       "units_date": "2026-12-17",
       "fetched_at": "2026-12-17T20:01:09.618Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "CBTC",
+      "name": "21shares Bitcoin Core ETP",
+      "isin": "CH1199067674",
+      "currency": "USD",
+      "nav_per_share": 10.842,
+      "units_outstanding": 35995000,
+      "aum": 390263939.30322,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
       "flags": []
     },
     {
@@ -323,6 +393,20 @@
       "nav_date": "2026-12-17",
       "units_date": "2026-12-17",
       "fetched_at": "2026-12-17T20:01:09.618Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "ETHFI",
+      "name": "21shares ether.fi ETP",
+      "isin": "CH1608218819",
+      "currency": "USD",
+      "nav_per_share": 9.925,
+      "units_outstanding": 5000,
+      "aum": 49625.07463872,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
       "flags": []
     },
     {
@@ -383,6 +467,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "LIHT",
+      "name": "21shares Lighter ETP",
+      "isin": "CH1615641755",
+      "currency": "USD",
+      "nav_per_share": 8.139,
+      "units_outstanding": 20000,
+      "aum": 162770.92634257,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "LINK",
       "name": "21shares Chainlink ETP",
       "isin": "CH1100083471",
@@ -397,6 +495,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "MOON",
+      "name": "Sygnum Platform Winners Index ETP",
+      "isin": "CH0508793459",
+      "currency": "USD",
+      "nav_per_share": 6.025,
+      "units_outstanding": 2045000,
+      "aum": 12322097.990366297,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "MORPH",
       "name": "21shares Morpho ETP",
       "isin": "CH1506167027",
@@ -407,6 +519,20 @@
       "nav_date": "2026-12-17",
       "units_date": "2026-12-17",
       "fetched_at": "2026-12-17T20:01:09.618Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "NEAR",
+      "name": "21shares NEAR Protocol Staking ETP",
+      "isin": "CH1162108893",
+      "currency": "USD",
+      "nav_per_share": 6.797,
+      "units_outstanding": 680000,
+      "aum": 4621934.60545543,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
       "flags": []
     },
     {
@@ -463,6 +589,20 @@
       "nav_date": "2026-12-17",
       "units_date": "2026-12-17",
       "fetched_at": "2026-12-17T20:01:09.618Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "VENC",
+      "name": "21shares Venice Token ETP",
+      "isin": "CH1614108301",
+      "currency": "USD",
+      "nav_per_share": 22.147,
+      "units_outstanding": 60000,
+      "aum": 1328812.68278079,
+      "nav_date": "2026-12-17",
+      "units_date": "2026-12-17",
+      "fetched_at": "2026-12-17T20:15:13.475Z",
       "flags": []
     },
     {
