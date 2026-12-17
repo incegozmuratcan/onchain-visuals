@@ -1457,6 +1457,22 @@
     },
     {
       "issuer": "coinshares",
+      "ticker": "MINE",
+      "name": "CoinShares",
+      "isin": "IE0008EKJPN4",
+      "currency": "USD",
+      "nav_per_share": 8.65,
+      "units_outstanding": null,
+      "aum": 6922514,
+      "nav_date": "2026-12-16",
+      "units_date": null,
+      "fetched_at": "2026-12-17T01:09:39.461Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
       "ticker": "RAND",
       "name": "CoinShares Algorand Staking ETP",
       "isin": "GB00BNRRF105",
