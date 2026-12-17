@@ -11,18 +11,20 @@
  * Farside BTC and ETH tables together in buildBtcEthDailySplit. The card does
  * not read the separate btc-etf-flowboard or eth-etf-flowboard snapshots.
  *
- * Each run posts at most one session: the oldest NYSE session that is newer
+ * Each run posts at most one session: the latest NYSE session that is newer
  * than the latest date in posted-state.json and is fully filled on both BTC
- * and ETH. Every issuer cell must be a real number or an explicit 0. A dash,
- * blank, or missing cell is incomplete unless data/farside-overrides.json
- * filled that '-' or blank before the check. A number Farside printed is kept.
- * A trailing row of only dashes is
- * Farside's empty next-day shell and is not a session. An unready session
- * exits 0 so the next pass can retry it. If a newer session is fully ready
- * while an older one is still unready, the older one is skipped for good.
- * A session older than the latest posted date is never posted. The card and
- * caption use that chosen session date, even when a later session already
- * exists (ETF_DAILY_SESSION).
+ * and ETH. When several ready sessions are pending, only that latest one is
+ * posted. The older pending sessions are recorded in posted-state.json and
+ * are never posted later. Every issuer cell must be a real number or an
+ * explicit 0. A dash, blank, or missing cell is incomplete unless
+ * data/farside-overrides.json filled that '-' or blank, or the BTC TBIT cell
+ * was filled from data/tbit-shares.json. A number Farside printed is kept. A
+ * manual override wins over the TBIT fallback. A trailing row of only dashes
+ * is Farside's empty next-day shell and is not a session. An unready session
+ * newer than the chosen day exits 0 so the next pass can retry it. A session
+ * older than the latest posted date is never posted. The card and caption use
+ * that chosen session date, even when a later session already exists
+ * (ETF_DAILY_SESSION).
  *
  * X_CONSUMER_KEY, X_CONSUMER_SECRET, X_ACCESS_TOKEN, and
  * X_ACCESS_TOKEN_SECRET are the @OnchainVis OAuth 1.0 Keys (Read and write).
@@ -34,7 +36,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import ts from "typescript";
-import { selectDailyEtfSession, readPostState, recordShare } from "./x-btc-eth-etf-share-gate.mjs";
+import { selectDailyEtfSession, readPostState, readSkippedDates, recordShare, recordSkippedDates } from "./x-btc-eth-etf-share-gate.mjs";
+import { loadFarsideModule as loadBundledFarside } from "./load-farside.mjs";
 import { notFreshMessage, writeNotFreshSkip } from "./x-not-fresh.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -66,23 +69,7 @@ let farsideModule;
 let weekModule;
 
 async function loadFarsideModule() {
-  if (!farsideModule) {
-    const sourceDir = path.join(root, "lib", "onchain", "sources");
-    const dir = await mkdtemp(path.join(tmpdir(), "farside-share-"));
-    for (const name of ["http.ts", "farside.ts"]) {
-      const source = await readFile(path.join(sourceDir, name), "utf8");
-      const js = ts
-        .transpileModule(source, {
-          compilerOptions: {
-            module: ts.ModuleKind.ES2022,
-            target: ts.ScriptTarget.ES2022,
-          },
-        })
-        .outputText.replace(/from\s+['"]\.\/http['"]/g, "from './http.mjs'");
-      await writeFile(path.join(dir, name.replace(/\.ts$/, ".mjs")), js);
-    }
-    farsideModule = import(pathToFileURL(path.join(dir, "farside.mjs")).href);
-  }
+  if (!farsideModule) farsideModule = loadBundledFarside(root, "farside-share-");
   return farsideModule;
 }
 
@@ -130,15 +117,27 @@ async function evaluateShare(dryRun) {
   const btcSessions = farside.assessEtfSessions(btcResult.data.rows);
   const ethSessions = farside.assessEtfSessions(ethResult.data.rows);
   const posts = await readPostState(statePath);
+  const recordedSkips = await readSkippedDates(statePath);
   const decision = selectDailyEtfSession({
     btcSessions,
     ethSessions,
     dryRun,
     posts,
+    recordedSkips,
     today: weekLib.nyDate(now),
     isTradingDay: (date) => isNyseSession(weekLib, date),
   });
-  return { dryRun, btcSessions, ethSessions, decision };
+  const tbitRow = (btcResult.data.rows || []).find(
+    (row) => row && row.date === decision.date && row.ticker === "TBIT" && !row.isTotal,
+  );
+  const tbitSource = tbitRow?.source === "21shares" ? "21shares" : null;
+  return { dryRun, btcSessions, ethSessions, decision, tbitSource };
+}
+
+async function persistSkips(decision) {
+  if (!decision?.proceed || !decision.skippedDates?.length) return;
+  const saved = await recordSkippedDates(statePath, decision.skippedDates);
+  console.log(`Marked skipped ETF sessions: ${saved.join(", ")}`);
 }
 
 async function writeGithubProceed(proceed) {
@@ -158,6 +157,7 @@ async function writeSkipArtifact(share) {
     date: share.decision.date,
     message: share.decision.message,
     skippedDates: share.decision.skippedDates || [],
+    tbitSource: share.tbitSource || null,
     btc: sessionSummary((share.btcSessions || []).find((row) => row?.date === share.decision.date)),
     eth: sessionSummary((share.ethSessions || []).find((row) => row?.date === share.decision.date)),
   };
@@ -376,6 +376,7 @@ async function main() {
     throw new Error("Combined ETF daily capture has no preview fixture. Unset CAPTURE_PREVIEW.");
   }
   const share = await evaluateShare(dryRun);
+  await persistSkips(share.decision);
   if (preflightOnly) {
     await writeGithubProceed(share.decision.proceed);
     if (!share.decision.proceed) await writeSkipArtifact(share);
@@ -441,6 +442,7 @@ async function main() {
       date: snapshot.metadata.latestCompletedDate,
       ethDate: snapshot.metadata.ethLatestCompletedDate,
       skippedDates: share.decision.skippedDates || [],
+      tbitSource: share.tbitSource || null,
       caption,
       values: captured.values,
       image: {
@@ -494,6 +496,7 @@ async function main() {
       at: new Date().toISOString(),
       postId: result.postId || null,
       postUrl: result.postUrl || null,
+      source: share.tbitSource ? { tbit: share.tbitSource } : undefined,
     });
     result.shareRecorded = true;
     await writeFile(resultPath, `${JSON.stringify(result, null, 2)}\n`);

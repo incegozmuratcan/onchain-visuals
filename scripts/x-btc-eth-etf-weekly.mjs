@@ -10,8 +10,9 @@
  * The share runs from Sunday 16:00 through Tuesday (Europe/Istanbul) for the
  * previous Mon–Fri week, and only when every NYSE trading day of that week has a
  * total and issuer numbers in both Farside tables. Those rows already include
- * a '-' or blank cell filled from data/farside-overrides.json. A number
- * Farside printed is kept. An incomplete week exits
+ * a '-' or blank cell filled from data/farside-overrides.json, and a blank
+ * BTC TBIT cell filled from data/tbit-shares.json when the issuer page dates
+ * that session. A number Farside printed is kept. An incomplete week exits
  * 0 so a later pass in the window can retry. A week already recorded in
  * posted-state.json is not posted again. If a daily post is due, this run
  * waits so the daily goes out first. A week is not posted once the following
@@ -27,7 +28,8 @@ import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import ts from "typescript";
 import { decideWeeklyEtfShare, readPostState, recordShare } from "./x-btc-eth-etf-weekly-gate.mjs";
-import { selectDailyEtfSession } from "./x-btc-eth-etf-share-gate.mjs";
+import { selectDailyEtfSession, readSkippedDates } from "./x-btc-eth-etf-share-gate.mjs";
+import { loadFarsideModule as loadBundledFarside } from "./load-farside.mjs";
 import { notFreshMessage, writeNotFreshSkip } from "./x-not-fresh.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -73,16 +75,7 @@ let farsideModule;
 let weekModule;
 
 async function loadFarsideModule() {
-  if (!farsideModule) {
-    const sourceDir = path.join(root, "lib", "onchain", "sources");
-    const dir = await mkdtemp(path.join(tmpdir(), "farside-weekly-"));
-    for (const name of ["http.ts", "farside.ts"]) {
-      const source = await readFile(path.join(sourceDir, name), "utf8");
-      const js = transpile(source).replace(/from\s+['"]\.\/http['"]/g, "from './http.mjs'");
-      await writeFile(path.join(dir, name.replace(/\.ts$/, ".mjs")), js);
-    }
-    farsideModule = import(pathToFileURL(path.join(dir, "farside.mjs")).href);
-  }
+  if (!farsideModule) farsideModule = loadBundledFarside(root, "farside-weekly-");
   return farsideModule;
 }
 
@@ -119,11 +112,13 @@ async function evaluateShare(dryRun) {
   const ethRows = ethResult.data.rows;
   const week = weekLib.selectShareWeek(btcRows, ethRows, now);
   const dailyPosts = await readPostState(dailyStatePath);
+  const dailySkips = await readSkippedDates(dailyStatePath);
   const dailyDecision = selectDailyEtfSession({
     btcSessions: farside.assessEtfSessions(btcRows),
     ethSessions: farside.assessEtfSessions(ethRows),
     dryRun,
     posts: dailyPosts,
+    recordedSkips: dailySkips,
     today: weekLib.nyDate(now),
     isTradingDay: (date) => {
       const day = new Date(`${date}T00:00:00Z`).getUTCDay();

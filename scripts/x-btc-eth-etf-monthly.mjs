@@ -10,7 +10,9 @@
  * The share runs only when every NYSE trading day of the previous Istanbul
  * calendar month has a total and issuer numbers in both the BTC and ETH
  * Farside tables. Those rows already include a '-' or blank cell filled from
- * data/farside-overrides.json. A number Farside printed is kept. An incomplete
+ * data/farside-overrides.json, and a blank BTC TBIT cell filled from
+ * data/tbit-shares.json when the issuer page dates that session. A number
+ * Farside printed is kept. An incomplete
  * month exits 0 without posting. A month
  * already recorded in posted-state.json is not posted again.
  *
@@ -25,6 +27,7 @@ import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import ts from "typescript";
 import { decideMonthlyEtfShare, readPostState, recordShare } from "./x-btc-eth-etf-monthly-gate.mjs";
+import { loadFarsideModule as loadBundledFarside } from "./load-farside.mjs";
 import { notFreshMessage, writeNotFreshSkip } from "./x-not-fresh.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -67,16 +70,7 @@ let farsideModule;
 let monthModule;
 
 async function loadFarsideModule() {
-  if (!farsideModule) {
-    const sourceDir = path.join(root, "lib", "onchain", "sources");
-    const dir = await mkdtemp(path.join(tmpdir(), "farside-monthly-"));
-    for (const name of ["http.ts", "farside.ts"]) {
-      const source = await readFile(path.join(sourceDir, name), "utf8");
-      const js = transpile(source).replace(/from\s+['"]\.\/http['"]/g, "from './http.mjs'");
-      await writeFile(path.join(dir, name.replace(/\.ts$/, ".mjs")), js);
-    }
-    farsideModule = import(pathToFileURL(path.join(dir, "farside.mjs")).href);
-  }
+  if (!farsideModule) farsideModule = loadBundledFarside(root, "farside-monthly-");
   return farsideModule;
 }
 

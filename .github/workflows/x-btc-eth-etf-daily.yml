@@ -15,19 +15,28 @@ name: X BTC+ETH ETF daily
 # still post. The crons below are the GitHub backup at 08:30, 10:30, and
 # 13:30 TR on those same days (05:30, 07:30, and 10:30 UTC).
 #
-# Each pass posts at most one session: the oldest NYSE session newer than the
+# Each pass posts at most one session: the latest NYSE session newer than the
 # latest date in posted-state.json that is fully filled on both BTC and ETH.
-# Every issuer cell is a real number or an explicit 0. A dash, a blank, or a
-# missing cell is incomplete, not zero. Farside often adds the next date as a
-# row of dashes with a total of 0 before that print exists. That shell is not
-# a session. An unready session exits successfully without posting, and the
-# next pass retries it. If a newer session is fully ready while an older one
-# is still unready, the older one is skipped for good (it only appears on the
-# weekly card) and the newer one is posted. A session older than the latest
-# posted date is never posted. A date already shared (a live post, or a
-# dry-run that already recorded a success for the date) is skipped. The
-# recorded dates live in posted-state.json, which this workflow restores from
-# the previous run's artifact.
+# When several ready sessions are pending, only that latest one is posted.
+# The older pending sessions are written into posted-state.json and are never
+# posted later. Every issuer cell is a real number or an explicit 0. A dash,
+# a blank, or a missing cell is incomplete, not zero. Farside often adds the
+# next date as a row of dashes with a total of 0 before that print exists.
+# That shell is not a session. An unready session newer than the chosen day
+# exits successfully without posting, and the next pass retries it. A session
+# older than the latest posted date is never posted. A date already shared
+# (a live post, or a dry-run that already recorded a success for the date) is
+# skipped. The recorded dates live in posted-state.json, which this workflow
+# restores from the previous run's artifact.
+#
+# A blank BTC TBIT/ARKB cell with no manual override is filled from
+# data/tbit-shares.json when the 21Shares page's "Value as of" date is that
+# session and the previous NYSE session is in the file. The flow is the share
+# change times that day's NAV, in US$ millions. The page shows only the
+# current day, so each run records that snapshot and commits
+# data/tbit-shares.json. A failed fetch or parse leaves the cells unchanged.
+# A real Farside value or a manual override wins. A filled cell recomputes
+# the day's total from the fund values.
 #
 # Dry-run stays the default. The schedule follows vars.X_DRY_RUN (unset or
 # true = dry run; false = live). Manual runs use workflow_dispatch and stay
@@ -87,7 +96,7 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write
   # List and download the previous run's posted-state artifact. Upload uses
   # actions/upload-artifact@v4, which authenticates with the runner runtime
   # token and does not need actions: write. The BTC ETF workflow already
@@ -107,6 +116,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -191,6 +202,22 @@ jobs:
       - name: Check whether this Farside session should be shared
         id: gate
         run: node scripts/x-btc-eth-etf-daily.mjs --preflight
+
+      - name: Commit TBIT shares snapshot
+        if: always() && steps.gate.outcome != 'skipped'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- data/tbit-shares.json)" ]; then
+            echo "TBIT snapshot unchanged. Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/tbit-shares.json
+          git commit -m "Record 21Shares TBIT shares snapshot"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Install Inter for share-card text
         if: steps.gate.outputs.proceed == 'true'

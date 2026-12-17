@@ -3,9 +3,20 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fetchText } from './http';
 import type { SourceResult } from '../types';
+import { refreshTbitSnapshot, tbitFlowMillions, type TbitBook } from './tbit';
 
 export type EtfAsset = 'BTC' | 'ETH';
-export type EtfFlowRow = { date: string; asset: EtfAsset; issuer: string; ticker: string; flowUsd: number | null; isTotal: boolean; rawValue: string; };
+export type EtfFlowRow = {
+  date: string;
+  asset: EtfAsset;
+  issuer: string;
+  ticker: string;
+  flowUsd: number | null;
+  isTotal: boolean;
+  rawValue: string;
+  /** Set when a blank cell was filled from somewhere other than Farside. */
+  source?: 'override' | '21shares';
+};
 
 type ParsedTable = { rows: EtfFlowRow[]; warnings: string[]; score: number; tableIndex: number; totalColumn: number | null };
 
@@ -376,11 +387,36 @@ function overrideMillions(day: Record<string, number> | undefined, ticker: strin
 }
 
 /**
+ * Sum the issuer cells into the Total row. Farside's printed total ignores a
+ * cell it left blank, so any day we fill must be added up again. Tenths of a
+ * million avoid binary drift (0.1 = 100_000 dollars). A day that still has a
+ * blank issuer keeps the printed total.
+ */
+function recomputeTotalFromIssuers(
+  rows: EtfFlowRow[],
+  asset: EtfAsset,
+  date: string,
+  log: (line: string) => void,
+) {
+  const issuers = rows.filter((row) => row.asset === asset && row.date === date && !row.isTotal);
+  if (!issuers.length || issuers.some((row) => !finiteFlow(row.flowUsd))) return;
+  const tenths = issuers.reduce((acc, row) => acc + Math.round(Number(row.flowUsd) / 100_000), 0);
+  const sum = tenths * 100_000;
+  const total = rows.find((row) => row.asset === asset && row.date === date && row.isTotal);
+  if (!total) return;
+  if (total.flowUsd === sum) return;
+  total.flowUsd = sum;
+  total.rawValue = String(sum / 1_000_000);
+  log(`total recomputed: ${asset} ${date} = ${sum / 1_000_000}`);
+}
+
+/**
  * Fill issuer cells Farside left as '-' or blank. Values in the override file
- * are US$ millions. A printed number, including an explicit 0, is kept. The
- * total is recomputed only when Farside did not print one and every issuer
- * cell is numeric after the fill. A dash-only shell is left alone so it does
- * not become a session. Daily, weekly, and monthly gates all read these rows.
+ * are US$ millions. A printed number, including an explicit 0, is kept. When
+ * a fill lands, the total is recomputed from the fund values. Farside's Total
+ * column does not include the cell it left blank. A dash-only shell is left
+ * alone so it does not become a session. Daily, weekly, and monthly gates all
+ * read these rows.
  */
 export function applyFarsideOverrides(
   rows: EtfFlowRow[],
@@ -401,18 +437,46 @@ export function applyFarsideOverrides(
     if (finiteFlow(row.flowUsd) || !isDashOrBlank(row.rawValue)) continue;
     row.flowUsd = millions * 1_000_000;
     row.rawValue = String(millions);
+    row.source = 'override';
     touched.add(row.date);
     log(`override used: ${asset} ${row.ticker.toLowerCase()} ${row.date} = ${millions}`);
   }
-  for (const date of touched) {
-    const total = rows.find((row) => row.asset === asset && row.date === date && row.isTotal);
-    if (!total || finiteFlow(total.flowUsd)) continue;
-    const issuers = rows.filter((row) => row.asset === asset && row.date === date && !row.isTotal);
-    if (!issuers.length || issuers.some((row) => !finiteFlow(row.flowUsd))) continue;
-    const sum = issuers.reduce((acc, row) => acc + Number(row.flowUsd), 0);
-    total.flowUsd = sum;
-    total.rawValue = String(sum / 1_000_000);
+  for (const date of touched) recomputeTotalFromIssuers(rows, asset, date, log);
+  return rows;
+}
+
+/**
+ * Fill a blank BTC TBIT cell from the 21Shares share count.
+ * A printed Farside value or a manual override already on the row wins.
+ * The page only describes one session, so this runs only when that as-of
+ * date is D and both D and the previous NYSE session are in the snapshot.
+ * Otherwise the cell stays blank and the card keeps waiting.
+ */
+export function applyTbitFallback(
+  rows: EtfFlowRow[],
+  snapshots: TbitBook,
+  pageAsOf: string | null,
+  log: (line: string) => void = console.log,
+) {
+  if (!pageAsOf || !/^\d{4}-\d{2}-\d{2}$/.test(pageAsOf)) return rows;
+  const millions = tbitFlowMillions(snapshots, pageAsOf);
+  let filled = false;
+  let waited = false;
+  for (const row of rows) {
+    if (row.asset !== 'BTC' || row.isTotal || row.ticker !== 'TBIT' || row.date !== pageAsOf) continue;
+    if (finiteFlow(row.flowUsd) || !isDashOrBlank(row.rawValue)) continue;
+    if (typeof millions !== 'number') {
+      waited = true;
+      continue;
+    }
+    row.flowUsd = Math.round(millions * 1_000_000);
+    row.rawValue = millions.toFixed(1);
+    row.source = '21shares';
+    filled = true;
+    log(`tbit fallback: BTC tbit ${row.date} = ${millions.toFixed(1)} source=21shares`);
   }
+  if (waited && !filled) log(`tbit fallback waiting: BTC tbit ${pageAsOf} source=21shares`);
+  if (filled) recomputeTotalFromIssuers(rows, 'BTC', pageAsOf, log);
   return rows;
 }
 
@@ -435,6 +499,11 @@ function extractBtcAllDataLink(html: string) {
   return new URL(match, 'https://farside.co.uk/').toString();
 }
 export async function fetchEtfFlows(asset: EtfAsset): Promise<SourceResult<{ rows: EtfFlowRow[]; warnings: string[] }>> {
+  let tbitPage: { pageAsOf: string | null; snapshots: TbitBook } | null = null;
+  if (asset === 'BTC') {
+    // A failed issuer-page fetch leaves Farside cells as they are.
+    tbitPage = await refreshTbitSnapshot();
+  }
   const candidates = [...URLS[asset]];
   let lastError: string | null = null;
   for (const url of candidates) {
@@ -443,6 +512,7 @@ export async function fetchEtfFlows(asset: EtfAsset): Promise<SourceResult<{ row
       const preferred = asset === 'BTC' ? extractBtcAllDataLink(html) : null;
       if (preferred && !candidates.includes(preferred as any)) candidates.unshift(preferred as any);
       const parsed = parseFarsideEtfTable(html, asset);
+      if (asset === 'BTC' && tbitPage) applyTbitFallback(parsed.rows, tbitPage.snapshots, tbitPage.pageAsOf);
       if (!parsed.rows.some((r)=>r.flowUsd !== null)) throw new Error(`No ${asset} ETF flow values parsed`);
       if (!parsed.rows.some((r)=>r.isTotal && r.flowUsd !== null)) throw new Error(`${asset} ETF Total/Net Flow column not parsed`);
       return { ok:true, data:parsed, source:'Farside Investors', url, rowsFetched: parsed.rows.length, warnings: parsed.warnings };
