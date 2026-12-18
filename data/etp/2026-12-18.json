@@ -17,6 +17,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "AAVE",
+      "name": "21shares Aave ETP",
+      "isin": "CH1135202120",
+      "currency": "USD",
+      "nav_per_share": 10.821,
+      "units_outstanding": 470000,
+      "aum": 5085660.57762804,
+      "nav_date": "2026-12-18",
+      "units_date": "2026-12-18",
+      "fetched_at": "2026-12-18T20:17:00.016Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "ABCH",
       "name": "21shares Bitcoin Cash ETP",
       "isin": "CH0475552201",
@@ -115,6 +129,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "ALTS",
+      "name": "21shares Crypto Mid-Cap Index ETP",
+      "isin": "CH1130675676",
+      "currency": "USD",
+      "nav_per_share": 7.936,
+      "units_outstanding": 825000,
+      "aum": 6546908.63672804,
+      "nav_date": "2026-12-18",
+      "units_date": "2026-12-18",
+      "fetched_at": "2026-12-18T20:17:00.016Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "AOPT",
       "name": "21shares Optimism ETP",
       "isin": "CH1304867455",
@@ -139,6 +167,20 @@
       "nav_date": "2026-12-18",
       "units_date": "2026-12-18",
       "fetched_at": "2026-12-18T20:01:05.471Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "APTOS",
+      "name": "21shares Aptos Staking ETP",
+      "isin": "CH1396281391",
+      "currency": "USD",
+      "nav_per_share": 0.528,
+      "units_outstanding": 620000,
+      "aum": 327576.08480177,
+      "nav_date": "2026-12-18",
+      "units_date": "2026-12-18",
+      "fetched_at": "2026-12-18T20:17:00.016Z",
       "flags": []
     },
     {
