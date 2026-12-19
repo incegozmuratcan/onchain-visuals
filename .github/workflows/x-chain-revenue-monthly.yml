@@ -14,9 +14,9 @@ name: X Chain Revenue monthly
 #   inputs: { "dry_run": false } for a live post, true to render only
 #
 # Intended cron-job.org schedule (Europe/Istanbul, UTC+3, no DST), not enabled:
-#   */30 16-23 1-5 * *
-#   Days 1–5 every 30 minutes from 16:00 through 23:30 (13:00–20:30 UTC).
-# The GitHub crons below are the backup (16:30 and 19:30 Istanbul, days 1–5).
+#   */30 16-23 2-5 * *
+#   Days 2–5 every 30 minutes from 16:00 through 23:30 (13:00–20:30 UTC).
+# The GitHub crons below are the backup (16:30 and 19:30 Istanbul, days 2–5).
 # A month already shared is skipped via this job's own posted-state.json.
 #
 # The share month is the last completed calendar month in UTC. Each chain's
@@ -70,14 +70,14 @@ name: X Chain Revenue monthly
 
 on:
   schedule:
-    # Days 1–5, 16:30 Europe/Istanbul (backup)
-    - cron: "30 13 1-5 * *"
-    # Days 1–5, 19:30 Europe/Istanbul (backup)
-    - cron: "30 16 1-5 * *"
-    # Days 1–5, 20:30 Europe/Istanbul. On a Monday the same-day gate holds
+    # Days 2–5, 16:30 Europe/Istanbul (backup)
+    - cron: "30 13 2-5 * *"
+    # Days 2–5, 19:30 Europe/Istanbul (backup)
+    - cron: "30 16 2-5 * *"
+    # Days 2–5, 20:30 Europe/Istanbul. On a Tuesday the same-day gate holds
     # this card until 4 hours after the weekly post, so 16:30 and 19:30 can
     # skip. cron-job.org already runs every 30 minutes through 23:30.
-    - cron: "30 17 1-5 * *"
+    - cron: "30 17 2-5 * *"
   workflow_dispatch:
     inputs:
       dry_run:

@@ -35,7 +35,7 @@ const spec = {
     artifact: "chain-stablecoin-supply-weekly",
     publishPath: "/api/x/publish-chain-stablecoin-supply-weekly",
     role: "weekly",
-    weeklyWeekday: 2,
+    weeklyWeekday: 1,
     siblingState: "artifacts/x-chain-stablecoin-supply-monthly/posted-state.json",
   },
   monthly: {
@@ -49,7 +49,7 @@ const spec = {
     artifact: "chain-stablecoin-supply-monthly",
     publishPath: "/api/x/publish-chain-stablecoin-supply-monthly",
     role: "monthly",
-    weeklyWeekday: 2,
+    weeklyWeekday: 1,
     siblingState: "artifacts/x-chain-stablecoin-supply-weekly/posted-state.json",
   },
 }[kind];

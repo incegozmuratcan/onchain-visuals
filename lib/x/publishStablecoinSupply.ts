@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { buildChartSnapshot } from "@/lib/onchainData";
-import { ISTANBUL_TUESDAY } from "@/lib/onchain/sameDaySpacing";
+import { ISTANBUL_MONDAY } from "@/lib/onchain/sameDaySpacing";
 import { oauth1AuthorizationHeader, type OAuth1Credentials } from "@/lib/x/oauth1";
 import { openLiveXPost } from "@/lib/x/postLedger";
 import { XPublishError, fetchX, settleLivePostFailure } from "@/lib/x/publishFailure";
@@ -249,7 +249,7 @@ export async function publishStablecoinSupplyCard(request: NextRequest, kind: Ki
 
   const spacing = await siblingSpacingBlock({
     role: spec.role,
-    weeklyPostWeekday: ISTANBUL_TUESDAY,
+    weeklyPostWeekday: ISTANBUL_MONDAY,
     siblingStatePath: spec.siblingStatePath,
   });
   if (!spacing.proceed) return jsonError(409, "sibling_spacing", spacing.message);

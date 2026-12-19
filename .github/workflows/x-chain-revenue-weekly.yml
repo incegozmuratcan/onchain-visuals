@@ -14,9 +14,9 @@ name: X Chain Revenue weekly
 #   inputs: { "dry_run": false } for a live post, true to render only
 #
 # Intended cron-job.org schedule (Europe/Istanbul, UTC+3, no DST), not enabled:
-#   */30 16-23 * * 1
-#   Mondays every 30 minutes from 16:00 through 23:30 (13:00–20:30 UTC).
-# The GitHub crons below are the backup (16:30 and 19:30 Istanbul, Mondays only).
+#   */30 16-23 * * 2
+#   Tuesdays every 30 minutes from 16:00 through 23:30 (13:00–20:30 UTC).
+# The GitHub crons below are the backup (16:30 and 19:30 Istanbul, Tuesdays only).
 # A week already shared is skipped via this job's own posted-state.json.
 #
 # The share week is the last completed Monday–Sunday in UTC. Each chain's
@@ -72,10 +72,10 @@ name: X Chain Revenue weekly
 
 on:
   schedule:
-    # Monday 16:30 Europe/Istanbul (backup)
-    - cron: "30 13 * * 1"
-    # Monday 19:30 Europe/Istanbul (backup)
-    - cron: "30 16 * * 1"
+    # Tuesday 16:30 Europe/Istanbul (backup)
+    - cron: "30 13 * * 2"
+    # Tuesday 19:30 Europe/Istanbul (backup)
+    - cron: "30 16 * * 2"
   workflow_dispatch:
     inputs:
       dry_run:

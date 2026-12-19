@@ -218,8 +218,13 @@ test("cards, logos, and schedules are wired without a new logo path", async () =
   assert.match(pkg, /x:chain-stablecoin-supply-weekly/);
   const weekly = await read("../.github/workflows/x-chain-stablecoin-supply-weekly.yml");
   const monthly = await read("../.github/workflows/x-chain-stablecoin-supply-monthly.yml");
-  assert.match(weekly, /\*\/30 16-23 \* \* 2/);
-  assert.match(monthly, /\*\/30 16-23 2-5 \* \*/);
+  assert.match(weekly, /\*\/30 16-23 \* \* 1/);
+  assert.match(monthly, /\*\/30 16-23 1-5 \* \*/);
+  assert.match(weekly, /cron: "30 13 \* \* 1"/);
+  assert.match(weekly, /cron: "30 16 \* \* 1"/);
+  assert.match(monthly, /cron: "30 13 1-5 \* \*"/);
+  assert.match(monthly, /cron: "30 16 1-5 \* \*"/);
+  assert.match(monthly, /cron: "30 17 1-5 \* \*"/);
   assert.match(weekly, /posted-state\.json/);
   assert.match(monthly, /not enabled/);
 });
