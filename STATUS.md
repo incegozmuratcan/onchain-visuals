@@ -37,6 +37,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
+- 2026-12-19: Protocol Revenue 7D/1M/1Y, Chain Revenue 1Y, Stablecoin Supply 1Y, and US BTC+ETH ETF 1Y share cards are in the repo. Workflows are `workflow_dispatch` only and stay dry-run until cron-job.org is set after review. Missing Top 15 logos can register in Logo Manager without changing approved or rejected rows.
 - 2026-12-19: Paylaşım kartı footer'ı, iç panellerin altı ile beyaz kartın alt kenarı arasında dikey ortalandı (günlük 46/46 px, haftalık ve EU ETP 27/27 px). Kart ve panel ölçüleri aynı kaldı.
 - 2026-12-19: Altcoin ETP weekly hero totals, inflow/outflow counts, and Prior week sum every tracked single-altcoin ETP with a non-zero weekly flow. The table still shows the top 10 by absolute flow.
 - 2026-12-19: Altcoin ETP captions can tag Uniswap (@Uniswap), Zcash (@Zcash), and Ondo (@Ondo).
@@ -45,16 +46,12 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 - 2026-12-16: ARKB is now TBIT (21Shares) on BTC ETF cards. Farside headers ARKB and TBIT both map to that fund. Overrides: BTC 2026-12-14 = -4.2, 2026-12-15 = 0.0. Already posted days stay posted.
 - 2026-12-15: EU BTC+ETH ETP Weekly Flowboard (`/onchain/eu-btc-eth-etp-weekly-flowboard`). Monday flow is prior Friday × NAV when that snapshot exists. CoinShares joins that card only when every Mon–Fri BTC/ETH flow can be computed; otherwise the three issuers stay, with no note. Altcoin still will not post unless CoinShares flows can be computed. X workflows stay dry-run unless dispatched with dry_run false. ETF weekly starts Sunday 16:00 TR.
 - 2026-12-14: Altcoin ETP Flowboard sitede (`/onchain/altcoin-etp-flowboard`). Önceki hafta aynı ihraççı kapsamı yoksa "—". CoinShares notu yok. Filigran panellerin üstünde. X akışı bu turda eklendi, canlı değil.
-- 2026-12-13: docs/BOTS.md eklendi: çoklu bot düzeni, X algoritma notları, devir kuralı.
-- 2026-12-08: Site geçici kilit (yalnız arayüz): `lib/siteLock.ts` `SITE_LOCKED = true`. Data library'deki tüm metrik butonları ve dönem çipleri "soon" görünümünde ve tıklanamaz; ana sayfadaki sorgu kutusu, "Try these cards" ve varsayılan BTC ETF kartının otomatik yüklenmesi kapalı. API'ler, veri tanımları ve X kart sayfaları değişmedi.
-
 ## Sıradakiler
 
+- Protocol Revenue, Chain Revenue 1Y, Stablecoin Supply 1Y, and US ETF 1Y cards are not live. After review, clone cron-job.org jobs and keep GitHub workflows dispatch-only.
 - Site hazır olunca kilidi aç: `lib/siteLock.ts` içinde `SITE_LOCKED = false`.
 - X bio and banner for @OnchainVis. The banner tagline is cut on mobile, and the title font should match the cards' bold sans-serif (Inter, weight 900).
 - Fix the Farside 403, DefiLlama `/cexs`, and derivatives 402 sources.
-- İçerik fikirleri: USDT/USDC basım uyarıları, VS kıyaslama kartları, olası pasta grafik, Base/BNB için ücretsiz veri kaynağı.
-
 ## Known issues
 
 - Chain Revenue gate: a missing previous-day top-10 chain blocks only when that chain had revenue on all 3 prior days. The 20:00 Europe/Istanbul waiver is that day's own run day (the UTC date plus one day), so older days in a weekly or monthly check are waived any time. Before 20:00 TR on the next day, the daily still blocks for a stable missing chain. A missing tron, ethereum, or solana still blocks. A day under 95% of the median count still passes when every chain that reported on the prior 3 days and is missing that day is outside the previous top 10. Those chains are left out, not estimated. A missing top-10 chain still fails the count check.
@@ -63,12 +60,10 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Owner-only to-dos
 
-- Fine-grained cron-job.org GitHub token.
 - Vercel and Neon spend limits.
 - 2FA on @OnchainVis, GitHub, and cron-job.org.
 - Strong admin password.
 - Protect `main` and add an `x-live` environment. `main` is unprotected today.
-- Delete stale branch `cursor/vercel-cron-etf-daily-5486` (still on the remote).
 
 ## How to work
 

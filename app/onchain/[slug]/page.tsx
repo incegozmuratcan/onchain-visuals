@@ -7,6 +7,7 @@ import {
   buildBtcEthEtfMonthlySingleDayPreview,
 } from '@/lib/onchain/btcEthEtfMonthlyPreview';
 import { buildChainRevenueDailyLongNamesPreview } from '@/lib/onchain/chainRevenueDailyPreview';
+import { buildBtcEthEtfYearlyPreview } from '@/lib/onchain/btcEthEtfYearlyPreview';
 import { getPublicBrandSettings } from '@/lib/brandSettings';
 import { PublicDataUnavailableError, readPublicChartSnapshot } from '@/lib/onchain/publicSnapshot';
 import type { ChartSnapshot } from '@/lib/onchain/types';
@@ -31,7 +32,9 @@ export default async function DatasetPage({params, searchParams}:{params:{slug:s
             ? buildBtcEthEtfMonthlyHolidayPreview()
             : params.slug === 'chain-revenue-daily' && preview === 'long-names'
               ? buildChainRevenueDailyLongNamesPreview()
-              : null;
+              : params.slug === 'btc-eth-etf-yearly-flowboard' && preview === 'yearly-demo'
+                ? buildBtcEthEtfYearlyPreview()
+                : null;
   // GitHub Actions does not set VERCEL, so X renders still build live.
   // A public capture=1 request on Vercel only reads the stored snapshot.
   const live = capture && !process.env.VERCEL;
@@ -60,7 +63,7 @@ export default async function DatasetPage({params, searchParams}:{params:{slug:s
     }
   }
   if (!data) notFound();
-  const shareBrandSlug = params.slug === 'btc-eth-etf-daily-flowboard' || params.slug === 'btc-eth-etf-weekly-flowboard' || params.slug === 'btc-eth-etf-monthly-flowboard' || params.slug === 'chain-revenue-daily' || params.slug === 'chain-revenue-weekly' || params.slug === 'chain-revenue-monthly' || params.slug === 'chain-stablecoin-supply-weekly' || params.slug === 'chain-stablecoin-supply-monthly' || params.slug === 'altcoin-etp-flowboard' || params.slug === 'eu-btc-eth-etp-weekly-flowboard';
+  const shareBrandSlug = params.slug === 'btc-eth-etf-daily-flowboard' || params.slug === 'btc-eth-etf-weekly-flowboard' || params.slug === 'btc-eth-etf-monthly-flowboard' || params.slug === 'btc-eth-etf-yearly-flowboard' || params.slug === 'chain-revenue-daily' || params.slug === 'chain-revenue-weekly' || params.slug === 'chain-revenue-monthly' || params.slug === 'chain-revenue-yearly' || params.slug === 'chain-stablecoin-supply-weekly' || params.slug === 'chain-stablecoin-supply-monthly' || params.slug === 'chain-stablecoin-supply-yearly' || params.slug === 'protocol-revenue-weekly' || params.slug === 'protocol-revenue-monthly' || params.slug === 'protocol-revenue-yearly' || params.slug === 'altcoin-etp-flowboard' || params.slug === 'eu-btc-eth-etp-weekly-flowboard';
   // capture=1 is the X render. Freeze the card chrome to code defaults so an
   // admin-panel edit cannot change a posted card. The frame draws the shared
   // watermark and the SOURCE wordmark. These cards do not draw extra brand logos.

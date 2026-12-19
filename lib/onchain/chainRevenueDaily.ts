@@ -73,6 +73,8 @@ export type RevenueChain = {
   name: string;
   /** Icon key from the overview logo file name, e.g. "op mainnet" for rsz_op mainnet.jpg. */
   logoKey: string;
+  /** Protocol cards pass the DefiLlama protocol icon. Chain cards leave this unset. */
+  fallbackLogo?: string;
 };
 
 /** Day (YYYY-MM-DD) → chain slug → revenue in USD. */
@@ -329,6 +331,8 @@ export type ChainLogoPlanChain = {
   slug: string;
   name: string;
   logoKey: string;
+  /** Protocol icon URL. When set, DefiLlama fallback uses this instead of the chain icon. */
+  fallbackLogo?: string;
   /** False for a cached chain that is not on this card. Its cache is still updated. */
   onCard?: boolean;
 };
@@ -431,7 +435,7 @@ export function planChainRevenueLogos(input: {
       if (fixed && checkedLogoUsable(input.images?.[fixed])) choice = { source: "fixed", url: fixed };
     }
     if (!choice) {
-      const llama = defillamaChainLogoUrl(chain.logoKey || chain.slug);
+      const llama = chain.fallbackLogo || defillamaChainLogoUrl(chain.logoKey || chain.slug);
       if (checkedLogoUsable(input.images?.[llama])) {
         choice = { source: "defillama", url: llama };
         if (chain.onCard !== false) warnings.push(`Chain revenue logo for ${chain.slug} fell back to DefiLlama.`);

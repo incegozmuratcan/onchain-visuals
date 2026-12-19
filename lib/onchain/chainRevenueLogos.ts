@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { approvedLogoCandidateOverlay, approvedLogoCandidateSlugs, logoSlug } from "@/lib/admin/logoDb";
+import { registerMissingShareLogos } from "@/lib/admin/shareLogoRegister";
 import {
   allowedChainLogoUrl,
   CHAIN_LOGO_MAX_BYTES,
@@ -22,6 +23,11 @@ const STATE_FILES: Record<string, string> = {
   "chain-revenue-monthly": "artifacts/x-chain-revenue-monthly/posted-state.json",
   "chain-stablecoin-supply-weekly": "artifacts/x-chain-stablecoin-supply-weekly/posted-state.json",
   "chain-stablecoin-supply-monthly": "artifacts/x-chain-stablecoin-supply-monthly/posted-state.json",
+  "chain-revenue-yearly": "artifacts/x-chain-revenue-yearly/posted-state.json",
+  "chain-stablecoin-supply-yearly": "artifacts/x-chain-stablecoin-supply-yearly/posted-state.json",
+  "protocol-revenue-weekly": "artifacts/x-protocol-revenue-weekly/posted-state.json",
+  "protocol-revenue-monthly": "artifacts/x-protocol-revenue-monthly/posted-state.json",
+  "protocol-revenue-yearly": "artifacts/x-protocol-revenue-yearly/posted-state.json",
 };
 
 type LogoCard = {
@@ -147,6 +153,20 @@ function approvedUrlFor(overlay: Map<string, string[]>, names: string[], slug: s
  */
 export async function applyChainRevenueCardLogos<T extends LogoCard>(card: T, chains: RevenueChain[]): Promise<T> {
   try {
+    const scan = (card.series?.bars || []).slice(0, 15).map((row) => {
+      const chain = chains.find((item) => item.slug === row.slug);
+      return {
+        name: chain?.name || row.name,
+        slug: row.slug,
+        category: String(card.datasetSlug || "").startsWith("protocol-revenue") ? "project" as const : "chain" as const,
+        defillamaLogo: chain?.fallbackLogo || row.logo || null,
+      };
+    });
+    await registerMissingShareLogos(scan);
+  } catch (error) {
+    console.warn("Share logo registration failed; continuing with existing logos.", error);
+  }
+  try {
     return await resolveCardLogos(card, chains);
   } catch (error) {
     console.warn("Chain revenue logo resolution failed; keeping the fixed and DefiLlama logos.", error);
@@ -160,13 +180,14 @@ async function resolveCardLogos<T extends LogoCard>(card: T, chains: RevenueChai
   const statePath = chainRevenueLogoStatePath(String(card.datasetSlug || ""));
   const state = statePath ? await readState(statePath) : { ok: true as const, doc: {} as Record<string, unknown> };
   const cache = state.ok ? cacheFromState(state.doc) : {};
-  type PlannedChain = ChainLogoPlanChain & { lookupNames: string[] };
+  type PlannedChain = ChainLogoPlanChain & { lookupNames: string[]; fallbackLogo?: string };
   const onCard: PlannedChain[] = rows.map((row) => {
     const chain = chainBySlug.get(row.slug);
     return {
       slug: row.slug,
       name: row.name,
       logoKey: chain?.logoKey || row.slug,
+      fallbackLogo: chain?.fallbackLogo || "",
       onCard: true,
       lookupNames: [chain?.name || "", row.name].filter(Boolean),
     };
@@ -211,7 +232,8 @@ async function resolveCardLogos<T extends LogoCard>(card: T, chains: RevenueChai
     if (chain.onCard === false) continue;
     const fixed = CURATED_CHAIN_LOGOS[chain.slug];
     if (fixed) jobs.set(fixed, false);
-    jobs.set(defillamaChainLogoUrl(chain.logoKey || chain.slug), false);
+    const fallback = chain.fallbackLogo || defillamaChainLogoUrl(chain.logoKey || chain.slug);
+    jobs.set(fallback, false);
   }
   const images: Record<string, CheckedChainLogo | null> = {};
   await Promise.all(

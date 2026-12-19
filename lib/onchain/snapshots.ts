@@ -33,6 +33,29 @@ import {
   fetchCexTransparency,
 } from "./sources/defillama";
 import { fetchChainRevenueDaily } from "./sources/chainRevenue";
+import { fetchJson } from "./sources/http";
+import {
+  fetchProtocolRevenueHistory,
+  formatProtocolRevenueAmount,
+  formatProtocolRevenueShare,
+  protocolRevenueCopy,
+  rankProtocolRevenuePeriod,
+  type ProtocolRevenueKind,
+} from "./protocolRevenue";
+import { buildProtocolRevenueCaption } from "./protocolRevenueCaption";
+import {
+  assessChainRevenueYear,
+  chainRevenueYearRange,
+  CHAIN_REVENUE_YEAR_KEEP_DAYS,
+  previousChainRevenueYear,
+  priorYearTopSlugs,
+  rankChainRevenueYear,
+} from "./chainRevenueYearly";
+import { buildChainRevenueYearlyCaption } from "./chainRevenueYearlyCaption";
+import { rankStablecoinYear } from "./stablecoinSupplyYearly";
+import { buildStablecoinSupplyYearlyCaption } from "./stablecoinSupplyYearlyCaption";
+import { buildYearlyPanels } from "./btcEthEtfYear";
+import { buildBtcEthEtfYearlyCaption } from "./btcEthEtfYearlyCaption";
 import {
   assessChainRevenueDay,
   assessChainRevenuePeriod,
@@ -1777,6 +1800,369 @@ async function buildChainRevenueMonthly(d: DatasetRegistryItem, period: string) 
     return applyChainRevenueCardLogos(buildChainRevenuePeriodCard(d, period, "monthly", result, now), result.data.chains);
   });
 }
+async function buildProtocolRevenueCardSnapshot(
+  d: DatasetRegistryItem,
+  period: string,
+  kind: ProtocolRevenueKind,
+  now = new Date(),
+) {
+  return withFallback(d, period, async () => {
+    const history = await fetchProtocolRevenueHistory((url, options) => fetchJson(url, options), { now });
+    const ranking = rankProtocolRevenuePeriod(history, kind, now);
+    const copy = protocolRevenueCopy(kind, ranking.range.start, ranking.range.end);
+    const caption = buildProtocolRevenueCaption({
+      kind,
+      start: ranking.range.start,
+      end: ranking.range.end,
+      total: ranking.total,
+      previousTotal: ranking.previousTotal,
+      protocolCount: ranking.protocolCount,
+      rows: ranking.rows,
+      priorLeader: ranking.priorLeader,
+      tether: ranking.issuers.tether.value,
+      circle: ranking.issuers.circle.value,
+    });
+    const card = {
+      ...sourceSafeBase(d, period, "Protocol Revenue", copy.subtitle),
+      date: ranking.range.end,
+      sourceLabel: "DefiLlama",
+      exportFormats: ["1600x900" as const],
+      status: "active" as const,
+      freshness: {
+        status: "fresh" as const,
+        lastUpdatedAt: history.fetchedAt,
+        source: "DefiLlama",
+        fallbackUsed: false,
+        missingConfig: [],
+        message: null,
+      },
+      headlineMetrics: [
+        metric("Total protocol revenue", ranking.total, formatProtocolRevenueAmount(ranking.total)),
+        metric(`#1 share · ${ranking.leader.name}`, ranking.leader.share, formatProtocolRevenueShare(ranking.leader.share)),
+        metric("Protocols reporting", ranking.protocolCount, String(ranking.protocolCount)),
+      ],
+      series: {
+        ...emptySeries(),
+        bars: [
+          ...ranking.rows.map((row) => ({ ...row })),
+          { rank: 11, slug: "tether", name: "Tether", logo: ranking.issuers.tether.logo, value: ranking.issuers.tether.value, formattedValue: ranking.issuers.tether.formattedValue, barPercent: 0, share: 0 },
+          { rank: 12, slug: "circle", name: "Circle", logo: ranking.issuers.circle.logo, value: ranking.issuers.circle.value, formattedValue: ranking.issuers.circle.formattedValue, barPercent: 0, share: 0 },
+        ],
+      },
+      insights: [caption],
+      sourceUrl: history.url,
+      warnings: [],
+      metadata: {
+        ...base(d, period).metadata,
+        layout: `protocol-revenue-${kind}`,
+        view: kind,
+        titleBadge: copy.titleBadge,
+        periodStart: ranking.range.start,
+        periodEnd: ranking.range.end,
+        panelDay: copy.panelDay,
+        panelYear: copy.panelYear,
+        latestCompletedDate: ranking.range.end,
+        totalRevenue: ranking.total,
+        previousTotal: ranking.previousTotal,
+        formattedTotal: formatProtocolRevenueAmount(ranking.total),
+        protocolCount: ranking.protocolCount,
+        caption,
+        leader: {
+          slug: ranking.leader.slug,
+          name: ranking.leader.name,
+          logo: ranking.leader.logo,
+          share: ranking.leader.share,
+          formattedShare: formatProtocolRevenueShare(ranking.leader.share),
+        },
+        issuers: ranking.issuers,
+        coverage: ranking.assessment,
+        defaultExportFormat: "1536x1134",
+      },
+    };
+    const withLogos = await applyChainRevenueCardLogos(
+      card,
+      [
+        ...ranking.scan.map((entity) => ({
+          slug: entity.slug,
+          name: entity.name,
+          logoKey: entity.slug,
+          fallbackLogo: entity.logo,
+        })),
+        {
+          slug: ranking.issuers.tether.slug,
+          name: "Tether",
+          logoKey: "tether",
+          fallbackLogo: ranking.issuers.tether.logo,
+        },
+        {
+          slug: ranking.issuers.circle.slug,
+          name: "Circle",
+          logoKey: "circle",
+          fallbackLogo: ranking.issuers.circle.logo,
+        },
+      ],
+    );
+    const issuerLogo = (slug: string, fallback: string) =>
+      (withLogos.series?.bars || []).find((row: { slug?: string }) => row.slug === slug)?.logo || fallback;
+    return {
+      ...withLogos,
+      series: {
+        ...withLogos.series,
+        bars: (withLogos.series?.bars || []).filter((row: { slug?: string }) => row.slug !== "tether" && row.slug !== "circle"),
+      },
+      metadata: {
+        ...withLogos.metadata,
+        issuers: {
+          tether: { ...ranking.issuers.tether, logo: issuerLogo("tether", ranking.issuers.tether.logo) },
+          circle: { ...ranking.issuers.circle, logo: issuerLogo("circle", ranking.issuers.circle.logo) },
+        },
+      },
+    };
+  });
+}
+
+async function buildChainRevenueYearly(d: DatasetRegistryItem, period: string, now = new Date()) {
+  return withFallback(d, period, async () => {
+    const result: any = await resultOrThrow(
+      d.slug,
+      "DefiLlama",
+      now.toISOString(),
+      await fetchChainRevenueDaily(now, CHAIN_REVENUE_YEAR_KEEP_DAYS),
+    );
+    const range = chainRevenueYearRange(now);
+    const prior = previousChainRevenueYear(range.start);
+    const assessment = assessChainRevenueYear(result.data.days, range.start, range.end, now);
+    if (!assessment.complete) throw new Error(assessment.message);
+    const ranking = rankChainRevenueYear(
+      result.data.days,
+      range.start,
+      range.end,
+      result.data.chains,
+      priorYearTopSlugs(result.data.days, range.start),
+    );
+    if (ranking.rows.length < 10) throw new Error(`Chain revenue ${range.year} has ${ranking.rows.length} chains; the card needs 10.`);
+    const previousTotal = Object.values(sumChainRevenue(result.data.days, prior.start, prior.end)).reduce(
+      (sum, value) => sum + (Number(value) || 0),
+      0,
+    );
+    const caption = buildChainRevenueYearlyCaption({
+      year: range.year,
+      total: ranking.total,
+      previousTotal,
+      chainCount: ranking.chainCount,
+      rows: ranking.rows,
+    });
+    const card = {
+      ...sourceSafeBase(d, period, "Chain Revenue", `Protocol revenue captured by blockchains, ${range.year}.`),
+      date: range.end,
+      sourceLabel: "DefiLlama",
+      exportFormats: ["1600x900" as const],
+      status: "active" as const,
+      freshness: {
+        status: "fresh" as const,
+        lastUpdatedAt: result.data.fetchedAt || now.toISOString(),
+        source: "DefiLlama",
+        fallbackUsed: false,
+        missingConfig: [],
+        message: null,
+      },
+      headlineMetrics: [
+        metric("Total chain revenue", ranking.total, ranking.formattedTotal),
+        metric(`#1 share · ${ranking.rows[0].name}`, ranking.rows[0].share, ranking.formattedLeaderShare),
+        metric("Chains reporting", ranking.chainCount, String(ranking.chainCount)),
+      ],
+      series: { ...emptySeries(), bars: ranking.rows },
+      insights: [caption],
+      sourceUrl: result.url || null,
+      warnings: result.warnings || [],
+      metadata: {
+        ...base(d, period).metadata,
+        layout: "chain-revenue-yearly",
+        view: "yearly",
+        titleBadge: "1Y",
+        periodStart: range.start,
+        periodEnd: range.end,
+        panelDay: range.year,
+        panelYear: "FULL YEAR",
+        latestCompletedDate: range.end,
+        totalRevenue: ranking.total,
+        previousTotal,
+        formattedTotal: ranking.formattedTotal,
+        chainCount: ranking.chainCount,
+        caption,
+        leader: {
+          slug: ranking.rows[0].slug,
+          name: ranking.rows[0].name,
+          logo: ranking.rows[0].logo,
+          share: ranking.rows[0].share,
+          formattedShare: ranking.formattedLeaderShare,
+        },
+        coverage: assessment,
+        defaultExportFormat: "1536x1134",
+      },
+    };
+    return applyChainRevenueCardLogos(card, result.data.chains);
+  });
+}
+
+async function buildStablecoinSupplyYearly(d: DatasetRegistryItem, period: string, now = new Date()) {
+  return withFallback(d, period, async () => {
+    const history = await fetchStablecoinHistory(fetchJsonStablecoin as FetchJson);
+    const ranking = rankStablecoinYear(history, now);
+    const caption = buildStablecoinSupplyYearlyCaption({
+      year: ranking.assessment.year,
+      total: ranking.total,
+      previousTotal: ranking.previousTotal,
+      totalChange: ranking.totalChange,
+      highlight: { ...ranking.highlight, value: ranking.rows.find((row) => row.slug === ranking.highlight.slug)?.value || 0 },
+      rows: ranking.rows,
+    });
+    const card = {
+      ...sourceSafeBase(
+        d,
+        period,
+        "Stablecoin Supply by Chain",
+        `Stablecoin supply sitting on each blockchain, ${ranking.assessment.year}.`,
+      ),
+      date: ranking.assessment.end,
+      sourceLabel: "DefiLlama",
+      exportFormats: ["1600x900" as const],
+      status: "active" as const,
+      freshness: {
+        status: "fresh" as const,
+        lastUpdatedAt: history.fetchedAt,
+        source: "DefiLlama",
+        fallbackUsed: false,
+        missingConfig: [],
+        message: null,
+      },
+      headlineMetrics: [
+        metric("Total stablecoin supply", ranking.total, formatSupplyCompact(ranking.total)),
+        metric("Biggest gain", ranking.highlight.change, ranking.highlight.formattedChange),
+        metric("Chains reporting", ranking.chainCount, String(ranking.chainCount)),
+      ],
+      series: { ...emptySeries(), bars: ranking.rows },
+      insights: [caption],
+      sourceUrl: history.url,
+      warnings: history.failed.length ? [`Stablecoin charts failed for ${history.failed.slice(0, 5).join(", ")}.`] : [],
+      metadata: {
+        ...base(d, period).metadata,
+        layout: "stablecoin-supply-yearly",
+        view: "yearly",
+        titleBadge: "1Y",
+        periodStart: ranking.assessment.start,
+        periodEnd: ranking.assessment.end,
+        panelDay: ranking.assessment.year,
+        panelYear: "FULL YEAR",
+        latestCompletedDate: ranking.assessment.end,
+        totalSupply: ranking.total,
+        previousTotal: ranking.previousTotal,
+        totalChange: ranking.totalChange,
+        formattedTotal: formatSupplyCompact(ranking.total),
+        formattedTotalChange: formatSupplyCompact(ranking.totalChange),
+        formattedTotalPercent: formatSignedSupplyPercent(ranking.totalChange, ranking.previousTotal),
+        totalDirection: ranking.totalChange > 0 ? "up" : "down",
+        chainCount: ranking.chainCount,
+        highlightKind: ranking.highlight.kind,
+        formattedHighlight: ranking.highlight.formattedChange,
+        caption,
+        leader: {
+          slug: ranking.highlight.slug,
+          name: ranking.highlight.name,
+          logo: ranking.highlight.logo,
+        },
+        coverage: ranking.assessment,
+        defaultExportFormat: "1536x1134",
+      },
+    };
+    return applyChainRevenueCardLogos(
+      card,
+      history.chains.map((chain) => ({ slug: chain.slug, name: chain.rawName, logoKey: chain.logoKey })),
+    );
+  });
+}
+
+async function buildBtcEthYearlySplit(d: DatasetRegistryItem, period: string, now = new Date()) {
+  return withFallback(d, period, async () => {
+    const started = now.toISOString();
+    const [btcRaw, ethRaw] = await Promise.all([fetchBtcEtfFlows(), fetchEthEtfFlows()]);
+    const [btc, eth] = await Promise.all([
+      resultOrThrow(d.slug, "Farside", started, btcRaw),
+      resultOrThrow(d.slug, "Farside", started, ethRaw),
+    ]);
+    const model = buildYearlyPanels((btc as any).data?.rows || [], (eth as any).data?.rows || [], now);
+    if (!model.panels) throw new Error(model.decision.message);
+    const present = (panel: (typeof model.panels)[number]) => ({
+      asset: panel.asset,
+      periodLabel: panel.periodLabel,
+      metricLabel: panel.metricLabel,
+      netFlow: panel.netFlow,
+      formattedNet: formatFlowCardAmount(panel.netFlow),
+      priorYear:
+        panel.priorYear == null
+          ? null
+          : { label: panel.priorYearLabel, value: panel.priorYear, formattedValue: formatFlowCardAmount(panel.priorYear) },
+      cumulative: panel.cumulative,
+      formattedCumulative: formatFlowCardAmount(panel.cumulative),
+      quarters: panel.quarters.map((quarter) => ({
+        ...quarter,
+        formattedValue: formatFlowWholeMillions(quarter.value),
+      })),
+      issuers: panel.issuers.map((row) => ({ ...row, formattedValue: formatFlowWholeMillions(row.value) })),
+    });
+    const [btcPanel, ethPanel] = model.panels.map(present);
+    const standout = [...(ethPanel.issuers || []), ...(btcPanel.issuers || [])]
+      .filter((row) => Number(row.value) > 0)
+      .sort((a, b) => Number(b.value) - Number(a.value))[0] || null;
+    const caption = buildBtcEthEtfYearlyCaption({
+      year: model.decision.year,
+      priorYear: String(Number(model.decision.year) - 1),
+      btcNet: btcPanel.netFlow,
+      ethNet: ethPanel.netFlow,
+      priorBtcNet: btcPanel.priorYear?.value || 0,
+      priorEthNet: ethPanel.priorYear?.value || 0,
+      btcQ3: btcPanel.quarters[2]?.value || 0,
+      ethQ3: ethPanel.quarters[2]?.value || 0,
+      btcQ4: btcPanel.quarters[3]?.value || 0,
+      ethQ4: ethPanel.quarters[3]?.value || 0,
+      standout,
+    });
+    return {
+      ...sourceSafeBase(d, period, "ETF Yearly Flowboard", "Full-year capital movement across US spot Bitcoin and Ethereum ETFs."),
+      sourceLabel: "Farside",
+      exportFormats: ["1600x900" as const],
+      status: "active" as const,
+      freshness: {
+        status: "fresh" as const,
+        lastUpdatedAt: now.toISOString(),
+        source: "Farside",
+        fallbackUsed: false,
+        missingConfig: [],
+        message: null,
+      },
+      headlineMetrics: [
+        metric("BTC net flow", btcPanel.netFlow, btcPanel.formattedNet),
+        metric("ETH net flow", ethPanel.netFlow, ethPanel.formattedNet),
+      ],
+      series: { ...emptySeries(), cards: [btcPanel, ethPanel] },
+      insights: [caption],
+      sourceUrl: btc.url || eth.url || null,
+      warnings: [...((btc as any).data?.warnings || []), ...((eth as any).data?.warnings || [])],
+      metadata: {
+        ...base(d, period).metadata,
+        layout: "btc-eth-yearly-split",
+        view: "yearly",
+        year: model.decision.year,
+        periodStart: model.decision.start,
+        periodEnd: model.decision.end,
+        caption,
+        coverage: model.decision,
+        defaultExportFormat: "1536x1134",
+      },
+    };
+  });
+}
+
 async function buildBtcEthWeeklySplit(d: DatasetRegistryItem, period: string) {
   return withFallback(d, period, async () => {
     const started = new Date().toISOString();
@@ -2229,10 +2615,20 @@ export async function buildChartSnapshot(
       return buildChainRevenueWeekly(d, p, options?.now);
     case "chain-revenue-monthly":
       return buildChainRevenueMonthly(d, p);
+    case "chain-revenue-yearly":
+      return buildChainRevenueYearly(d, p, options?.now);
     case "chain-stablecoin-supply-weekly":
       return buildStablecoinSupplyPeriod(d, p, "weekly", options?.now);
     case "chain-stablecoin-supply-monthly":
       return buildStablecoinSupplyPeriod(d, p, "monthly", options?.now);
+    case "chain-stablecoin-supply-yearly":
+      return buildStablecoinSupplyYearly(d, p, options?.now);
+    case "protocol-revenue-weekly":
+      return buildProtocolRevenueCardSnapshot(d, p, "weekly", options?.now);
+    case "protocol-revenue-monthly":
+      return buildProtocolRevenueCardSnapshot(d, p, "monthly", options?.now);
+    case "protocol-revenue-yearly":
+      return buildProtocolRevenueCardSnapshot(d, p, "yearly", options?.now);
     case "btc-etf-flowboard":
       return buildEtfFlowSnapshot(d, p, "BTC");
     case "btc-eth-etf-daily-flowboard":
@@ -2245,6 +2641,8 @@ export async function buildChartSnapshot(
       return buildBtcEthWeeklySplit(d, p);
     case "btc-eth-etf-monthly-flowboard":
       return buildBtcEthMonthlySplit(d, p);
+    case "btc-eth-etf-yearly-flowboard":
+      return buildBtcEthYearlySplit(d, p, options?.now);
     case "eth-etf-flowboard":
       return buildEtfFlowSnapshot(d, p, "ETH");
     case "btc-vs-eth-etf-flow-battle":
