@@ -58,6 +58,11 @@ const HANDLES: Record<string, string> = {
   algo: "Algorand",
   bittensor: "opentensor",
   tao: "opentensor",
+  uniswap: "Uniswap",
+  uni: "Uniswap",
+  zcash: "Zcash",
+  zec: "Zcash",
+  ondo: "Ondo",
 };
 
 const NEVER_TAG = new Set(["bitcoin", "btc"]);
