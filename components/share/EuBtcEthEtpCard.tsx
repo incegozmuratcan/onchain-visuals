@@ -38,7 +38,7 @@ export type EuEtpBoard = {
 const CSS = `
 .eu-etp{position:relative;width:1536px;height:1134px;background:#f3f4f7;color:#020617;line-height:normal}
 .eu-etp,.eu-etp *{box-sizing:border-box;margin:0;padding:0}
-.eu-etp .card{position:absolute;left:36px;top:36px;right:36px;bottom:36px;background:#fff;border-radius:28px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:44px 48px 32px;display:flex;flex-direction:column;overflow:hidden}
+.eu-etp .card{position:absolute;left:36px;top:36px;right:36px;bottom:36px;background:#fff;border-radius:28px;box-shadow:0 8px 30px rgba(0,0,0,.08);padding:44px 48px 27px;display:flex;flex-direction:column;overflow:hidden}
 .eu-etp .pill{position:absolute;right:48px;top:44px;border-radius:999px;border:1.5px solid #e3e5ea;background:#fff;padding:12px 24px;font-size:20px;font-weight:800;color:#111}
 .eu-etp .eyebrow{font-size:17px;font-weight:700;text-transform:uppercase;letter-spacing:4px;color:#8a8f99}
 .eu-etp .title-row{margin-top:10px;display:flex;align-items:center;gap:16px}
@@ -81,7 +81,7 @@ const CSS = `
 .eu-etp .irow .v{font-size:22px;font-weight:900;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
 .eu-etp .uline{margin-top:7px;height:3px;border-radius:3px;background:#e8eaee}
 .eu-etp .uline span{display:block;height:3px;border-radius:3px}
-.eu-etp .foot{margin-top:22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.eu-etp .foot{margin-top:27px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
 .eu-etp .issuers{display:flex;align-items:center;height:38.4px}
 .eu-etp .issuers .lbl{display:flex;align-items:center;height:38.4px;font-size:16.64px;font-weight:700;letter-spacing:3.84px;text-transform:uppercase;color:#8a8f99;margin-right:25.6px;line-height:1}
 .eu-etp .issuers .sep{width:1.28px;height:25.6px;background:#d9dce2;margin:0 25.6px}
