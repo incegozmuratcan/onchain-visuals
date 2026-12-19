@@ -1431,9 +1431,7 @@
       "nav_date": "2026-12-17",
       "units_date": null,
       "fetched_at": "2026-12-18T04:01:07.303Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
