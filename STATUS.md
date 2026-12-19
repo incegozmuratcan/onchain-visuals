@@ -37,6 +37,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
+- 2026-12-19: Altcoin ETP captions can tag Uniswap (@Uniswap), Zcash (@Zcash), and Ondo (@Ondo).
 - 2026-12-19: Altcoin ETP card height is 1216 (capture 1556) so the 10-row panel clears the ISSUERS / Updated footer, and the weekly capture checks that height per card.
 - 2026-12-17: ETF daily posts only the latest ready session and records older pending days as skipped. An override or the 21Shares TBIT share-count fallback recomputes that day's total. Blank TBIT uses (share change × NAV) from data/tbit-shares.json when the issuer page dates that session; a Farside value or a manual override wins.
 - 2026-12-16: ARKB is now TBIT (21Shares) on BTC ETF cards. Farside headers ARKB and TBIT both map to that fund. Overrides: BTC 2026-12-14 = -4.2, 2026-12-15 = 0.0. Already posted days stay posted.

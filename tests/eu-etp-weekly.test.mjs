@@ -336,6 +336,11 @@ test("approved handles resolve the names the ETP captions pass", async () => {
   assert.equal(handles.chainXHandle("Hedera"), "hedera");
   assert.equal(handles.chainXHandle("Algorand"), "Algorand");
   assert.equal(handles.chainXHandle("Bittensor"), "opentensor");
+  assert.equal(handles.chainXHandle("Uniswap"), "Uniswap");
+  assert.equal(handles.chainXHandle("UNI"), "Uniswap");
+  assert.equal(handles.chainXHandle("Zcash"), "Zcash");
+  assert.equal(handles.chainXHandle("ZEC"), "Zcash");
+  assert.equal(handles.chainXHandle("Ondo"), "Ondo");
   assert.equal(handles.chainXHandle("21Shares"), "21shares");
   assert.equal(handles.chainXHandle("VanEck"), "vaneck_us");
   assert.equal(handles.chainXHandle("Bitwise"), "Bitwise");
