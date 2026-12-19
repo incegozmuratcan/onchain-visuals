@@ -11,7 +11,6 @@ import { coinsharesFlowsStatus, latestCompletedWeek } from "../../scripts/etp/al
 import { loadDocs } from "../../scripts/etp/store.mjs";
 
 const EXPECTED_WIDTH = 1536 * 2;
-const EXPECTED_HEIGHT = 1134 * 2;
 const X_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 const SPEC = {
@@ -19,11 +18,13 @@ const SPEC = {
     slug: "eu-btc-eth-etp-weekly-flowboard",
     layout: "eu-btc-eth-etp-weekly",
     fileName: "eu-btc-eth-etp-weekly.png",
+    expectedHeight: 1134 * 2,
   },
   altcoin: {
     slug: "altcoin-etp-flowboard",
     layout: "altcoin-etp-weekly",
     fileName: "altcoin-etp-weekly.png",
+    expectedHeight: 1556 * 2,
   },
 } as const;
 
@@ -195,8 +196,8 @@ export async function publishEtpWeeklyCard(request: NextRequest, kind: Kind) {
   try {
     imageBuffer = decodePngDataUrl(body?.imageDataUrl);
     dims = pngDimensions(imageBuffer);
-    if (dims.width !== EXPECTED_WIDTH || dims.height !== EXPECTED_HEIGHT) {
-      throw new Error(`PNG dimensions were ${dims.width}x${dims.height}; expected ${EXPECTED_WIDTH}x${EXPECTED_HEIGHT}.`);
+    if (dims.width !== EXPECTED_WIDTH || dims.height !== spec.expectedHeight) {
+      throw new Error(`PNG dimensions were ${dims.width}x${dims.height}; expected ${EXPECTED_WIDTH}x${spec.expectedHeight}.`);
     }
     if (imageBuffer.length > X_IMAGE_MAX_BYTES) throw new Error(`PNG is ${imageBuffer.length} bytes; X's image limit is 5 MB.`);
   } catch (error) {

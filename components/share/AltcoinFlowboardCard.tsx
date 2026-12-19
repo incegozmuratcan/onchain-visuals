@@ -134,7 +134,7 @@ export function AltcoinFlowboardCard({
   updatedAt?: string | null;
   cardRef?: Ref<HTMLDivElement>;
 }) {
-  const height = 1182;
+  const height = 1216;
   const outflow = board.net < 0;
   const magnitude = Math.abs(board.inflows) + Math.abs(board.outflows);
   const green = magnitude > 0 ? (Math.abs(board.inflows) / magnitude) * 100 : 0;

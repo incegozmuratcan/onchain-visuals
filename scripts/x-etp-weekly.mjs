@@ -37,6 +37,7 @@ const SPECS = {
     window: { weekday: 6, startHour: 20, label: "EU BTC+ETH ETP weekly posts Saturday 20:00–23:30 Europe/Istanbul." },
     pngName: "eu-btc-eth-etp-weekly.png",
     requireAssets: true,
+    cardHeight: 1134,
   },
   altcoin: {
     slug: "altcoin-etp-flowboard",
@@ -49,6 +50,7 @@ const SPECS = {
     window: { weekday: 6, startHour: 16, label: "Altcoin ETP weekly posts Saturday 16:00–23:30 Europe/Istanbul." },
     pngName: "altcoin-etp-weekly.png",
     requireAssets: false,
+    cardHeight: 1556,
   },
 };
 
@@ -63,7 +65,7 @@ const base = `http://127.0.0.1:${port}`;
 const outDir = path.join(root, spec.outDir);
 const statePath = path.join(outDir, "posted-state.json");
 const cardWidth = 1536;
-const cardHeight = 1134;
+const cardHeight = spec.cardHeight;
 
 function livePostRequested() {
   const value = String(process.env.X_DRY_RUN ?? "true").trim().toLowerCase();
