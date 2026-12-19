@@ -421,12 +421,12 @@ test("weekly and monthly workflows, pages, and scripts are wired", async () => {
     assert.match(workflow, /posted-state\.json/);
     assert.match(workflow, /not enabled/);
   }
-  assert.match(weekly, /cron: "30 13 \* \* 1"/);
-  assert.match(weekly, /cron: "30 16 \* \* 1"/);
-  assert.match(weekly, /\*\/30 16-23 \* \* 1/);
-  assert.match(monthly, /cron: "30 13 1-5 \* \*"/);
-  assert.match(monthly, /cron: "30 16 1-5 \* \*"/);
-  assert.match(monthly, /\*\/30 16-23 1-5 \* \*/);
+  assert.match(weekly, /cron: "30 13 \* \* 2"/);
+  assert.match(weekly, /cron: "30 16 \* \* 2"/);
+  assert.match(weekly, /\*\/30 16-23 \* \* 2/);
+  assert.match(monthly, /cron: "30 13 2-5 \* \*"/);
+  assert.match(monthly, /cron: "30 16 2-5 \* \*"/);
+  assert.match(monthly, /\*\/30 16-23 2-5 \* \*/);
   assert.match(script, /X_DRY_RUN \?\? "true"/);
   assert.match(script, /assessChainRevenuePeriod/);
   assert.match(script, /decideChainRevenuePeriodShare/);

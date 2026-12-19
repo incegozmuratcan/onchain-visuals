@@ -50,7 +50,7 @@ const spec = {
     caption: (builders, snapshot) =>
       builders.buildChainRevenueWeeklyCaption(snapshot.metadata.periodStart, snapshot.metadata.periodEnd),
     role: "weekly",
-    weeklyWeekday: 1,
+    weeklyWeekday: 2,
     siblingState: "artifacts/x-chain-revenue-monthly/posted-state.json",
   },
   monthly: {
@@ -77,7 +77,7 @@ const spec = {
         })),
       }, mention),
     role: "monthly",
-    weeklyWeekday: 1,
+    weeklyWeekday: 2,
     siblingState: "artifacts/x-chain-revenue-weekly/posted-state.json",
   },
 }[kind];

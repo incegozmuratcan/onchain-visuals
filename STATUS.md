@@ -29,29 +29,31 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 - Altcoin ETP weekly: workflow `x-altcoin-etp-weekly.yml`, cron-job.org job 9086144, `*/30 16-23 * * 6`, Saturday 16:00–23:30 TR, every 30 min (4 hours before the BTC+ETH post). GitHub backup Saturday 16:30 and 17:30. Posts only when CoinShares flows can be computed; otherwise it logs the reason and exits without posting. Dry run unless dispatched with dry_run false.
 - ETF Monthly: `*/30 8-23 1-5 * *`, job 8869747. GitHub backup 08:30 and 11:30 TR on days 1–5.
 - Chain Revenue Daily: job 8880708 is disabled on cron-job.org and has no GitHub backup cron.
-- Chain Revenue Weekly: `*/30 16-23 * * 1`, job 8919886. Mondays 16:00–23:30 TR. GitHub backup 16:30 and 19:30 TR. The weekly no longer waits for the daily.
-- Chain Revenue Monthly: `*/30 16-23 1-5 * *`, job 8919887. Days 1–5, 16:00–23:30 TR. GitHub backup 16:30, 19:30, and 20:30 TR. On a Monday the server gate holds it until 4 hours after the weekly post. No cron-job.org schedule change.
-- Stablecoin supply weekly and monthly are live on cron-job.org. Weekly: job 8928991, `*/30 16-23 * * 2`, Tuesdays 16:00–23:30 TR, workflow `x-chain-stablecoin-supply-weekly.yml`. Monthly: job 8928992, `*/30 16-23 2-5 * *`, days 2–5, workflow `x-chain-stablecoin-supply-monthly.yml`. On a Tuesday the monthly gate waits 4 hours after the weekly post.
+- Stablecoin supply weekly: job 8928991, `*/30 16-23 * * 1`, Mondays 16:00–23:30 TR, workflow `x-chain-stablecoin-supply-weekly.yml`. GitHub backup 16:30 and 19:30 TR.
+- Stablecoin supply monthly: job 8928992, `*/30 16-23 1-5 * *`, days 1–5, 16:00–23:30 TR, workflow `x-chain-stablecoin-supply-monthly.yml`. GitHub backup 16:30, 19:30, and 20:30 TR. On a Monday the monthly gate waits 4 hours after the weekly post.
+- Chain Revenue Weekly: job 8919886, `*/30 16-23 * * 2`, Tuesdays 16:00–23:30 TR. GitHub backup 16:30 and 19:30 TR. The weekly no longer waits for the daily.
+- Chain Revenue Monthly: job 8919887, `*/30 16-23 2-5 * *`, days 2–5, 16:00–23:30 TR. GitHub backup 16:30, 19:30, and 20:30 TR. On a Tuesday the server gate holds it until 4 hours after the weekly post.
+- Protocol Revenue weekly: job 9118846, `*/30 16-23 * * 3`, Wednesdays 16:00–23:30 TR, workflow `x-protocol-revenue-weekly.yml`. Monthly: job 9118847, `*/30 16-23 3-6 * *`, days 3–6, 16:00–23:30 TR, workflow `x-protocol-revenue-monthly.yml`. Both dispatch only.
+- Yearly cards are dispatch only. ETF yearly: job 9118848, `x-btc-eth-etf-yearly.yml`, `*/30 12-23 1-5 1 *`, Jan 1–5, 12:00–23:30 TR. Stablecoin supply yearly: job 9118849, `x-chain-stablecoin-supply-yearly.yml`, `*/30 20-23 1-5 1 *`, Jan 1–5, 20:00–23:30 TR. Chain Revenue yearly: job 9118850, `x-chain-revenue-yearly.yml`, `*/30 20-23 2-6 1 *`, Jan 2–6, 20:00–23:30 TR. Protocol Revenue yearly: job 9118851, `x-protocol-revenue-yearly.yml`, `*/30 20-23 3-7 1 *`, Jan 3–7, 20:00–23:30 TR.
 - European ETP recorder (no X post): cron-job.org jobs 9033888 'ETP snapshot weekday' (Mon–Fri 07:00, 11:00, 19:00, 23:00 TR) and 9033889 'ETP snapshot saturday' (Sat 07:00, 11:00 TR). GitHub's own schedule did not fire on 2026-12-08.
 - GitHub backup crons follow repo var `X_DRY_RUN` (unset, or anything other than `false` / `0` / `off`, is a dry run). Owner reports `X_DRY_RUN=false`.
 
 ## Son yapılanlar
 
-- 2026-12-19: Protocol Revenue 7D/1M/1Y, Chain Revenue 1Y, Stablecoin Supply 1Y, and US BTC+ETH ETF 1Y share cards are in the repo. Workflows are `workflow_dispatch` only and stay dry-run until cron-job.org is set after review. Missing Top 15 logos can register in Logo Manager without changing approved or rejected rows.
+- 2026-12-19: cron-job.org now runs the live X cards on the finalized Europe/Istanbul schedule. Stablecoin supply weekly is Mondays and monthly is days 1–5; Chain Revenue weekly is Tuesdays and monthly is days 2–5. Protocol Revenue weekly is Wednesdays, monthly is days 3–6, and the four yearly cards run in January. GitHub backup crons for the four existing weekly and monthly jobs match those days. The six new workflows stay `workflow_dispatch` only.
+- 2026-12-19: Protocol Revenue 7D/1M/1Y, Chain Revenue 1Y, Stablecoin Supply 1Y, and US BTC+ETH ETF 1Y share cards are in the repo. Missing Top 15 logos can register in Logo Manager without changing approved or rejected rows.
 - 2026-12-19: Paylaşım kartı footer'ı, iç panellerin altı ile beyaz kartın alt kenarı arasında dikey ortalandı (günlük 46/46 px, haftalık ve EU ETP 27/27 px). Kart ve panel ölçüleri aynı kaldı.
 - 2026-12-19: Altcoin ETP weekly hero totals, inflow/outflow counts, and Prior week sum every tracked single-altcoin ETP with a non-zero weekly flow. The table still shows the top 10 by absolute flow.
 - 2026-12-19: Altcoin ETP captions can tag Uniswap (@Uniswap), Zcash (@Zcash), and Ondo (@Ondo).
 - 2026-12-19: Altcoin ETP card height is 1216 (capture 1556) so the 10-row panel clears the ISSUERS / Updated footer, and the weekly capture checks that height per card.
 - 2026-12-17: ETF daily posts only the latest ready session and records older pending days as skipped. An override or the 21Shares TBIT share-count fallback recomputes that day's total. Blank TBIT uses (share change × NAV) from data/tbit-shares.json when the issuer page dates that session; a Farside value or a manual override wins.
-- 2026-12-16: ARKB is now TBIT (21Shares) on BTC ETF cards. Farside headers ARKB and TBIT both map to that fund. Overrides: BTC 2026-12-14 = -4.2, 2026-12-15 = 0.0. Already posted days stay posted.
-- 2026-12-15: EU BTC+ETH ETP Weekly Flowboard (`/onchain/eu-btc-eth-etp-weekly-flowboard`). Monday flow is prior Friday × NAV when that snapshot exists. CoinShares joins that card only when every Mon–Fri BTC/ETH flow can be computed; otherwise the three issuers stay, with no note. Altcoin still will not post unless CoinShares flows can be computed. X workflows stay dry-run unless dispatched with dry_run false. ETF weekly starts Sunday 16:00 TR.
-- 2026-12-14: Altcoin ETP Flowboard sitede (`/onchain/altcoin-etp-flowboard`). Önceki hafta aynı ihraççı kapsamı yoksa "—". CoinShares notu yok. Filigran panellerin üstünde. X akışı bu turda eklendi, canlı değil.
+
 ## Sıradakiler
 
-- Protocol Revenue, Chain Revenue 1Y, Stablecoin Supply 1Y, and US ETF 1Y cards are not live. After review, clone cron-job.org jobs and keep GitHub workflows dispatch-only.
 - Site hazır olunca kilidi aç: `lib/siteLock.ts` içinde `SITE_LOCKED = false`.
 - X bio and banner for @OnchainVis. The banner tagline is cut on mobile, and the title font should match the cards' bold sans-serif (Inter, weight 900).
 - Fix the Farside 403, DefiLlama `/cexs`, and derivatives 402 sources.
+
 ## Known issues
 
 - Chain Revenue gate: a missing previous-day top-10 chain blocks only when that chain had revenue on all 3 prior days. The 20:00 Europe/Istanbul waiver is that day's own run day (the UTC date plus one day), so older days in a weekly or monthly check are waived any time. Before 20:00 TR on the next day, the daily still blocks for a stable missing chain. A missing tron, ethereum, or solana still blocks. A day under 95% of the median count still passes when every chain that reported on the prior 3 days and is missing that day is outside the previous top 10. Those chains are left out, not estimated. A missing top-10 chain still fails the count check.

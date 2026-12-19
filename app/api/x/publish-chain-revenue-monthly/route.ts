@@ -6,7 +6,7 @@ import { createChainMention } from "@/lib/share/chain-x-handles";
 import { oauth1AuthorizationHeader, type OAuth1Credentials } from "@/lib/x/oauth1";
 import { openLiveXPost } from "@/lib/x/postLedger";
 import { XPublishError, fetchX, settleLivePostFailure } from "@/lib/x/publishFailure";
-import { ISTANBUL_MONDAY } from "@/lib/onchain/sameDaySpacing";
+import { ISTANBUL_TUESDAY } from "@/lib/onchain/sameDaySpacing";
 import { siblingSpacingBlock } from "@/lib/x/siblingPostSpacing";
 
 export const dynamic = "force-dynamic";
@@ -244,7 +244,7 @@ export async function POST(request: NextRequest) {
 
   const spacing = await siblingSpacingBlock({
     role: "monthly",
-    weeklyPostWeekday: ISTANBUL_MONDAY,
+    weeklyPostWeekday: ISTANBUL_TUESDAY,
     siblingStatePath: "artifacts/x-chain-revenue-weekly/posted-state.json",
   });
   if (!spacing.proceed) return jsonError(409, "sibling_spacing", spacing.message);

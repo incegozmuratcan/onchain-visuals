@@ -11,17 +11,17 @@ name: X Stablecoin supply weekly
 #   inputs: { "dry_run": false }
 #
 # Intended cron-job.org schedule (Europe/Istanbul, UTC+3, no DST):
-#   */30 16-23 * * 2
-#   Tuesdays every 30 minutes from 16:00 through 23:30.
-# GitHub backup below is 16:30 and 19:30 Istanbul on Tuesdays.
+#   */30 16-23 * * 1
+#   Mondays every 30 minutes from 16:00 through 23:30.
+# GitHub backup below is 16:30 and 19:30 Istanbul on Mondays.
 # A week already shared is skipped via this job's posted-state.json.
-# On a Tuesday that is also the 2nd, this weekly card posts first. The
+# On a Monday that is also the 1st, this weekly card posts first. The
 # monthly card waits until this post is 4 hours old.
 
 on:
   schedule:
-    - cron: "30 13 * * 2"
-    - cron: "30 16 * * 2"
+    - cron: "30 13 * * 1"
+    - cron: "30 16 * * 1"
   workflow_dispatch:
     inputs:
       dry_run:
