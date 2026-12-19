@@ -37,6 +37,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
+- 2026-12-19: Paylaşım kartı footer'ı, iç panellerin altı ile beyaz kartın alt kenarı arasında dikey ortalandı (günlük 46/46 px, haftalık ve EU ETP 27/27 px). Kart ve panel ölçüleri aynı kaldı.
 - 2026-12-19: Altcoin ETP weekly hero totals, inflow/outflow counts, and Prior week sum every tracked single-altcoin ETP with a non-zero weekly flow. The table still shows the top 10 by absolute flow.
 - 2026-12-19: Altcoin ETP captions can tag Uniswap (@Uniswap), Zcash (@Zcash), and Ondo (@Ondo).
 - 2026-12-19: Altcoin ETP card height is 1216 (capture 1556) so the 10-row panel clears the ISSUERS / Updated footer, and the weekly capture checks that height per card.

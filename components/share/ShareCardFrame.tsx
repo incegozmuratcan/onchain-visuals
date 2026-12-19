@@ -70,7 +70,7 @@ export function ShareCardFrame({
       role="region"
       aria-label={title}
       className={`relative flex h-full w-full flex-col overflow-hidden rounded-[28px] bg-white px-5 pb-8 pt-8 antialiased lg:px-12 ${
-        weekly ? "lg:pb-8 lg:pt-11" : "lg:pb-[52px] lg:pt-[60px]"
+        weekly ? "lg:pb-[27px] lg:pt-11" : "lg:pb-[46px] lg:pt-[60px]"
       }`}
       style={{
         boxShadow: "0 8px 30px rgba(0,0,0,.08)",
@@ -126,7 +126,7 @@ export function ShareCardFrame({
 
       <div
         className={`mt-6 flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 ${
-          weekly ? "lg:mt-[22px]" : "lg:mt-10"
+          weekly ? "lg:mt-[27px]" : "lg:mt-[46px]"
         }`}
       >
         {footerLeft ?? (
