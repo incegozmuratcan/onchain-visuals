@@ -179,7 +179,7 @@ export function stablecoinRankChange(slug: string, rank: number, priorTop: strin
   return { kind: "down", places: rank - priorRank };
 }
 
-function rankedAt(chains: StablecoinChainSeries[], day: string) {
+export function rankedAt(chains: StablecoinChainSeries[], day: string) {
   return chains
     .map((chain) => ({ chain, value: chain.points[day] || 0 }))
     .filter((row) => row.value > 0)

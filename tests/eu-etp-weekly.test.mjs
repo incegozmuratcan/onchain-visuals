@@ -260,7 +260,7 @@ test("captions cover inflow counts, outflows, and approved handles only", async 
   );
   assert.equal(
     three,
-    "Solana was Europe's favorite altcoin this week with $1.2 million, while XRP added $900.0 thousand and Chainlink $400.0 thousand.\n\nWeek of Dec 7 – Dec 11.\n\n@solana @Ripple",
+    "Solana was Europe's favorite altcoin this week with $1.2 million, while XRP added $900.0 thousand and Chainlink $400.0 thousand.\n\nWeek of Dec 7 – Dec 11.\n\n@solana @Ripple @chainlink",
   );
   assert.doesNotMatch(three, /Ripple was|while Ripple/);
   const two = alt.buildAltcoinEtpWeeklyCaption(

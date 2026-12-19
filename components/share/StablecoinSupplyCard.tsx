@@ -288,7 +288,9 @@ export function StablecoinSupplyCard({
                   <span
                     data-chain-pct={row.formattedPercent}
                     className="whitespace-nowrap text-right text-[32px] font-extrabold leading-none tabular-nums tracking-[-0.03em]"
-                    style={{ color: up ? GREEN : down ? RED : "#6b7079" }}
+                    style={{
+                      color: row.formattedPercent === "—" ? "#64748b" : up ? GREEN : down ? RED : "#6b7079",
+                    }}
                   >
                     {row.formattedPercent}
                   </span>
