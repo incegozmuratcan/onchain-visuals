@@ -459,19 +459,19 @@ function topBoard(flows, aums) {
       aum: aums.sums.get(id) ?? null,
     }))
     .filter((row) => row.hasFlow && row.flow !== 0)
-    .sort((a, b) => Math.abs(b.flow) - Math.abs(a.flow) || a.name.localeCompare(b.name))
-    .slice(0, 10);
-  const maxAbs = Math.max(...ranked.map((row) => Math.abs(row.flow)), 0);
+    .sort((a, b) => Math.abs(b.flow) - Math.abs(a.flow) || a.name.localeCompare(b.name));
   let inflows = 0;
   let outflows = 0;
   for (const row of ranked) {
     if (row.flow > 0) inflows += row.flow;
     else outflows += row.flow;
   }
-  const topIn = ranked.filter((row) => row.flow > 0).sort((a, b) => b.flow - a.flow)[0]?.id || null;
-  const topOut = ranked.filter((row) => row.flow < 0).sort((a, b) => a.flow - b.flow)[0]?.id || null;
+  const displayed = ranked.slice(0, 10);
+  const maxAbs = Math.max(...displayed.map((row) => Math.abs(row.flow)), 0);
+  const topIn = displayed.filter((row) => row.flow > 0).sort((a, b) => b.flow - a.flow)[0]?.id || null;
+  const topOut = displayed.filter((row) => row.flow < 0).sort((a, b) => a.flow - b.flow)[0]?.id || null;
   return {
-    rows: ranked.map((row) => ({
+    rows: displayed.map((row) => ({
       ...row,
       bar: maxAbs > 0 ? Math.sqrt(Math.abs(row.flow) / maxAbs) : 0,
       topIn: row.id === topIn,

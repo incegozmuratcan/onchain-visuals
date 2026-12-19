@@ -130,9 +130,13 @@ test("a prior week with the same issuers is shown, and a new issuer makes it a d
 test("Dec 7–11 counts Monday against the prior Friday and matches the saved totals", async () => {
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/etp");
   const board = await buildAltcoinBoardFromDir(dir, { now: new Date("2026-12-14T12:00:00Z") });
-  assert.equal(board.formattedNet, "+$1.10M");
-  assert.equal(board.formattedIn, "+$3.66M");
-  assert.equal(board.formattedOut, "−$2.56M");
+  assert.equal(board.formattedNet, "+$1.22M");
+  assert.equal(board.formattedIn, "+$3.93M");
+  assert.equal(board.formattedOut, "−$2.70M");
+  assert.equal(board.inflowCount, 11);
+  assert.equal(board.outflowCount, 3);
+  assert.equal(board.rows.length, 10);
+  assert.equal(board.totalOutflow, board.outflows);
   assert.deepEqual(
     board.rows.map((row) => [row.name, row.formattedFlow]),
     [
@@ -148,7 +152,72 @@ test("Dec 7–11 counts Monday against the prior Friday and matches the saved to
       ["Sui", "+$0.17M"],
     ],
   );
+  assert.equal(board.rows.find((row) => row.topIn)?.name, "Solana");
+  assert.equal(board.rows.find((row) => row.topOut)?.name, "Polygon");
   assert.equal(board.prior.formattedValue, "—");
+});
+
+test("hero totals, counts, and prior week include altcoins beyond the top 10 rows", () => {
+  const assets = [
+    ["AXRP", "21shares XRP ETP", 12, 2],
+    ["ASOL", "21shares Solana Staking ETP", 11, 2],
+    ["APOL", "21shares Polygon ETP", 10, 2],
+    ["AHYP", "21shares Hyperliquid Staking ETP", 9, 2],
+    ["AALG", "21shares Algorand ETP", 8, 2],
+    ["ADOT", "21shares Polkadot ETP", 7, 2],
+    ["ADGE", "21shares Dogecoin ETP", -6, 2],
+    ["ANEA", "21shares NEAR ETP", -5, 2],
+    ["ATAO", "21shares Bittensor ETP", 4, 2],
+    ["AARB", "21shares Arbitrum ETP", 3, 2],
+    ["AHBA", "21shares Hedera ETP", 2, 2],
+    ["AADA", "21shares Cardano ETP", -1, 2],
+  ];
+  const priorWeek = ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"];
+  const week = ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"];
+  const days = {};
+  for (const date of [...priorWeek, ...week]) {
+    days[date] = assets.map(([ticker, name, currentDelta, priorDelta]) => {
+      const priorUnits = date >= "2026-12-01" ? 100 + priorDelta : 100;
+      const units =
+        date >= "2026-12-08" ? 100 + priorDelta + currentDelta : date >= "2026-12-07" ? 100 + priorDelta : priorUnits;
+      return fund({ ticker, name, units_outstanding: units, nav_per_share: 10, aum: 1_000 });
+    });
+  }
+  const board = buildAltcoinBoard(docsFrom(days), { now: new Date("2026-12-14T12:00:00Z") });
+  assert.equal(board.rows.length, 10);
+  assert.deepEqual(
+    board.rows.map((row) => row.name),
+    ["Ripple", "Solana", "Polygon", "Hyperliquid", "Algorand", "Polkadot", "Dogecoin", "NEAR", "Bittensor", "Arbitrum"],
+  );
+  assert.equal(board.rows.some((row) => row.name === "Hedera" || row.name === "Cardano"), false);
+  assert.equal(board.inflows, 660);
+  assert.equal(board.outflows, -120);
+  assert.equal(board.net, 540);
+  assert.equal(board.inflowCount, 9);
+  assert.equal(board.outflowCount, 3);
+  assert.equal(board.totalOutflow, -120);
+  assert.equal(board.rows.find((row) => row.topIn)?.name, "Ripple");
+  assert.equal(board.rows.find((row) => row.topOut)?.name, "Dogecoin");
+  assert.equal(board.prior.value, 240);
+  assert.equal(board.prior.formattedValue, "+$0.00M");
+});
+
+test("Dec 14–18 hero totals include every altcoin with a non-zero weekly flow", async () => {
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/etp");
+  const board = await buildAltcoinBoardFromDir(dir, { now: new Date("2026-12-19T12:00:00Z") });
+  assert.equal(board.periodLabel, "DEC 14–18");
+  assert.equal(board.formattedNet, "−$2.46M");
+  assert.equal(board.formattedIn, "+$1.97M");
+  assert.equal(board.formattedOut, "−$4.43M");
+  assert.equal(board.inflowCount, 16);
+  assert.equal(board.outflowCount, 9);
+  assert.equal(board.rows.length, 10);
+  assert.equal(board.totalOutflow, board.outflows);
+  assert.equal(board.prior.formattedValue, "—");
+  assert.deepEqual(
+    board.rows.map((row) => row.name),
+    ["NEAR", "Uniswap", "Hyperliquid", "Zcash", "Algorand", "Ripple", "Cardano", "Ondo", "Solana", "Bittensor"],
+  );
 });
 
 test("a missing weekday snapshot blocks the card", () => {
