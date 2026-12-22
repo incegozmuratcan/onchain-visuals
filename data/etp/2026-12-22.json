@@ -829,6 +829,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "STRC",
+      "name": "21shares Strategy Yield ETP",
+      "isin": "CH1528107811",
+      "currency": "USD",
+      "nav_per_share": 21.581,
+      "units_outstanding": 295000,
+      "aum": 6366395.78,
+      "nav_date": "2026-12-22",
+      "units_date": "2026-12-22",
+      "fetched_at": "2026-12-22T23:59:07.402Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "SYRUP",
       "name": "21shares Maple Finance ETP",
       "isin": "CH1495416989",
