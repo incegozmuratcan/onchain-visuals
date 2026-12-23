@@ -31,6 +31,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "AAVE",
+      "name": "21shares Aave ETP",
+      "isin": "CH1135202120",
+      "currency": "USD",
+      "nav_per_share": 10.346,
+      "units_outstanding": 470000,
+      "aum": 4862784.86618907,
+      "nav_date": "2026-12-23",
+      "units_date": "2026-12-23",
+      "fetched_at": "2026-12-23T21:01:48.626Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "ABBA",
       "name": "21shares Bitcoin Ethereum Core ETP",
       "isin": "CH0496484640",
@@ -421,6 +435,34 @@
       "nav_date": "2026-12-23",
       "units_date": "2026-12-23",
       "fetched_at": "2026-12-23T20:01:12.116Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "CHAT",
+      "name": "21shares OpenAI Synthetic ETP",
+      "isin": "CH1637988614",
+      "currency": "USD",
+      "nav_per_share": 11.087,
+      "units_outstanding": 5000,
+      "aum": 55435.07186349,
+      "nav_date": "2026-12-23",
+      "units_date": "2026-12-23",
+      "fetched_at": "2026-12-23T21:01:48.626Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "CLAU",
+      "name": "21shares Anthropic Synthetic ETP",
+      "isin": "CH1606386675",
+      "currency": "USD",
+      "nav_per_share": 9.625,
+      "units_outstanding": 45000,
+      "aum": 433112.05355954,
+      "nav_date": "2026-12-23",
+      "units_date": "2026-12-23",
+      "fetched_at": "2026-12-23T21:01:48.626Z",
       "flags": []
     },
     {
