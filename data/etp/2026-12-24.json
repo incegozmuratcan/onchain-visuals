@@ -7,12 +7,12 @@
       "name": "Bitwise Aptos Staking ETP",
       "isin": "DE000A4AJWU3",
       "currency": "USD",
-      "nav_per_share": 0.35,
+      "nav_per_share": 0.38,
       "units_outstanding": 5132315,
-      "aum": 1812297.22,
+      "aum": 1938343.46,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -21,12 +21,12 @@
       "name": "Bitwise Hyperliquid Staking ETP",
       "isin": "DE000A4ARTJ5",
       "currency": "USD",
-      "nav_per_share": 33.02,
-      "units_outstanding": 81169,
-      "aum": 2680320.3,
+      "nav_per_share": 34.6,
+      "units_outstanding": 76169,
+      "aum": 2635558.13,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -35,12 +35,12 @@
       "name": "Bitwise Lighter Staking ETP",
       "isin": "DE000A4AV9T5",
       "currency": "USD",
-      "nav_per_share": 11.22,
+      "nav_per_share": 12.29,
       "units_outstanding": 380584,
-      "aum": 4271977.43,
+      "aum": 4676218.87,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -49,12 +49,12 @@
       "name": "Bitwise Solana Staking ETP",
       "isin": "DE000A4A59D2",
       "currency": "USD",
-      "nav_per_share": 3.12,
+      "nav_per_share": 3.3,
       "units_outstanding": 1758100,
-      "aum": 5488863.2,
+      "aum": 5796055.89,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -63,12 +63,12 @@
       "name": "Bitwise Core Bitcoin ETP",
       "isin": "DE000A4AER62",
       "currency": "USD",
-      "nav_per_share": 4.62,
+      "nav_per_share": 4.92,
       "units_outstanding": 31714797,
-      "aum": 146597285.29,
+      "aum": 155913735.61,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -77,12 +77,12 @@
       "name": "Bitwise Physical Bitcoin ETP",
       "isin": "DE000A27Z304",
       "currency": "USD",
-      "nav_per_share": 40.87,
-      "units_outstanding": 12293832,
-      "aum": 502474315.63,
+      "nav_per_share": 43.39,
+      "units_outstanding": 12287332,
+      "aum": 533086384.84,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -91,12 +91,12 @@
       "name": "Bitwise Diaman Bitcoin & Gold ETP",
       "isin": "DE000A4AKW34",
       "currency": "USD",
-      "nav_per_share": 8.84,
+      "nav_per_share": 9.18,
       "units_outstanding": 496264,
-      "aum": 4388942.99,
+      "aum": 4553984.39,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -105,12 +105,12 @@
       "name": "Bitwise Canton ETP",
       "isin": "DE000A4ARTH9",
       "currency": "USD",
-      "nav_per_share": 7.85,
+      "nav_per_share": 8.25,
       "units_outstanding": 30000,
-      "aum": 235350.23,
+      "aum": 247389.21,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -119,12 +119,12 @@
       "name": "Bitwise MSCI Digital Assets Select 20 ETP",
       "isin": "DE000A3G3ZL3",
       "currency": "USD",
-      "nav_per_share": 56.95,
+      "nav_per_share": 60.54,
       "units_outstanding": 232156,
-      "aum": 13220745.36,
+      "aum": 14055306.46,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -133,12 +133,12 @@
       "name": "Bitwise Physical Litecoin ETP",
       "isin": "DE000A3GN5J9",
       "currency": "USD",
-      "nav_per_share": 3.71,
+      "nav_per_share": 3.76,
       "units_outstanding": 981210,
-      "aum": 3643601.04,
+      "aum": 3690984.15,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -147,12 +147,12 @@
       "name": "Bitwise Physical Solana ETP",
       "isin": "DE000A3GVKZ1",
       "currency": "USD",
-      "nav_per_share": 5.3,
+      "nav_per_share": 5.57,
       "units_outstanding": 1652654,
-      "aum": 8754982.34,
+      "aum": 9198730.66,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -161,12 +161,12 @@
       "name": "Bitwise Ethereum Staking ETP",
       "isin": "DE000A3G90G9",
       "currency": "USD",
-      "nav_per_share": 3.1,
+      "nav_per_share": 3.28,
       "units_outstanding": 5713024,
-      "aum": 17690961.6,
+      "aum": 18755887.33,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -175,12 +175,12 @@
       "name": "Bitwise Physical XRP ETP",
       "isin": "DE000A3GYNB0",
       "currency": "USD",
-      "nav_per_share": 10.41,
+      "nav_per_share": 11.17,
       "units_outstanding": 8429288,
-      "aum": 87764230.03,
+      "aum": 94137301.52,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -189,12 +189,12 @@
       "name": "Bitwise NEAR Staking ETP",
       "isin": "DE000A4A5GV2",
       "currency": "USD",
-      "nav_per_share": 11.1,
+      "nav_per_share": 11.77,
       "units_outstanding": 2438552,
-      "aum": 27068969.32,
+      "aum": 28710724.04,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -217,12 +217,12 @@
       "name": "Bitwise Celestia Staking ETP",
       "isin": "DE000A4APRP0",
       "currency": "USD",
-      "nav_per_share": 1.66,
+      "nav_per_share": 1.78,
       "units_outstanding": 1469236,
-      "aum": 2443681.2,
+      "aum": 2621703.31,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     },
     {
@@ -231,12 +231,440 @@
       "name": "Bitwise Physical Ethereum ETP",
       "isin": "DE000A3GMKD7",
       "currency": "USD",
-      "nav_per_share": 13.74,
-      "units_outstanding": 4201498,
-      "aum": 57721757.96,
+      "nav_per_share": 14.46,
+      "units_outstanding": 4187998,
+      "aum": 60569005.13,
       "nav_date": "2026-12-24",
       "units_date": "2026-12-24",
-      "fetched_at": "2026-12-24T04:01:11.400Z",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": []
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "BITC",
+      "name": "CoinShares Bitcoin ETP",
+      "isin": "GB00BLD4ZL17",
+      "currency": "USD",
+      "nav_per_share": 47.49,
+      "units_outstanding": 24566815.624341965,
+      "aum": 1166678074,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CBNB",
+      "name": "CoinShares BNB Staking ETP",
+      "isin": "GB00BVLNRK36",
+      "currency": "USD",
+      "nav_per_share": 2.34,
+      "units_outstanding": 373464.9572649573,
+      "aum": 873908,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CCHA",
+      "name": "CoinShares Chainlink ETP",
+      "isin": "GB00BMWB4910",
+      "currency": "USD",
+      "nav_per_share": 0.75,
+      "units_outstanding": 15288032,
+      "aum": 11466024,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CDOT",
+      "name": "CoinShares Polkadot Staking ETP",
+      "isin": "GB00BNRRFW10",
+      "currency": "USD",
+      "nav_per_share": 0.71,
+      "units_outstanding": 3749952.1126760566,
+      "aum": 2662466,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CFTN",
+      "name": "CoinShares Finanzen.net Top 10 Crypto ETP",
+      "isin": "GB00BMY36D37",
+      "currency": "USD",
+      "nav_per_share": 7.49,
+      "units_outstanding": null,
+      "aum": 12539536,
+      "nav_date": "2026-12-24",
+      "units_date": null,
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CGRM",
+      "name": "CoinShares Gram Staking ETP",
+      "isin": "GB00BVBM1L91",
+      "currency": "USD",
+      "nav_per_share": 0.4,
+      "units_outstanding": 2011937.5,
+      "aum": 804775,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CIWP",
+      "name": "CoinShares Uniswap ETP",
+      "isin": "GB00BNRRG624",
+      "currency": "USD",
+      "nav_per_share": 0.42,
+      "units_outstanding": 8880788.095238095,
+      "aum": 3729931,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "COINETH",
+      "name": "XBT Provider Ether Tracker One - SEK",
+      "isin": "SE0010296574",
+      "currency": "USD",
+      "nav_per_share": 12.1,
+      "units_outstanding": null,
+      "aum": 116806085,
+      "nav_date": "2026-12-24",
+      "units_date": null,
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "COINETHE",
+      "name": "XBT Provider Ether Tracker Euro - EUR",
+      "isin": "SE0010296582",
+      "currency": "USD",
+      "nav_per_share": 119.95,
+      "units_outstanding": null,
+      "aum": 183407903,
+      "nav_date": "2026-12-24",
+      "units_date": null,
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "COINXBE",
+      "name": "XBT Provider Bitcoin Tracker Euro - EUR",
+      "isin": "SE0007525332",
+      "currency": "USD",
+      "nav_per_share": 2034.48,
+      "units_outstanding": null,
+      "aum": 415034138,
+      "nav_date": "2026-12-24",
+      "units_date": null,
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "COINXBT",
+      "name": "XBT Provider Bitcoin Tracker One - SEK",
+      "isin": "SE0007126024",
+      "currency": "USD",
+      "nav_per_share": 204.58,
+      "units_outstanding": null,
+      "aum": 406303017,
+      "nav_date": "2026-12-24",
+      "units_date": null,
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "COMS",
+      "name": "CoinShares Cosmos Staking ETP",
+      "isin": "GB00BNRRF980",
+      "currency": "USD",
+      "nav_per_share": 0.6,
+      "units_outstanding": 1991765,
+      "aum": 1195059,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CPOL",
+      "name": "CoinShares Polygon Staking ETP",
+      "isin": "GB00BNRRB013",
+      "currency": "USD",
+      "nav_per_share": 0.66,
+      "units_outstanding": 3744318.1818181816,
+      "aum": 2471250,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CSDA",
+      "name": "CoinShares Cardano Staking ETP",
+      "isin": "GB00BNRRF659",
+      "currency": "USD",
+      "nav_per_share": 0.15,
+      "units_outstanding": 59845253.333333336,
+      "aum": 8976788,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CSEI",
+      "name": "CoinShares Sei Staking ETP",
+      "isin": "GB00BSLNZT73",
+      "currency": "USD",
+      "nav_per_share": 0.32,
+      "units_outstanding": 2315725,
+      "aum": 741032,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CSSC",
+      "name": "CoinShares Physical Smart Contract Platform ETP",
+      "isin": "JE00BPRDNM93",
+      "currency": "USD",
+      "nav_per_share": 11.85,
+      "units_outstanding": null,
+      "aum": 1442623,
+      "nav_date": "2026-12-24",
+      "units_date": null,
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "CTEN",
+      "name": "CoinShares Physical Top10 Crypto Market ETP",
+      "isin": "JE00BPRDNL86",
+      "currency": "USD",
+      "nav_per_share": 16.37,
+      "units_outstanding": null,
+      "aum": 7582770,
+      "nav_date": "2026-12-24",
+      "units_date": null,
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "ETHE",
+      "name": "CoinShares Ethereum Staking ETP",
+      "isin": "GB00BLD4ZM24",
+      "currency": "USD",
+      "nav_per_share": 48.25,
+      "units_outstanding": 5541547.088082901,
+      "aum": 267379647,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "LIQD",
+      "name": "CoinShares Hyperliquid Staking ETP",
+      "isin": "GB00BVBJQ593",
+      "currency": "USD",
+      "nav_per_share": 4.52,
+      "units_outstanding": 6961376.106194691,
+      "aum": 31465420,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "LITE",
+      "name": "CoinShares Litecoin ETP",
+      "isin": "GB00BLD4ZP54",
+      "currency": "USD",
+      "nav_per_share": 7.76,
+      "units_outstanding": 736763.6597938144,
+      "aum": 5717286,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "RAND",
+      "name": "CoinShares Algorand Staking ETP",
+      "isin": "GB00BNRRF105",
+      "currency": "USD",
+      "nav_per_share": 1.22,
+      "units_outstanding": 7969520.491803279,
+      "aum": 9722815,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "SLNC",
+      "name": "CoinShares Solana Staking ETP",
+      "isin": "GB00BNRRFY34",
+      "currency": "USD",
+      "nav_per_share": 7.08,
+      "units_outstanding": 24909636.440677967,
+      "aum": 176360226,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "XRPL",
+      "name": "CoinShares XRP ETP",
+      "isin": "GB00BLD4ZN31",
+      "currency": "USD",
+      "nav_per_share": 29.98,
+      "units_outstanding": 3266684.723148766,
+      "aum": 97935208,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "XTZS",
+      "name": "CoinShares Tezos Staking ETP",
+      "isin": "GB00BMWB4803",
+      "currency": "USD",
+      "nav_per_share": 1.21,
+      "units_outstanding": 3820696.6942148763,
+      "aum": 4623043,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "coinshares",
+      "ticker": "ZCSH",
+      "name": "CoinShares Zcash ETP",
+      "isin": "GB00BNRRG954",
+      "currency": "USD",
+      "nav_per_share": 4.62,
+      "units_outstanding": 10993.939393939394,
+      "aum": 50792,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": [
+        "new_fund"
+      ]
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VETH",
+      "name": "VanEck Ethereum ETN",
+      "isin": "DE000A3GPSP7",
+      "currency": "USD",
+      "nav_per_share": 9.4268,
+      "units_outstanding": 11877000,
+      "aum": 111962103.6,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VSOL",
+      "name": "VanEck Solana ETN",
+      "isin": "DE000A3GSUD3",
+      "currency": "USD",
+      "nav_per_share": 3.4331,
+      "units_outstanding": 11147000,
+      "aum": 38268765.7,
+      "nav_date": "2026-12-24",
+      "units_date": "2026-12-24",
+      "fetched_at": "2026-12-24T20:01:08.625Z",
       "flags": []
     }
   ]
