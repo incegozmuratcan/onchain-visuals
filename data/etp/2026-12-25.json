@@ -250,10 +250,11 @@
       "aum": 1165027719,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "BTC"
     },
     {
       "issuer": "coinshares",
@@ -266,10 +267,11 @@
       "aum": 868236,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "BNB"
     },
     {
       "issuer": "coinshares",
@@ -282,10 +284,11 @@
       "aum": 11205448,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "LINK"
     },
     {
       "issuer": "coinshares",
@@ -298,10 +301,11 @@
       "aum": 2613298,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "DOT"
     },
     {
       "issuer": "coinshares",
@@ -330,10 +334,11 @@
       "aum": 802760,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "GRAM"
     },
     {
       "issuer": "coinshares",
@@ -346,10 +351,11 @@
       "aum": 3686391,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "UNI"
     },
     {
       "issuer": "coinshares",
@@ -362,10 +368,11 @@
       "aum": 115974458,
       "nav_date": "2026-12-25",
       "units_date": null,
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ETH"
     },
     {
       "issuer": "coinshares",
@@ -378,10 +385,11 @@
       "aum": 182090227,
       "nav_date": "2026-12-25",
       "units_date": null,
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ETH"
     },
     {
       "issuer": "coinshares",
@@ -394,10 +402,11 @@
       "aum": 411893580,
       "nav_date": "2026-12-25",
       "units_date": null,
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "BTC"
     },
     {
       "issuer": "coinshares",
@@ -410,10 +419,11 @@
       "aum": 403245591,
       "nav_date": "2026-12-25",
       "units_date": null,
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "BTC"
     },
     {
       "issuer": "coinshares",
@@ -426,10 +436,11 @@
       "aum": 1178001,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ATM"
     },
     {
       "issuer": "coinshares",
@@ -442,10 +453,11 @@
       "aum": 2433219,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "POL"
     },
     {
       "issuer": "coinshares",
@@ -458,10 +470,11 @@
       "aum": 8757256,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ADA"
     },
     {
       "issuer": "coinshares",
@@ -474,10 +487,11 @@
       "aum": 724767,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "SEI"
     },
     {
       "issuer": "coinshares",
@@ -490,10 +504,11 @@
       "aum": 1428525,
       "nav_date": "2026-12-25",
       "units_date": null,
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ADA;AVAX;DOT;ETH;LINK;NEAR;POL;SOL;TRX;XLM"
     },
     {
       "issuer": "coinshares",
@@ -506,10 +521,11 @@
       "aum": 7534398,
       "nav_date": "2026-12-25",
       "units_date": null,
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ADA;BTC;ETH;LINK;NEAR;SOL;TRX;UNI;XLM;XRP"
     },
     {
       "issuer": "coinshares",
@@ -522,10 +538,11 @@
       "aum": 265130441,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ETH"
     },
     {
       "issuer": "coinshares",
@@ -538,10 +555,11 @@
       "aum": 31267536,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "HYPE"
     },
     {
       "issuer": "coinshares",
@@ -554,10 +572,11 @@
       "aum": 5682608,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "LTC"
     },
     {
       "issuer": "coinshares",
@@ -570,10 +589,11 @@
       "aum": 9255495,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ALG"
     },
     {
       "issuer": "coinshares",
@@ -586,10 +606,11 @@
       "aum": 174547178,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "SOL"
     },
     {
       "issuer": "coinshares",
@@ -602,10 +623,11 @@
       "aum": 97083560,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "XRP"
     },
     {
       "issuer": "coinshares",
@@ -618,10 +640,11 @@
       "aum": 4757790,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "XTZ"
     },
     {
       "issuer": "coinshares",
@@ -634,10 +657,11 @@
       "aum": 52399,
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
-      "fetched_at": "2026-12-25T20:01:13.423Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ZEC"
     }
   ]
 }

@@ -12,10 +12,11 @@
       "aum": 77128,
       "nav_date": "2026-11-09",
       "units_date": "2026-11-09",
-      "fetched_at": "2026-12-14T00:37:32.815Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "ADA"
     },
     {
       "issuer": "coinshares",
@@ -28,10 +29,11 @@
       "aum": 7689,
       "nav_date": "2026-11-09",
       "units_date": "2026-11-09",
-      "fetched_at": "2026-12-14T00:37:32.815Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "DOT"
     },
     {
       "issuer": "coinshares",
@@ -44,10 +46,11 @@
       "aum": 284541,
       "nav_date": "2026-11-09",
       "units_date": "2026-11-09",
-      "fetched_at": "2026-12-14T00:37:32.815Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "LINK"
     },
     {
       "issuer": "coinshares",
@@ -60,10 +63,11 @@
       "aum": 21537,
       "nav_date": "2026-11-09",
       "units_date": "2026-11-09",
-      "fetched_at": "2026-12-14T00:37:32.815Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "LTC"
     },
     {
       "issuer": "coinshares",
@@ -76,10 +80,11 @@
       "aum": 532989,
       "nav_date": "2026-11-09",
       "units_date": "2026-11-09",
-      "fetched_at": "2026-12-14T00:37:32.815Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "SOL"
     },
     {
       "issuer": "coinshares",
@@ -92,10 +97,11 @@
       "aum": 54169,
       "nav_date": "2026-11-09",
       "units_date": "2026-11-09",
-      "fetched_at": "2026-12-14T00:37:32.815Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "UNI"
     },
     {
       "issuer": "coinshares",
@@ -108,10 +114,11 @@
       "aum": 319431,
       "nav_date": "2026-11-09",
       "units_date": "2026-11-09",
-      "fetched_at": "2026-12-14T00:37:32.815Z",
+      "fetched_at": "2026-12-28T04:01:24.112Z",
       "flags": [
         "new_fund"
-      ]
+      ],
+      "asset": "XRP"
     },
     {
       "issuer": "wisdomtree",
