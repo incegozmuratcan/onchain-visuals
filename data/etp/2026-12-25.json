@@ -251,9 +251,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BTC"
     },
     {
@@ -268,9 +266,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BNB"
     },
     {
@@ -285,9 +281,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "LINK"
     },
     {
@@ -302,9 +296,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "DOT"
     },
     {
@@ -319,9 +311,7 @@
       "nav_date": "2026-12-25",
       "units_date": null,
       "fetched_at": "2026-12-25T20:01:13.423Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -335,9 +325,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "GRAM"
     },
     {
@@ -352,9 +340,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "UNI"
     },
     {
@@ -369,9 +355,7 @@
       "nav_date": "2026-12-25",
       "units_date": null,
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ETH"
     },
     {
@@ -386,9 +370,7 @@
       "nav_date": "2026-12-25",
       "units_date": null,
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ETH"
     },
     {
@@ -403,9 +385,7 @@
       "nav_date": "2026-12-25",
       "units_date": null,
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BTC"
     },
     {
@@ -420,9 +400,7 @@
       "nav_date": "2026-12-25",
       "units_date": null,
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BTC"
     },
     {
@@ -437,9 +415,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ATM"
     },
     {
@@ -454,9 +430,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "POL"
     },
     {
@@ -471,9 +445,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ADA"
     },
     {
@@ -488,9 +460,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "SEI"
     },
     {
@@ -505,9 +475,7 @@
       "nav_date": "2026-12-25",
       "units_date": null,
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ADA;AVAX;DOT;ETH;LINK;NEAR;POL;SOL;TRX;XLM"
     },
     {
@@ -522,9 +490,7 @@
       "nav_date": "2026-12-25",
       "units_date": null,
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ADA;BTC;ETH;LINK;NEAR;SOL;TRX;UNI;XLM;XRP"
     },
     {
@@ -539,9 +505,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ETH"
     },
     {
@@ -556,9 +520,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "HYPE"
     },
     {
@@ -573,9 +535,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "LTC"
     },
     {
@@ -590,9 +550,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ALG"
     },
     {
@@ -607,9 +565,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "SOL"
     },
     {
@@ -624,9 +580,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "XRP"
     },
     {
@@ -641,9 +595,7 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "XTZ"
     },
     {
@@ -658,10 +610,162 @@
       "nav_date": "2026-12-25",
       "units_date": "2026-12-25",
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ZEC"
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VAVA",
+      "name": "VanEck Avalanche ETN",
+      "isin": "DE000A3GV1T7",
+      "currency": "USD",
+      "nav_per_share": 0.61,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VBTC",
+      "name": "VanEck Bitcoin ETN",
+      "isin": "DE000A28M8D0",
+      "currency": "USD",
+      "nav_per_share": 25.432,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VDOT",
+      "name": "VanEck Polkadot ETN",
+      "isin": "DE000A3GSUC5",
+      "currency": "USD",
+      "nav_per_share": 0.171,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VETH",
+      "name": "VanEck Ethereum ETN",
+      "isin": "DE000A3GPSP7",
+      "currency": "USD",
+      "nav_per_share": 9.4268,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VHRL",
+      "name": "VanEck Hyperliquid ETN",
+      "isin": "DE000A4AT2X6",
+      "currency": "USD",
+      "nav_per_share": 13.522,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VLNK",
+      "name": "VanEck Chainlink ETN",
+      "isin": "DE000A3GXNV0",
+      "currency": "USD",
+      "nav_per_share": 5.592,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VSMA",
+      "name": "VanEck Smart Contract Leaders ETN",
+      "isin": "DE000A3GXNT4",
+      "currency": "USD",
+      "nav_per_share": 4.729,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VSOL",
+      "name": "VanEck Solana ETN",
+      "isin": "DE000A3GSUD3",
+      "currency": "USD",
+      "nav_per_share": 3.4331,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VSUI",
+      "name": "VanEck Sui ETN",
+      "isin": "DE000A4A5Z72",
+      "currency": "USD",
+      "nav_per_share": 2.448,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VTOP",
+      "name": "VanEck Crypto Leaders ETN",
+      "isin": "DE000A3GWEU3",
+      "currency": "USD",
+      "nav_per_share": 5.477,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
+    },
+    {
+      "issuer": "vaneck",
+      "ticker": "VTRX",
+      "name": "VanEck TRON ETN",
+      "isin": "DE000A3GSUE1",
+      "currency": "USD",
+      "nav_per_share": 29.585,
+      "units_outstanding": null,
+      "aum": null,
+      "nav_date": "2026-12-25",
+      "units_date": null,
+      "fetched_at": "2026-12-28T20:01:12.703Z",
+      "flags": []
     }
   ]
 }
