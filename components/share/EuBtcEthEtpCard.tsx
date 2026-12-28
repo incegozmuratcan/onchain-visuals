@@ -90,7 +90,7 @@ const CSS = `
 .eu-etp .issuers .ics{width:186.09px;height:27.57px;top:-0.17px}
 .eu-etp .issuers .ibw{width:125.75px;height:27.19px;top:0.15px}
 .eu-etp .issuers .ive{width:124.72px;height:29.49px;top:-0.54px}
-.eu-etp .issuers .iwt{width:168px;height:27.2px;top:0.1px}
+.eu-etp .issuers .iwt{width:234.15px;height:27.2px;top:0.1px}
 .eu-etp .upd{display:inline-flex;align-items:center;gap:6px;font-size:18px;color:#9aa0a8}
 .eu-etp .upd b{font-weight:700;color:#111}
 .eu-etp .chip .v.aum{color:#111}
