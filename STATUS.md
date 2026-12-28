@@ -1,6 +1,6 @@
 # STATUS
 
-Updated 2026-12-19. Read this, `docs/DESIGN.md` and `docs/BOTS.md` (bot roles and shared rules) before older history.
+Updated 2026-12-28. Read this, `docs/DESIGN.md` and `docs/BOTS.md` (bot roles and shared rules) before older history.
 
 ## Live X posts
 
@@ -26,7 +26,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 - ETF Daily: job 8833197, `*/30 8-23 * * *`, is updated on cron-job.org (every 30 min, 08:00–23:30 TR, including the Sun–Mon catch-up). GitHub backup is 08:30, 10:30, and 13:30 TR those days.
 - ETF Weekly: job 8859799, `*/30 16-23 * * 0`, Sunday 16:00–23:30 TR. Catch-up job 9086141, `*/30 8-23 * * 1-2`, Monday–Tuesday 08:00–23:30 TR. Both every 30 min. The gate skips Sunday before 16:00 TR. GitHub backup is Sunday 16:30 and 19:30, and Monday–Tuesday 08:30 and 11:30.
 - EU BTC+ETH ETP weekly: workflow `x-eu-btc-eth-etp-weekly.yml`, cron-job.org job 9086146, `*/30 20-23 * * 6`, Saturday 20:00–23:30 TR, every 30 min. GitHub backup Saturday 20:30 and 21:30. Dry run unless dispatched with dry_run false.
-- Altcoin ETP weekly: workflow `x-altcoin-etp-weekly.yml`, cron-job.org job 9086144, `*/30 16-23 * * 6`, Saturday 16:00–23:30 TR, every 30 min (4 hours before the BTC+ETH post). GitHub backup Saturday 16:30 and 17:30. Posts only when CoinShares flows can be computed; otherwise it logs the reason and exits without posting. Dry run unless dispatched with dry_run false.
+- Altcoin ETP weekly: workflow `x-altcoin-etp-weekly.yml`, cron-job.org job 9086144, `*/30 16-23 * * 6`, Saturday 16:00–23:30 TR, every 30 min (4 hours before the BTC+ETH post). GitHub backup Saturday 16:30 and 17:30. A missing issuer, including CoinShares, is left off the card. The week still posts when at least one issuer has valid data. Dry run unless dispatched with dry_run false.
 - ETF Monthly: `*/30 8-23 1-5 * *`, job 8869747. GitHub backup 08:30 and 11:30 TR on days 1–5.
 - Chain Revenue Daily: job 8880708 is disabled on cron-job.org and has no GitHub backup cron.
 - Stablecoin supply weekly: job 8928991, `*/30 16-23 * * 1`, Mondays 16:00–23:30 TR, workflow `x-chain-stablecoin-supply-weekly.yml`. GitHub backup 16:30 and 19:30 TR.
@@ -40,6 +40,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
+- 2026-12-28: Weekly European ETP cards include WisdomTree BTCW SW, ETHW SW, LIST SW, SOLW SW, XRPW SW, XLMW SW, ADAW SW, and DOTW SW. A blank WisdomTree flow cell is 0. A missing issuer, including CoinShares on the altcoin card, is left off the totals and the ISSUERS footer, and the card still posts when another issuer has data. Share-card `Updated:` footers show the UTC date only.
 - 2026-12-19: cron-job.org now runs the live X cards on the finalized Europe/Istanbul schedule. Stablecoin supply weekly is Mondays and monthly is days 1–5; Chain Revenue weekly is Tuesdays and monthly is days 2–5. Protocol Revenue weekly is Wednesdays, monthly is days 3–6, and the four yearly cards run in January. GitHub backup crons for the four existing weekly and monthly jobs match those days. The six new workflows stay `workflow_dispatch` only.
 - 2026-12-19: Protocol Revenue 7D/1M/1Y, Chain Revenue 1Y, Stablecoin Supply 1Y, and US BTC+ETH ETF 1Y share cards are in the repo. Missing Top 15 logos can register in Logo Manager without changing approved or rejected rows.
 - 2026-12-19: Paylaşım kartı footer'ı, iç panellerin altı ile beyaz kartın alt kenarı arasında dikey ortalandı (günlük 46/46 px, haftalık ve EU ETP 27/27 px). Kart ve panel ölçüleri aynı kaldı.

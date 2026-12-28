@@ -79,10 +79,12 @@ test('shareFooterCredit keeps the approved default and custom brand copy', () =>
     }),
   );
 });
-test('formatShareUpdated uses the card footer clock in UTC', () => {
-  assert.equal(f.formatShareUpdated('2026-11-13T14:02:00.000Z'), 'Nov 13, 2026, 02:02 PM UTC');
-  assert.equal(f.formatShareUpdated('2026-11-13T00:05:00.000Z'), 'Nov 13, 2026, 12:05 AM UTC');
-  assert.equal(f.formatShareUpdated('2026-01-01T12:00:00.000Z'), 'Jan 1, 2026, 12:00 PM UTC');
+test('formatShareUpdated uses the card footer date in UTC', () => {
+  assert.equal(f.formatShareUpdated('2026-11-13T14:02:00.000Z'), 'Nov 13, 2026');
+  assert.equal(f.formatShareUpdated('2026-11-13T00:05:00.000Z'), 'Nov 13, 2026');
+  assert.equal(f.formatShareUpdated('2026-01-01T12:00:00.000Z'), 'Jan 1, 2026');
+  assert.equal(f.formatShareUpdated('2026-12-22T12:57:00.000Z'), 'Dec 22, 2026');
   assert.equal(f.formatShareUpdated(null), '—');
   assert.equal(f.formatShareUpdated('not-a-date'), 'not-a-date');
+  assert.doesNotMatch(f.formatShareUpdated('2026-12-22T12:57:00.000Z'), /UTC|PM|AM|:/);
 });

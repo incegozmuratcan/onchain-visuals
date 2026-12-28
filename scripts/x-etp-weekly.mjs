@@ -6,8 +6,8 @@
  *   node scripts/x-etp-weekly.mjs eu-btc-eth [--preflight] [--dev]
  *   node scripts/x-etp-weekly.mjs altcoin [--preflight] [--dev]
  *
- * Altcoin does not post unless CoinShares flows can be computed for the week.
- * That skip exits 0 and does not record the week.
+ * A missing issuer is left off the card. The week still posts when at least
+ * one issuer has valid data.
  */
 import { spawn } from "node:child_process";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -17,7 +17,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import ts from "typescript";
 import { loadDocs } from "./etp/store.mjs";
-import { coinsharesFlowsStatus, latestCompletedWeek } from "./etp/altcoin.mjs";
+import { latestCompletedWeek } from "./etp/altcoin.mjs";
 import { decideEtpWeeklyShare, readPostState, recordShare } from "./x-etp-weekly-gate.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -106,9 +106,6 @@ async function evaluateShare(dryRun) {
   let block = null;
   if (!weekStart) {
     block = { reason: "incomplete", message: "No ETP snapshots to share." };
-  } else if (kind === "altcoin") {
-    const status = coinsharesFlowsStatus(docs, weekStart);
-    if (!status.ok) block = { reason: "coinshares_flows", message: status.reason };
   }
   const posts = await readPostState(statePath);
   const decision = decideEtpWeeklyShare({

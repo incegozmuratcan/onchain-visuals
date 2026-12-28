@@ -4,9 +4,8 @@ name: X Altcoin ETP weekly
 # plus caption. It does not call X unless a run explicitly sets dry-run off
 # AND the @OnchainVis OAuth 1.0a secrets are present.
 #
-# The card is not posted unless CoinShares flows can be computed for that
-# week. If they cannot, the job logs the reason and exits successfully
-# without posting or recording the week.
+# A missing issuer, including CoinShares, is left off the card. The week
+# still posts when at least one issuer has valid data.
 #
 # Nothing in this workflow is live until the owner turns it on after merge.
 # cron-job.org is not changed here. After merge, create a job that dispatches

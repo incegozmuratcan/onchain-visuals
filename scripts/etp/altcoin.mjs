@@ -9,8 +9,10 @@
  * Otherwise Monday stays out of the total.
  * CHF ABBA is excluded. Bitcoin and Ethereum products are excluded.
  * Baskets and indexes are not a single altcoin. Missing numbers are not
- * filled with zero. A week with no snapshot file, or a non-USD fund that
- * has no ECB rate, throws so the card is not drawn.
+ * filled with zero, except a blank WisdomTree daily flow cell, which is 0.
+ * A week with no snapshot file, or a non-USD fund that has no ECB rate,
+ * throws so the card is not drawn. An issuer whose week cannot be computed
+ * is left out. The card still builds when at least one issuer remains.
  */
 import path from "node:path";
 import { loadDocs } from "./store.mjs";
@@ -70,6 +72,8 @@ const DISPLAY = {
 };
 
 const EXCLUDE_IDS = new Set(["btc", "eth"]);
+const ISSUER_ORDER = ["21shares", "coinshares", "bitwise", "vaneck", "wisdomtree"];
+const WISDOMTREE_ALTCOINS = ["SOLW SW", "XRPW SW", "XLMW SW", "ADAW SW", "DOTW SW"];
 
 /** Longer names first so "polkadot" is not read as "pol" and "litecoin" is not "lite". */
 const NAME_RULES = [
@@ -200,10 +204,25 @@ export function latestCompletedWeek(now = new Date()) {
   return mondayOf(friday);
 }
 
+const WISDOMTREE_ALT_IDS = {
+  "SOLW SW": "sol",
+  "XRPW SW": "xrp",
+  "XLMW SW": "xlm",
+  "ADAW SW": "ada",
+  "DOTW SW": "dot",
+};
+
 export function classifyFund(fund) {
   const ticker = String(fund?.ticker || "");
   const name = String(fund?.name || "");
   const currency = String(fund?.currency || "USD");
+  if (fund?.issuer === "wisdomtree") {
+    if (ticker === "BTCW SW") return { exclude: true, reason: "btc", id: "btc" };
+    if (ticker === "ETHW SW" || ticker === "LIST SW") return { exclude: true, reason: "eth", id: "eth" };
+    const id = WISDOMTREE_ALT_IDS[ticker];
+    if (!id) return { exclude: true, reason: "untracked" };
+    return { exclude: false, id, name: DISPLAY[id] || id };
+  }
   if (ticker === "ABBA" || (currency === "CHF" && /bitcoin ethereum/i.test(name))) {
     return { exclude: true, reason: "chf-abba" };
   }
@@ -312,6 +331,62 @@ function seriesByFund(docs) {
     funds.sort((a, b) => (a.nav_date < b.nav_date ? -1 : a.nav_date > b.nav_date ? 1 : 0));
   }
   return byKey;
+}
+
+function wisdomTreeAltcoinReady(docs, monday) {
+  const days = new Set(weekdays(monday));
+  const seen = new Set();
+  for (const doc of docs.values()) {
+    for (const fund of doc.funds || []) {
+      if (fund.issuer !== "wisdomtree" || !WISDOMTREE_ALTCOINS.includes(fund.ticker)) continue;
+      if (!days.has(fund.nav_date)) continue;
+      if (!finite(fund.flow)) return false;
+      seen.add(fund.ticker);
+    }
+  }
+  return WISDOMTREE_ALTCOINS.every((ticker) => seen.has(ticker));
+}
+
+function issuerHasAltcoinPrint(docs, monday, issuer) {
+  for (const day of weekdays(monday)) {
+    const doc = docs.get(day);
+    if (!doc) continue;
+    for (const fund of doc.funds || []) {
+      if (fund.issuer !== issuer) continue;
+      if (classifyFund(fund).exclude) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Issuers with usable altcoin data for the week, in footer order. */
+export function altcoinIssuers(docs, monday) {
+  const ready = [];
+  for (const issuer of ISSUER_ORDER) {
+    if (issuer === "coinshares") {
+      if (coinsharesFlowsStatus(docs, monday).ok) ready.push(issuer);
+      continue;
+    }
+    if (issuer === "wisdomtree") {
+      if (wisdomTreeAltcoinReady(docs, monday)) ready.push(issuer);
+      continue;
+    }
+    if (issuerHasAltcoinPrint(docs, monday, issuer)) ready.push(issuer);
+  }
+  return ready;
+}
+
+function docsForIssuers(docs, issuers) {
+  const allowed = new Set(issuers);
+  const next = new Map();
+  for (const [date, doc] of docs) {
+    next.set(date, {
+      ...doc,
+      funds: (doc.funds || []).filter((fund) => allowed.has(fund.issuer)),
+    });
+  }
+  return next;
 }
 
 function issuersInWeek(docs, monday) {
@@ -493,8 +568,13 @@ export function buildAltcoinBoard(docs, { now = new Date(), usdRate = () => 1, l
   if (missing.length) {
     throw new Error(`Altcoin ETP week ${monday} is missing ${missing.join(", ")}.`);
   }
-  const flows = flowsByAsset(docs, monday, usdRate);
-  const aums = aumByAsset(docs, monday, usdRate);
+  const issuers = altcoinIssuers(docs, monday);
+  if (!issuers.length) {
+    throw new Error(`Altcoin ETP week ${monday} has no issuer with valid data.`);
+  }
+  const scoped = docsForIssuers(docs, issuers);
+  const flows = flowsByAsset(scoped, monday, usdRate);
+  const aums = aumByAsset(scoped, monday, usdRate);
   const board = topBoard(flows, aums);
   if (!board.rows.length) throw new Error(`Altcoin ETP week ${monday} has no altcoin flows.`);
 
@@ -509,8 +589,9 @@ export function buildAltcoinBoard(docs, { now = new Date(), usdRate = () => 1, l
 
   const priorMonday = addDays(monday, -7);
   let prior = null;
-  if (priorIsComparable(docs, monday, priorMonday)) {
-    const priorBoard = topBoard(flowsByAsset(docs, priorMonday, usdRate), aumByAsset(docs, priorMonday, usdRate));
+  if (priorIsComparable(scoped, monday, priorMonday)) {
+    const priorDocs = docsForIssuers(docs, issuers);
+    const priorBoard = topBoard(flowsByAsset(priorDocs, priorMonday, usdRate), aumByAsset(priorDocs, priorMonday, usdRate));
     if (priorBoard.rows.length) prior = priorBoard.net;
   }
 
@@ -551,6 +632,7 @@ export function buildAltcoinBoard(docs, { now = new Date(), usdRate = () => 1, l
     inflowLeaders,
     totalOutflow,
     rows,
+    issuers,
     warnings: flows.unclassified.map((item) => `unclassified ${item}`),
   };
 }

@@ -72,7 +72,8 @@ test("the board ranks altcoin flows, keeps CoinShares AUM, and does not invent t
   assert.equal(board.periodLabel, "DEC 7–11");
   assert.equal(board.rows[0].name, "Ripple");
   assert.equal(board.rows[0].flow, 100);
-  assert.equal(board.rows[0].formattedAum, "$290M");
+  assert.equal(board.rows[0].formattedAum, "$200M");
+  assert.equal(board.issuers.includes("coinshares"), false);
   assert.equal(board.rows.some((row) => row.name === "Bitcoin"), false);
   assert.equal(board.prior.value, null);
   assert.equal(board.prior.hint, null);
@@ -98,7 +99,7 @@ test("a prior week with the same issuers is shown, and a new issuer makes it a d
     });
     return days;
   }
-  const days = fill(100, [
+  const incompleteCoinShares = fill(100, [
     {
       only: "2026-12-10",
       issuer: "coinshares",
@@ -118,7 +119,35 @@ test("a prior week with the same issuers is shown, and a new issuer makes it a d
       aum: 24,
     },
   ]);
+  const withoutCoinShares = buildAltcoinBoard(docsFrom(incompleteCoinShares), { now: new Date("2026-12-14T12:00:00Z") });
+  assert.equal(withoutCoinShares.issuers.includes("coinshares"), false);
+  assert.equal(typeof withoutCoinShares.prior.value, "number");
+
+  const days = fill(100);
+  for (const date of ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"]) {
+    days[date].push(
+      fund({
+        issuer: "bitwise",
+        ticker: "AXRPB",
+        name: "Bitwise XRP ETP",
+        units_outstanding: date === "2026-12-07" ? 10 : 20,
+        nav_per_share: 2,
+        aum: 40,
+      }),
+    );
+  }
+  days["2026-12-04"].push(
+    fund({
+      issuer: "bitwise",
+      ticker: "AXRPB",
+      name: "Bitwise XRP ETP",
+      units_outstanding: 10,
+      nav_per_share: 2,
+      aum: 20,
+    }),
+  );
   const withNewIssuer = buildAltcoinBoard(docsFrom(days), { now: new Date("2026-12-14T12:00:00Z") });
+  assert.equal(withNewIssuer.issuers.includes("bitwise"), true);
   assert.equal(withNewIssuer.prior.formattedValue, "—");
   assert.equal(withNewIssuer.prior.hint, null);
   const sameIssuers = buildAltcoinBoard(docsFrom(fill(100)), { now: new Date("2026-12-14T12:00:00Z") });
@@ -130,26 +159,27 @@ test("a prior week with the same issuers is shown, and a new issuer makes it a d
 test("Dec 7–11 counts Monday against the prior Friday and matches the saved totals", async () => {
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/etp");
   const board = await buildAltcoinBoardFromDir(dir, { now: new Date("2026-12-14T12:00:00Z") });
-  assert.equal(board.formattedNet, "+$1.22M");
-  assert.equal(board.formattedIn, "+$3.93M");
+  assert.equal(board.formattedNet, "+$3.31M");
+  assert.equal(board.formattedIn, "+$6.01M");
   assert.equal(board.formattedOut, "−$2.70M");
-  assert.equal(board.inflowCount, 11);
+  assert.equal(board.inflowCount, 12);
   assert.equal(board.outflowCount, 3);
   assert.equal(board.rows.length, 10);
   assert.equal(board.totalOutflow, board.outflows);
+  assert.deepEqual(board.issuers, ["21shares", "bitwise", "vaneck", "wisdomtree"]);
   assert.deepEqual(
     board.rows.map((row) => [row.name, row.formattedFlow]),
     [
+      ["Solana", "+$2.59M"],
       ["Polygon", "−$1.81M"],
-      ["Solana", "+$1.28M"],
-      ["Ripple", "+$1.15M"],
+      ["Ripple", "+$1.76M"],
       ["Hyperliquid", "−$0.75M"],
       ["Algorand", "+$0.27M"],
       ["Zcash", "+$0.26M"],
       ["Dogecoin", "+$0.18M"],
       ["NEAR", "+$0.18M"],
       ["Bittensor", "+$0.18M"],
-      ["Sui", "+$0.17M"],
+      ["Polkadot", "+$0.18M"],
     ],
   );
   assert.equal(board.rows.find((row) => row.topIn)?.name, "Solana");
@@ -206,17 +236,18 @@ test("Dec 14–18 hero totals include every altcoin with a non-zero weekly flow"
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../data/etp");
   const board = await buildAltcoinBoardFromDir(dir, { now: new Date("2026-12-19T12:00:00Z") });
   assert.equal(board.periodLabel, "DEC 14–18");
-  assert.equal(board.formattedNet, "−$2.46M");
-  assert.equal(board.formattedIn, "+$1.97M");
+  assert.equal(board.formattedNet, "−$0.63M");
+  assert.equal(board.formattedIn, "+$3.80M");
   assert.equal(board.formattedOut, "−$4.43M");
-  assert.equal(board.inflowCount, 16);
+  assert.equal(board.inflowCount, 17);
   assert.equal(board.outflowCount, 9);
   assert.equal(board.rows.length, 10);
   assert.equal(board.totalOutflow, board.outflows);
   assert.equal(board.prior.formattedValue, "—");
+  assert.deepEqual(board.issuers, ["21shares", "coinshares", "bitwise", "vaneck", "wisdomtree"]);
   assert.deepEqual(
     board.rows.map((row) => row.name),
-    ["NEAR", "Uniswap", "Hyperliquid", "Zcash", "Algorand", "Ripple", "Cardano", "Ondo", "Solana", "Bittensor"],
+    ["NEAR", "Solana", "Uniswap", "Hyperliquid", "Zcash", "Algorand", "Ripple", "Cardano", "Ondo", "Bittensor"],
   );
 });
 

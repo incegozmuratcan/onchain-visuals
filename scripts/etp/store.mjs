@@ -5,7 +5,7 @@
 import { readdir, readFile, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-const NUMERIC = ["nav_per_share", "units_outstanding", "aum"];
+const NUMERIC = ["nav_per_share", "units_outstanding", "aum", "flow"];
 const TEXT = ["name", "isin", "currency", "units_date"];
 
 export function fundKey(fund) {
@@ -21,7 +21,7 @@ function finiteOrNull(value) {
 }
 
 export function canonicalize(fund) {
-  return {
+  const row = {
     issuer: fund.issuer,
     ticker: fund.ticker,
     name: fund.name || null,
@@ -35,6 +35,10 @@ export function canonicalize(fund) {
     fetched_at: fund.fetched_at,
     flags: [...(fund.flags || [])].sort(),
   };
+  const flow = finiteOrNull(fund.flow);
+  if (flow != null) row.flow = flow;
+  if (fund.asset) row.asset = fund.asset;
+  return row;
 }
 
 export function mergeFund(prev, next) {
@@ -51,6 +55,10 @@ export function mergeFund(prev, next) {
     if (typeof next[key] !== "string" || !next[key]) continue;
     if (out[key] !== next[key]) changed = true;
     out[key] = next[key];
+  }
+  if (typeof next.asset === "string" && next.asset && out.asset !== next.asset) {
+    changed = true;
+    out.asset = next.asset;
   }
   if (next.nav_date && out.nav_date !== next.nav_date) {
     changed = true;

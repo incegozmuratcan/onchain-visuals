@@ -1,5 +1,4 @@
 import crypto from "crypto";
-import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { buildChartSnapshot } from "@/lib/onchainData";
 import { buildAltcoinEtpWeeklyCaption } from "@/lib/onchain/altcoinEtpWeeklyCaption";
@@ -7,8 +6,6 @@ import { buildEuBtcEthEtpWeeklyCaption } from "@/lib/onchain/euBtcEthEtpWeeklyCa
 import { oauth1AuthorizationHeader, type OAuth1Credentials } from "@/lib/x/oauth1";
 import { openLiveXPost } from "@/lib/x/postLedger";
 import { XPublishError, fetchX, settleLivePostFailure } from "@/lib/x/publishFailure";
-import { coinsharesFlowsStatus, latestCompletedWeek } from "../../scripts/etp/altcoin.mjs";
-import { loadDocs } from "../../scripts/etp/store.mjs";
 
 const EXPECTED_WIDTH = 1536 * 2;
 const X_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
@@ -121,9 +118,6 @@ async function captionFor(kind: Kind, snapshot: any, weekStart: string) {
   const board = snapshot.series?.cards?.[0];
   if (!board) throw new Error("ETP weekly snapshot has no card.");
   if (kind === "altcoin") {
-    const docs = await loadDocs(path.join(process.cwd(), "data", "etp"));
-    const status = coinsharesFlowsStatus(docs, latestCompletedWeek(new Date()));
-    if (!status.ok) throw new Error(status.reason || "CoinShares altcoin flows cannot be computed.");
     if (!board.rows?.length) throw new Error("Altcoin ETP card has no rows.");
     return buildAltcoinEtpWeeklyCaption(board);
   }

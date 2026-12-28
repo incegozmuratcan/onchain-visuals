@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import { Fragment, type Ref } from "react";
 import { formatShareUpdated } from "@/lib/formatters";
 import { chainRevenueInter } from "./chainRevenueFont";
 
@@ -28,6 +28,7 @@ export type AltcoinBoard = {
   outflowCount: number;
   prior: { value: number | null; formattedValue: string; hint: string | null };
   rows: AltcoinRow[];
+  issuers?: string[];
 };
 
 const CSS = `
@@ -91,6 +92,7 @@ const CSS = `
 .altcoin-root .issuers .ics{width:145.38px;height:21.54px;top:-0.13px}
 .altcoin-root .issuers .ibw{width:98.24px;height:21.24px;top:0.12px}
 .altcoin-root .issuers .ive{width:97.44px;height:23.04px;top:-0.42px}
+.altcoin-root .issuers .iwt{width:131px;height:21.3px;top:0.08px}
 .altcoin-root .upd{display:flex;align-items:center;height:30px;gap:5px;font-size:14px;color:#9aa0a8;line-height:1}
 .altcoin-root .upd b{color:#111;font-weight:700}
 `;
@@ -104,6 +106,30 @@ function Arrow({ up }: { up: boolean }) {
     <svg className="dn" viewBox="0 0 24 24" aria-hidden="true">
       <path d={path} fill="none" stroke={color} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+const ISSUER_LOGOS = [
+  { id: "21shares", className: "i21", src: "/logos/issuers/21shares.png", alt: "21Shares" },
+  { id: "coinshares", className: "ics", src: "/logos/issuers/coinshares.png", alt: "CoinShares" },
+  { id: "bitwise", className: "ibw", src: "/logos/issuers/bitwise.png", alt: "Bitwise" },
+  { id: "vaneck", className: "ive", src: "/logos/issuers/vaneck.png", alt: "VanEck" },
+  { id: "wisdomtree", className: "iwt", src: "/logos/issuers/wisdomtree.png", alt: "WisdomTree" },
+];
+
+function IssuerLogos({ issuers }: { issuers?: string[] }) {
+  const shown = (issuers || [])
+    .map((id) => ISSUER_LOGOS.find((logo) => logo.id === id))
+    .filter((logo): logo is (typeof ISSUER_LOGOS)[number] => Boolean(logo));
+  return (
+    <>
+      {shown.map((logo, index) => (
+        <Fragment key={logo.id}>
+          {index > 0 ? <div className="sep" /> : null}
+          <img className={`il ${logo.className}`} src={logo.src} alt={logo.alt} />
+        </Fragment>
+      ))}
+    </>
   );
 }
 
@@ -232,13 +258,7 @@ export function AltcoinFlowboardCard({
         <div className="foot">
           <div className="issuers">
             <span className="lbl">Issuers</span>
-            <img className="il i21" src="/logos/issuers/21shares.png" alt="21shares" />
-            <div className="sep" />
-            <img className="il ics" src="/logos/issuers/coinshares.png" alt="CoinShares" />
-            <div className="sep" />
-            <img className="il ibw" src="/logos/issuers/bitwise.png" alt="Bitwise" />
-            <div className="sep" />
-            <img className="il ive" src="/logos/issuers/vaneck.png" alt="VanEck" />
+            <IssuerLogos issuers={board.issuers} />
           </div>
           <div className="upd">
             <span>Updated:</span>

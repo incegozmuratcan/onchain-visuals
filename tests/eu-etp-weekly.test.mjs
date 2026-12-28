@@ -121,16 +121,18 @@ test("CoinShares is left off the BTC and ETH panels, and a different issuer set 
       fund({ ticker: "CBTC", name: "21shares Bitcoin ETP", units_outstanding: 1_000_000, aum: 100 }),
     ];
   }
-  days["2026-12-08"].push(
-    fund({
-      issuer: "bitwise",
-      ticker: "BTC1",
-      name: "Bitwise Physical Bitcoin ETP",
-      units_outstanding: 10,
-      nav_per_share: 10,
-      aum: 100,
-    }),
-  );
+  for (const date of ["2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"]) {
+    days[date].push(
+      fund({
+        issuer: "bitwise",
+        ticker: "BTC1",
+        name: "Bitwise Physical Bitcoin ETP",
+        units_outstanding: date === "2026-12-07" ? 10 : 20,
+        nav_per_share: 10,
+        aum: 200,
+      }),
+    );
+  }
   days["2026-12-11"].push(
     fund({
       issuer: "coinshares",
@@ -163,7 +165,7 @@ test("a complete CoinShares week is counted, and a missing day leaves the three 
   const leftOut = buildEuBtcEthBoard(docsFrom(partial), { now });
   assert.equal(leftOut.coinsharesIncluded, false);
   assert.equal(coinsharesBtcEthReady(docsFrom(partial), "2026-12-07"), false);
-  assert.deepEqual(leftOut.issuers, ["21shares", "bitwise", "vaneck"]);
+  assert.deepEqual(leftOut.issuers, ["21shares", "vaneck"]);
   assert.equal(leftOut.panels.some((panel) => panel.funds.some((row) => row.name === "CoinShares")), false);
 
   const dates = ["2026-11-27", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"];
@@ -193,7 +195,7 @@ test("a complete CoinShares week is counted, and a missing day leaves the three 
   }
   const included = buildEuBtcEthBoard(docsFrom(days), { now });
   assert.equal(included.coinsharesIncluded, true);
-  assert.deepEqual(included.issuers, ["21shares", "coinshares", "bitwise", "vaneck"]);
+  assert.deepEqual(included.issuers, ["21shares", "coinshares", "vaneck"]);
   assert.equal(included.panels[0].days[0].formattedValue, "+$10.0M");
   assert.equal(included.panels[0].formattedNet, "+$10.0M");
   assert.equal(included.panels[0].funds[0].ticker, "BITC");
@@ -208,7 +210,7 @@ test("a complete CoinShares week is counted, and a missing day leaves the three 
   );
   const dropped = buildEuBtcEthBoard(docsFrom(days), { now });
   assert.equal(dropped.coinsharesIncluded, false);
-  assert.deepEqual(dropped.issuers, ["21shares", "bitwise", "vaneck"]);
+  assert.deepEqual(dropped.issuers, ["21shares", "vaneck"]);
   assert.equal(dropped.panels[0].formattedNet, "$0.0M");
   assert.equal(dropped.panels[0].funds.some((row) => row.ticker === "BITC"), false);
 });
@@ -365,7 +367,7 @@ test("workflows stay dry-run unless dispatched with dry_run false", async () => 
   assert.match(alt, /CoinShares/);
 });
 
-test("the saved Dec 7–11 week builds, and CoinShares flows are not ready to post", async () => {
+test("the saved Dec 7–11 week builds, and a missing CoinShares week stays off the card", async () => {
   const dir = path.join(path.dirname(new URL(import.meta.url).pathname), "../data/etp");
   const now = new Date("2026-12-15T12:00:00Z");
   const board = await buildEuBtcEthBoardFromDir(dir, { now });
@@ -375,8 +377,9 @@ test("the saved Dec 7–11 week builds, and CoinShares flows are not ready to po
   assert.equal(board.panels[0].days.map((day) => day.label).join(","), "Mon,Tue,Wed,Thu,Fri");
   assert.equal(board.panels.every((panel) => panel.funds.length <= 3), true);
   assert.equal(board.coinsharesIncluded, false);
-  assert.deepEqual(board.issuers, ["21shares", "bitwise", "vaneck"]);
+  assert.deepEqual(board.issuers, ["21shares", "bitwise", "vaneck", "wisdomtree"]);
   assert.equal(board.panels.some((panel) => panel.funds.some((row) => row.name === "CoinShares")), false);
+  assert.equal(board.panels[0].funds.some((row) => row.ticker === "BTCW SW"), true);
   const { loadDocs } = await import("../scripts/etp/store.mjs");
   const status = coinsharesFlowsStatus(await loadDocs(dir), board.monday);
   assert.equal(status.ok, false);
