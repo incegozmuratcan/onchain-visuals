@@ -88,7 +88,7 @@ export function shareFooterCredit(brand: {
 
 const SHARE_UPDATED_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** Share-card footer clock: "Nov 13, 2026, 02:02 PM UTC". */
+/** Share-card footer date in UTC: "Dec 22, 2026". */
 export function formatShareUpdated(value?: string | null) {
   if (!value) return "—";
   const date = new Date(value);
@@ -96,11 +96,7 @@ export function formatShareUpdated(value?: string | null) {
   const month = SHARE_UPDATED_MONTHS[date.getUTCMonth()];
   const day = date.getUTCDate();
   const year = date.getUTCFullYear();
-  const minutes = String(date.getUTCMinutes()).padStart(2, "0");
-  const hour24 = date.getUTCHours();
-  const ampm = hour24 >= 12 ? "PM" : "AM";
-  const hour = String(hour24 % 12 || 12).padStart(2, "0");
-  return `${month} ${day}, ${year}, ${hour}:${minutes} ${ampm} UTC`;
+  return `${month} ${day}, ${year}`;
 }
 export const formatTokenAmount = (v?:number|null)=>formatCompactNumber(v);
 export const formatDate = (iso?: string | null) => !iso ? 'N/A' : new Date(iso).toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric', timeZone:'UTC'});

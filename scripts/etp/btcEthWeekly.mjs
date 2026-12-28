@@ -1,23 +1,25 @@
 /**
  * European BTC + ETH ETP weekly board.
- * 21Shares, Bitwise, and VanEck are always tracked. CoinShares is added only
- * when every Mon–Fri flow of its Bitcoin and Ethereum products can be computed
- * with the same Monday rule. Otherwise those products are left out, with no note.
- * Day flow uses weekdayFlowBaseline from scripts/etp/flows.mjs.
+ * An issuer is included when its week of Bitcoin and Ethereum data is usable.
+ * CoinShares and WisdomTree need a complete product week. A missing issuer is
+ * left off the totals and the footer. The card still builds when at least one
+ * issuer remains. Day flow uses weekdayFlowBaseline from scripts/etp/flows.mjs.
+ * WisdomTree publishes the daily flow itself; a blank WisdomTree flow is 0.
  */
 import path from "node:path";
 import { loadDocs } from "./store.mjs";
 import { classifyFund, formatAum, latestCompletedWeek, periodLabel } from "./altcoin.mjs";
 import { addDays, dailyFlow, loadUsdRates, weekdayFlowBaseline, weekdays } from "./flows.mjs";
 
-const BASE_TRACKED = ["21shares", "bitwise", "vaneck"];
+const ISSUER_ORDER = ["21shares", "coinshares", "bitwise", "vaneck", "wisdomtree"];
 const ISSUER_LABEL = {
   "21shares": "21Shares",
   bitwise: "Bitwise",
   vaneck: "VanEck",
   coinshares: "CoinShares",
+  wisdomtree: "WisdomTree",
 };
-const FOOTER_WITH_COINSHARES = ["21shares", "coinshares", "bitwise", "vaneck"];
+const WISDOMTREE_BTC_ETH = new Set(["BTCW SW", "ETHW SW", "LIST SW"]);
 const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 
 function finite(value) {
@@ -37,6 +39,12 @@ export function formatPanelFlow(value) {
 }
 
 function assetId(fund) {
+  if (fund?.issuer === "wisdomtree") {
+    if (!WISDOMTREE_BTC_ETH.has(fund.ticker)) return null;
+    if (fund.asset === "btc" || fund.ticker === "BTCW SW") return "btc";
+    if (fund.asset === "eth" || fund.ticker === "ETHW SW" || fund.ticker === "LIST SW") return "eth";
+    return null;
+  }
   const classified = classifyFund(fund);
   if (classified.id === "btc" || classified.reason === "btc") return "btc";
   if (classified.id === "eth" || classified.reason === "eth") return "eth";
@@ -99,6 +107,51 @@ export function coinsharesBtcEthReady(docs, monday, usdRate = () => 1) {
     }
   }
   return true;
+}
+
+/**
+ * WisdomTree is ready when each BTC/ETH product has a published flow on at
+ * least one weekday. A blank cell is already stored as 0. A missing Friday
+ * print does not drop the issuer.
+ */
+export function wisdomTreeBtcEthReady(docs, monday) {
+  const days = new Set(weekdays(monday));
+  const seen = new Set();
+  for (const doc of docs.values()) {
+    for (const fund of doc.funds || []) {
+      if (fund.issuer !== "wisdomtree" || !WISDOMTREE_BTC_ETH.has(fund.ticker)) continue;
+      if (!days.has(fund.nav_date)) continue;
+      if (!finite(fund.flow)) return false;
+      seen.add(fund.ticker);
+    }
+  }
+  return [...WISDOMTREE_BTC_ETH].every((ticker) => seen.has(ticker));
+}
+
+function issuerHasBtcEthFlow(docs, monday, issuer, usdRate) {
+  const tracked = new Set([issuer]);
+  for (const asset of ["btc", "eth"]) {
+    const { daySums } = collect(docs, monday, asset, usdRate, tracked);
+    if (daySums.some((day) => day.any)) return true;
+  }
+  return false;
+}
+
+/** Issuers with usable BTC/ETH data for the week, in footer order. */
+export function euBtcEthIssuers(docs, monday, usdRate = () => 1) {
+  const ready = [];
+  for (const issuer of ISSUER_ORDER) {
+    if (issuer === "coinshares") {
+      if (coinsharesBtcEthReady(docs, monday, usdRate)) ready.push(issuer);
+      continue;
+    }
+    if (issuer === "wisdomtree") {
+      if (wisdomTreeBtcEthReady(docs, monday)) ready.push(issuer);
+      continue;
+    }
+    if (issuerHasBtcEthFlow(docs, monday, issuer, usdRate)) ready.push(issuer);
+  }
+  return ready;
 }
 
 function rateFor(fund, day, usdRate) {
@@ -213,7 +266,8 @@ function buildPanel(docs, monday, asset, usdRate, tracked) {
   let prior = null;
   const priorComparable =
     sameIssuers(issuerSet(docs, monday, asset, tracked), issuerSet(docs, priorMonday, asset, tracked)) &&
-    (!tracked.has("coinshares") || coinsharesBtcEthReady(docs, priorMonday, usdRate));
+    (!tracked.has("coinshares") || coinsharesBtcEthReady(docs, priorMonday, usdRate)) &&
+    (!tracked.has("wisdomtree") || wisdomTreeBtcEthReady(docs, priorMonday));
   if (priorComparable) {
     const priorDays = collect(docs, priorMonday, asset, usdRate, tracked).daySums;
     if (priorDays.some((day) => day.any)) {
@@ -246,14 +300,18 @@ export function buildEuBtcEthBoard(docs, { now = new Date(), usdRate = () => 1 }
   if (missing.length) {
     throw new Error(`EU BTC+ETH ETP week ${monday} is missing ${missing.join(", ")}.`);
   }
-  const coinsharesIncluded = coinsharesBtcEthReady(docs, monday, usdRate);
-  const tracked = new Set(coinsharesIncluded ? FOOTER_WITH_COINSHARES : BASE_TRACKED);
+  const issuers = euBtcEthIssuers(docs, monday, usdRate);
+  if (!issuers.length) {
+    throw new Error(`EU BTC+ETH ETP week ${monday} has no issuer with valid data.`);
+  }
+  const tracked = new Set(issuers);
+  const coinsharesIncluded = tracked.has("coinshares");
   return {
     monday,
     friday,
     periodLabel: periodLabel(monday, friday),
     coinsharesIncluded,
-    issuers: coinsharesIncluded ? [...FOOTER_WITH_COINSHARES] : [...BASE_TRACKED],
+    issuers,
     panels: [
       buildPanel(docs, monday, "btc", usdRate, tracked),
       buildPanel(docs, monday, "eth", usdRate, tracked),
@@ -268,7 +326,7 @@ export async function buildEuBtcEthBoardFromDir(dir, { now = new Date() } = {}) 
   const currencies = new Set();
   for (const date of dates) {
     for (const fund of docs.get(date)?.funds || []) {
-      if (!BASE_TRACKED.includes(fund.issuer) && fund.issuer !== "coinshares") continue;
+      if (!ISSUER_ORDER.includes(fund.issuer)) continue;
       if (!assetId(fund)) continue;
       if (fund.currency && fund.currency !== "USD") currencies.add(fund.currency);
     }

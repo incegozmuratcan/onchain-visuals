@@ -43,6 +43,7 @@ export function weekdays(monday) {
 }
 
 export function dailyFlow(prev, current) {
+  if (current && typeof current.flow === "number" && Number.isFinite(current.flow)) return current.flow;
   if (!prev) return null;
   const prevUnits = prev.units_outstanding;
   const units = current.units_outstanding;
@@ -88,6 +89,7 @@ function previousBaseline(funds, index) {
 export function weekdayFlowBaseline(funds, index, monday) {
   const current = funds[index];
   if (!current) return null;
+  if (typeof current.flow === "number" && Number.isFinite(current.flow)) return current;
   if (current.nav_date === monday) {
     const friday = addDays(monday, -3);
     const prev = funds.find((fund) => fund.nav_date === friday);

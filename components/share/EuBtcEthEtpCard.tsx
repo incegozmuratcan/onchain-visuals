@@ -75,9 +75,9 @@ const CSS = `
 .eu-etp .iss{margin-top:11px;border-top:1px solid #eef0f3;padding-top:6px;list-style:none}
 .eu-etp .iss li{padding-top:8px}
 .eu-etp .irow{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.eu-etp .iname{display:grid;flex:1;min-width:0;grid-template-columns:5.125rem minmax(0,1fr);align-items:baseline}
+.eu-etp .iname{display:grid;flex:1;min-width:0;grid-template-columns:max-content minmax(0,1fr);column-gap:12px;align-items:baseline}
 .eu-etp .iname .t{white-space:nowrap;font-size:20px;font-weight:900;letter-spacing:-0.03em;color:#111;line-height:1.2}
-.eu-etp .iname .n{font-size:18px;font-weight:500;color:#7b808a;line-height:1.2}
+.eu-etp .iname .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-weight:500;color:#7b808a;line-height:1.2}
 .eu-etp .irow .v{font-size:22px;font-weight:900;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
 .eu-etp .uline{margin-top:7px;height:3px;border-radius:3px;background:#e8eaee}
 .eu-etp .uline span{display:block;height:3px;border-radius:3px}
@@ -90,6 +90,7 @@ const CSS = `
 .eu-etp .issuers .ics{width:186.09px;height:27.57px;top:-0.17px}
 .eu-etp .issuers .ibw{width:125.75px;height:27.19px;top:0.15px}
 .eu-etp .issuers .ive{width:124.72px;height:29.49px;top:-0.54px}
+.eu-etp .issuers .iwt{width:234.15px;height:27.2px;top:0.1px}
 .eu-etp .upd{display:inline-flex;align-items:center;gap:6px;font-size:18px;color:#9aa0a8}
 .eu-etp .upd b{font-weight:700;color:#111}
 .eu-etp .chip .v.aum{color:#111}
@@ -187,10 +188,11 @@ const ISSUER_LOGOS = [
   { id: "coinshares", className: "ics", src: "/logos/issuers/coinshares.png", alt: "CoinShares" },
   { id: "bitwise", className: "ibw", src: "/logos/issuers/bitwise.png", alt: "Bitwise" },
   { id: "vaneck", className: "ive", src: "/logos/issuers/vaneck.png", alt: "VanEck" },
+  { id: "wisdomtree", className: "iwt", src: "/logos/issuers/wisdomtree.png", alt: "WisdomTree" },
 ];
 
 function IssuerLogos({ issuers }: { issuers?: string[] }) {
-  const shown = (issuers?.length ? issuers : ["21shares", "bitwise", "vaneck"])
+  const shown = (issuers || [])
     .map((id) => ISSUER_LOGOS.find((logo) => logo.id === id))
     .filter((logo): logo is (typeof ISSUER_LOGOS)[number] => Boolean(logo));
   return (

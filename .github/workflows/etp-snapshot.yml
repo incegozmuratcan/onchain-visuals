@@ -1,6 +1,6 @@
 name: ETP daily snapshot
 
-# Records 21Shares, VanEck Europe, and Bitwise Europe NAVs into
+# Records 21Shares, VanEck Europe, Bitwise Europe, CoinShares, and WisdomTree into
 # data/etp/YYYY-MM-DD.json. The date is the source NAV date. Retries fill
 # gaps. A down issuer is skipped and the job still succeeds.
 #
