@@ -1149,9 +1149,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BTC"
     },
     {
@@ -1166,9 +1164,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BNB"
     },
     {
@@ -1183,9 +1179,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "LINK"
     },
     {
@@ -1200,9 +1194,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "DOT"
     },
     {
@@ -1217,9 +1209,7 @@
       "nav_date": "2026-12-29",
       "units_date": null,
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -1233,9 +1223,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "GRAM"
     },
     {
@@ -1250,9 +1238,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "UNI"
     },
     {
@@ -1267,9 +1253,7 @@
       "nav_date": "2026-12-29",
       "units_date": null,
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ETH"
     },
     {
@@ -1284,9 +1268,7 @@
       "nav_date": "2026-12-29",
       "units_date": null,
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ETH"
     },
     {
@@ -1301,9 +1283,7 @@
       "nav_date": "2026-12-29",
       "units_date": null,
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BTC"
     },
     {
@@ -1318,9 +1298,7 @@
       "nav_date": "2026-12-29",
       "units_date": null,
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BTC"
     },
     {
@@ -1335,9 +1313,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ATM"
     },
     {
@@ -1352,9 +1328,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "POL"
     },
     {
@@ -1369,9 +1343,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ADA"
     },
     {
@@ -1386,9 +1358,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "SEI"
     },
     {
@@ -1403,9 +1373,7 @@
       "nav_date": "2026-12-29",
       "units_date": null,
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ADA;AVAX;DOT;ETH;LINK;NEAR;POL;SOL;TRX;XLM"
     },
     {
@@ -1420,9 +1388,7 @@
       "nav_date": "2026-12-29",
       "units_date": null,
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ADA;BTC;ETH;LINK;NEAR;SOL;TRX;UNI;XLM;XRP"
     },
     {
@@ -1437,9 +1403,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ETH"
     },
     {
@@ -1454,9 +1418,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "HYPE"
     },
     {
@@ -1471,9 +1433,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "LTC"
     },
     {
@@ -1505,9 +1465,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ALG"
     },
     {
@@ -1522,9 +1480,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "SOL"
     },
     {
@@ -1539,9 +1495,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "XRP"
     },
     {
@@ -1556,9 +1510,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "XTZ"
     },
     {
@@ -1573,9 +1525,7 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ZEC"
     },
     {
