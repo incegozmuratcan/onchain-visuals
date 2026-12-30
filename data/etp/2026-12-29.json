@@ -31,6 +31,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "AAVE",
+      "name": "21shares Aave ETP",
+      "isin": "CH1135202120",
+      "currency": "USD",
+      "nav_per_share": 10.974,
+      "units_outstanding": 470000,
+      "aum": 5157875.46629763,
+      "nav_date": "2026-12-29",
+      "units_date": "2026-12-29",
+      "fetched_at": "2026-12-30T00:58:58.371Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "ABBA",
       "name": "21shares Bitcoin Ethereum Core ETP",
       "isin": "CH0496484640",
@@ -97,6 +111,20 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "AETH",
+      "name": "21shares Ethereum Staking ETP",
+      "isin": "CH0454664027",
+      "currency": "USD",
+      "nav_per_share": 17.017,
+      "units_outstanding": 10845000,
+      "aum": 184549605.149015,
+      "nav_date": "2026-12-29",
+      "units_date": "2026-12-29",
+      "fetched_at": "2026-12-30T00:58:58.371Z",
       "flags": []
     },
     {
@@ -407,6 +435,20 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T21:59:42.923Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "CHAT",
+      "name": "21shares OpenAI Synthetic ETP",
+      "isin": "CH1637988614",
+      "currency": "USD",
+      "nav_per_share": 10.883,
+      "units_outstanding": 5000,
+      "aum": 54413.96013514,
+      "nav_date": "2026-12-29",
+      "units_date": "2026-12-29",
+      "fetched_at": "2026-12-30T00:58:58.371Z",
       "flags": []
     },
     {
@@ -785,6 +827,20 @@
       "nav_date": "2026-12-29",
       "units_date": "2026-12-29",
       "fetched_at": "2026-12-29T20:01:13.304Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "STRC",
+      "name": "21shares Strategy Yield ETP",
+      "isin": "CH1528107811",
+      "currency": "USD",
+      "nav_per_share": 21.733,
+      "units_outstanding": 295000,
+      "aum": 6411279.98,
+      "nav_date": "2026-12-29",
+      "units_date": "2026-12-29",
+      "fetched_at": "2026-12-30T00:58:58.371Z",
       "flags": []
     },
     {
