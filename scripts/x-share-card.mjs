@@ -96,7 +96,8 @@ const statePath = path.join(outDir, "posted-state.json");
 process.env.CHAIN_REVENUE_LOGO_STATE = statePath;
 const preflightOnly = process.argv.includes("--preflight");
 const previewMode = process.argv.includes("--preview");
-const outPath = previewMode ? process.argv.find((arg) => arg.startsWith("--out=")) : null;
+const outArgIndex = process.argv.findIndex((arg) => arg.startsWith("--out"));
+const outPath = previewMode && outArgIndex !== -1 ? process.argv[outArgIndex + 1] : null;
 const cardWidth = 1536;
 const cardHeight = 1134;
 
@@ -190,7 +191,7 @@ async function evaluateShare(dryRun) {
   }
 }
 
-async function captureCard(pageUrl) {
+async function captureCard(pageUrl, child) {
   const { chromium } = await import("playwright");
   const browser = await chromium.launch({ headless: true });
   try {
@@ -233,7 +234,10 @@ async function main() {
   // Preview mode: skip share gate, never post to X, write only to file
   if (previewMode) {
     const pageUrl = `${base}/onchain/${spec.slug}?period=${spec.period}&capture=1`;
-    const captured = await captureCard(pageUrl);
+    const child = startServer();
+    try {
+      await waitForServer(child, `/api/charts/${spec.slug}?period=${spec.period}`);
+      const captured = await captureCard(pageUrl, child);
     const pngName = `${spec.artifact}.png`;
     const result = {
       mode: "preview",
@@ -245,11 +249,14 @@ async function main() {
     const outPathFull = outPath || path.join(outDir, pngName);
     await mkdir(path.dirname(outPathFull), { recursive: true });
     await writeFile(outPathFull, captured.png);
-    await writeFile(path.join(outDir, "caption.txt"), "Preview mode - no caption\\n");
-    await writeFile(path.join(outDir, "result.json"), `${JSON.stringify(result, null, 2)}\\n`);
+    await writeFile(path.join(outDir, "caption.txt"), "Preview mode - no caption\n");
+    await writeFile(path.join(outDir, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
     console.log(`Preview mode: card written to ${outPathFull} (${captured.png.length} bytes)`);
     console.log(JSON.stringify(result, null, 2));
-    return;
+  } finally {
+    if (child.exitCode == null) child.kill("SIGTERM");
+  }
+  return;
   }
   
   if (preflightOnly) {
@@ -287,7 +294,7 @@ async function main() {
       throw new Error(`Snapshot layout ${snapshot.metadata?.layout} does not match ${spec.layout}.`);
     }
     const caption = String(snapshot.metadata?.caption || snapshot.insights?.[0] || "");
-    const captured = await captureCard(`${base}/onchain/${spec.slug}?period=${spec.period}&capture=1`);
+    const captured = await captureCard(`${base}/onchain/${spec.slug}?period=${spec.period}&capture=1`, child);
     const pngName = `${spec.artifact}.png`;
     await writeFile(path.join(outDir, pngName), captured.png);
     await writeFile(path.join(outDir, "caption.txt"), `${caption}\n`);
