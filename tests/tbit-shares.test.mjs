@@ -54,6 +54,11 @@ const pageHtml = `
 <div data-element="ki4-shares-outstanding"><div>SHARES OUTSTANDING</div><div class="sans-body-copy-2b">81770000</div></div>
 `;
 
+const overridesDir = await mkdtemp(join(tmpdir(), "tbit-overrides-"));
+process.env.FARSIDE_OVERRIDES_FILE = join(overridesDir, "farside-overrides.json");
+// Only the 2026-12-14 override the override test needs; real data/farside-overrides.json is not read.
+await writeFile(process.env.FARSIDE_OVERRIDES_FILE, `${JSON.stringify({ BTC: { "2026-12-14": { tbit: -4.2 } } })}\n`);
+
 const { tbit, farside } = await loadModules();
 
 test("the seeded TBIT book matches the issuer figures and a flat day is 0.0", async () => {

@@ -96,7 +96,13 @@ const statePath = path.join(outDir, "posted-state.json");
 process.env.CHAIN_REVENUE_LOGO_STATE = statePath;
 const preflightOnly = process.argv.includes("--preflight");
 const previewMode = process.argv.includes("--preview");
-const outPath = previewMode ? process.argv.find((arg) => arg.startsWith("--out=")) : null;
+function readOutPath() {
+  const eq = process.argv.find((arg) => arg.startsWith("--out="));
+  if (eq) return eq.slice("--out=".length);
+  const i = process.argv.indexOf("--out");
+  return i !== -1 ? process.argv[i + 1] || null : null;
+}
+const outPath = previewMode ? readOutPath() : null;
 const cardWidth = 1536;
 const cardHeight = 1134;
 
@@ -233,22 +239,28 @@ async function main() {
   // Preview mode: skip share gate, never post to X, write only to file
   if (previewMode) {
     const pageUrl = `${base}/onchain/${spec.slug}?period=${spec.period}&capture=1`;
-    const captured = await captureCard(pageUrl);
-    const pngName = `${spec.artifact}.png`;
-    const result = {
-      mode: "preview",
-      posted: false,
-      date: new Date().toISOString(),
-      caption: "",
-      image: { path: pngName, width: captured.dims.width, height: captured.dims.height, bytes: captured.png.length },
-    };
-    const outPathFull = outPath || path.join(outDir, pngName);
-    await mkdir(path.dirname(outPathFull), { recursive: true });
-    await writeFile(outPathFull, captured.png);
-    await writeFile(path.join(outDir, "caption.txt"), "Preview mode - no caption\\n");
-    await writeFile(path.join(outDir, "result.json"), `${JSON.stringify(result, null, 2)}\\n`);
-    console.log(`Preview mode: card written to ${outPathFull} (${captured.png.length} bytes)`);
-    console.log(JSON.stringify(result, null, 2));
+    const child = startServer();
+    try {
+      await waitForServer(child, `/api/charts/${spec.slug}?period=${spec.period}`);
+      const captured = await captureCard(pageUrl);
+      const pngName = `${spec.artifact}.png`;
+      const result = {
+        mode: "preview",
+        posted: false,
+        date: new Date().toISOString(),
+        caption: "",
+        image: { path: pngName, width: captured.dims.width, height: captured.dims.height, bytes: captured.png.length },
+      };
+      const outPathFull = outPath || path.join(outDir, pngName);
+      await mkdir(path.dirname(outPathFull), { recursive: true });
+      await writeFile(outPathFull, captured.png);
+      await writeFile(path.join(outDir, "caption.txt"), "Preview mode - no caption\n");
+      await writeFile(path.join(outDir, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
+      console.log(`Preview mode: card written to ${outPathFull} (${captured.png.length} bytes)`);
+      console.log(JSON.stringify(result, null, 2));
+    } finally {
+      if (child.exitCode == null) child.kill("SIGTERM");
+    }
     return;
   }
   
