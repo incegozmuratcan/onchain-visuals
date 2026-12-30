@@ -2,12 +2,13 @@
 /**
  * Render one of the new share cards and optionally post it.
  *
- * Usage: node scripts/x-share-card.mjs <kind> [--preflight]
+ * Usage: node scripts/x-share-card.mjs <kind> [--preflight] [--preview]
  * Kinds: protocol-weekly, protocol-monthly, protocol-yearly,
  *        chain-yearly, stablecoin-yearly, etf-yearly
  *
  * Dry-run by default. Only the latest closed/current period may post.
  * A period already recorded, or older than the newest recorded period, is skipped.
+ * --preview skips the share gate, never posts to X, and writes only to file.
  */
 import { spawn } from "node:child_process";
 import { appendFile, mkdir, readFile, writeFile } from "node:fs/promises";
@@ -94,6 +95,8 @@ const outDir = path.join(root, "artifacts", `x-${spec.artifact}`);
 const statePath = path.join(outDir, "posted-state.json");
 process.env.CHAIN_REVENUE_LOGO_STATE = statePath;
 const preflightOnly = process.argv.includes("--preflight");
+const previewMode = process.argv.includes("--preview");
+const outPath = previewMode ? process.argv.find((arg) => arg.startsWith("--out=")) : null;
 const cardWidth = 1536;
 const cardHeight = 1134;
 
@@ -226,6 +229,29 @@ async function captureCard(pageUrl) {
 async function main() {
   const dryRun = !livePostRequested();
   await mkdir(outDir, { recursive: true });
+  
+  // Preview mode: skip share gate, never post to X, write only to file
+  if (previewMode) {
+    const pageUrl = `${base}/onchain/${spec.slug}?period=${spec.period}&capture=1`;
+    const captured = await captureCard(pageUrl);
+    const pngName = `${spec.artifact}.png`;
+    const result = {
+      mode: "preview",
+      posted: false,
+      date: new Date().toISOString(),
+      caption: "",
+      image: { path: pngName, width: captured.dims.width, height: captured.dims.height, bytes: captured.png.length },
+    };
+    const outPathFull = outPath || path.join(outDir, pngName);
+    await mkdir(path.dirname(outPathFull), { recursive: true });
+    await writeFile(outPathFull, captured.png);
+    await writeFile(path.join(outDir, "caption.txt"), "Preview mode - no caption\\n");
+    await writeFile(path.join(outDir, "result.json"), `${JSON.stringify(result, null, 2)}\\n`);
+    console.log(`Preview mode: card written to ${outPathFull} (${captured.png.length} bytes)`);
+    console.log(JSON.stringify(result, null, 2));
+    return;
+  }
+  
   if (preflightOnly) {
     // Preflight still needs a built app for a live data check. If the app is
     // not built, treat the period as eligible so the workflow can build next.

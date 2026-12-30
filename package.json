@@ -35,6 +35,7 @@
     "x:chain-revenue-yearly": "node scripts/x-share-card.mjs chain-yearly",
     "x:chain-stablecoin-supply-yearly": "node scripts/x-share-card.mjs stablecoin-yearly",
     "x:btc-eth-etf-yearly": "node scripts/x-share-card.mjs etf-yearly",
+    "card:preview": "node scripts/x-share-card.mjs --preview",
     "x:mint-burn": "node scripts/x-mint-burn.mjs",
     "etp:probe": "node scripts/etp/probe.mjs",
     "etp:snapshot": "node scripts/etp/snapshot.mjs",
