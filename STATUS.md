@@ -40,7 +40,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
-- 2026-12-28: The weekly European ETP footers use the approved darker WisdomTree wordmark, sized to the same height as the other issuer logos.
+- 2026-12-28: Protocol Revenue haftalık kartının caption'ında "pump.fun" yerine "Pumpfun" yazacak şekilde düzeltme (lib/onchain/protocolRevenue.ts DISPLAY_ALIASES). PR hazır, onay bekliyor.
 - 2026-12-28: Weekly European ETP cards include WisdomTree BTCW SW, ETHW SW, LIST SW, SOLW SW, XRPW SW, XLMW SW, ADAW SW, and DOTW SW. A blank WisdomTree flow cell is 0. A missing issuer, including CoinShares on the altcoin card, is left off the totals and the ISSUERS footer, and the card still posts when another issuer has data. Share-card `Updated:` footers show the UTC date only.
 - 2026-12-19: cron-job.org now runs the live X cards on the finalized Europe/Istanbul schedule. Stablecoin supply weekly is Mondays and monthly is days 1–5; Chain Revenue weekly is Tuesdays and monthly is days 2–5. Protocol Revenue weekly is Wednesdays, monthly is days 3–6, and the four yearly cards run in January. GitHub backup crons for the four existing weekly and monthly jobs match those days. The six new workflows stay `workflow_dispatch` only.
 - 2026-12-19: Protocol Revenue 7D/1M/1Y, Chain Revenue 1Y, Stablecoin Supply 1Y, and US BTC+ETH ETF 1Y share cards are in the repo. Missing Top 15 logos can register in Logo Manager without changing approved or rejected rows.

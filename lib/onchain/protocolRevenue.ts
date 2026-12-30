@@ -27,7 +27,7 @@ const DISPLAY_ALIASES: Record<string, string> = {
   "world liberty financial": "World Liberty",
   "hyperliquid l1": "Hyperliquid",
   hyperliquid: "Hyperliquid",
-  pump: "pump.fun",
+  Pumpfun: "",
   "pump.fun": "pump.fun",
   aero: "Aerodrome",
   aerodrome: "Aerodrome",
