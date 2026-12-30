@@ -531,9 +531,7 @@
       "nav_date": "2026-12-24",
       "units_date": null,
       "fetched_at": "2026-12-28T04:01:24.112Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "Bitcoin Mining"
     },
     {
