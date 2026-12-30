@@ -42,6 +42,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 - 2026-12-30: Protocol Revenue cards show Pumpfun instead of pump.fun.
 - 2026-12-30: Card preview mode added to scripts/x-share-card.mjs with --preview flag; skips share gate, never posts to X, writes PNG to artifacts and optional --out path. Build passed, tests unchanged (2 pre-existing TBIT failures).
+- 2026-12-30: TBIT tests use their own overrides file (`FARSIDE_OVERRIDES_FILE`), so real data/farside-overrides.json no longer breaks them; all tests pass.
 - 2026-12-30: Fixed card:preview to support both --out <path> and --out=<path>, and to start/stop the server automatically in preview mode. JSON files use real newlines.
 - 2026-12-28: The weekly European ETP footers use the approved darker WisdomTree wordmark, sized to the same height as the other issuer logos.
 - 2026-12-28: Weekly European ETP cards include WisdomTree BTCW SW, ETHW SW, LIST SW, SOLW SW, XRPW SW, XLMW SW, ADAW SW, and DOTW SW. A blank WisdomTree flow cell is 0. A missing issuer, including CoinShares on the altcoin card, is left off the totals and the ISSUERS footer, and the card still posts when another issuer has data. Share-card `Updated:` footers show the UTC date only.

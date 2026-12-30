@@ -331,6 +331,8 @@ function sanitizeOverrides(parsed: unknown): FarsideOverrides {
 let cachedOverrides: FarsideOverrides | null = null;
 
 function overrideFiles(): string[] {
+  // Tests point this at their own file so real overrides do not change results.
+  if (process.env.FARSIDE_OVERRIDES_FILE) return [process.env.FARSIDE_OVERRIDES_FILE];
   const files: string[] = [];
   try {
     const here = fileURLToPath(import.meta.url);
