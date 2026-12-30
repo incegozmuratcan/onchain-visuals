@@ -42,6 +42,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 - 2026-12-30: Protocol Revenue cards show Pumpfun instead of pump.fun.
 - 2026-12-30: Card preview mode added to scripts/x-share-card.mjs with --preview flag; skips share gate, never posts to X, writes PNG to artifacts and optional --out path. Build passed, tests unchanged (2 pre-existing TBIT failures).
+- 2026-12-30: On request, İçerik can have Kripto Uzmanı verify its ideas on the Mac (`~/.hermes/bin/dogrulat`); BOTS.md updated.
 - 2026-12-30: TBIT tests use their own overrides file (`FARSIDE_OVERRIDES_FILE`), so real data/farside-overrides.json no longer breaks them; all tests pass.
 - 2026-12-30: Fixed card:preview to support both --out <path> and --out=<path>, and to start/stop the server automatically in preview mode. JSON files use real newlines.
 - 2026-12-28: The weekly European ETP footers use the approved darker WisdomTree wordmark, sized to the same height as the other issuer logos.

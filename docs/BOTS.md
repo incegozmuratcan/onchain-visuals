@@ -18,11 +18,11 @@ Her bot her işe `STATUS.md`, `docs/DESIGN.md` ve `docs/BOTS.md` dosyalarını o
 4. **Kripto Uzmanı:** içerik kontrolü.
 5. Kullanıcı paylaşır.
 
-1. ve 2. adım isteğe bağlıdır; kullanıcı doğrudan OV'ye de gelebilir. Botlar arasındaki çıktıları kullanıcı taşır.
+1. ve 2. adım isteğe bağlıdır; kullanıcı doğrudan OV'ye de gelebilir. Botlar arasındaki çıktıları kullanıcı taşır. Tek istisna: kullanıcı isterse İçerik, fikirlerini Mac'teki `~/.hermes/bin/dogrulat` ile Kripto Uzmanı'na doğrulatır ve sonucu kullanıcıya getirir.
 
 ## Ortak kurallar
 
-- Botlar birbirine asla mesaj göndermez.
+- Botlar birbirine kendiliğinden mesaj göndermez. Tek istisna yukarıdaki, kullanıcının istediği İçerik → Kripto Uzmanı doğrulatmasıdır.
 - Rutin, zamanlanmış mesaj veya kendiliğinden mesaj yok.
 - Bot yalnızca kullanıcı sorduğunda veya etiketlediğinde konuşur, fikrini söyler ve susar.
 - Yanıtlar Türkçe, sade ve kısa olur.
