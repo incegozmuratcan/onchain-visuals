@@ -31,6 +31,20 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "AAVE",
+      "name": "21shares Aave ETP",
+      "isin": "CH1135202120",
+      "currency": "USD",
+      "nav_per_share": 10.979,
+      "units_outstanding": 470000,
+      "aum": 5160309.70742966,
+      "nav_date": "2026-12-30",
+      "units_date": "2026-12-30",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "ABBA",
       "name": "21shares Bitcoin Ethereum Core ETP",
       "isin": "CH0496484640",
@@ -423,6 +437,34 @@
     },
     {
       "issuer": "21shares",
+      "ticker": "CHAT",
+      "name": "21shares OpenAI Synthetic ETP",
+      "isin": "CH1637988614",
+      "currency": "USD",
+      "nav_per_share": 10.512,
+      "units_outstanding": 5000,
+      "aum": 52562.23989132,
+      "nav_date": "2026-12-30",
+      "units_date": "2026-12-30",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "CLAU",
+      "name": "21shares Anthropic Synthetic ETP",
+      "isin": "CH1606386675",
+      "currency": "USD",
+      "nav_per_share": 9.636,
+      "units_outstanding": 45000,
+      "aum": 433600.66925018,
+      "nav_date": "2026-12-30",
+      "units_date": "2026-12-30",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
       "ticker": "CRON",
       "name": "21shares Cronos Staking ETP",
       "isin": "CH1443364232",
@@ -536,7 +578,7 @@
     {
       "issuer": "21shares",
       "ticker": "GRAM",
-      "name": "21shares Gram Staking ETP",
+      "name": "21shares Gram ETP",
       "isin": "CH1297762812",
       "currency": "USD",
       "nav_per_share": 2.783,
@@ -544,7 +586,7 @@
       "aum": 5872662.91011315,
       "nav_date": "2026-12-30",
       "units_date": "2026-12-30",
-      "fetched_at": "2026-12-30T20:01:17.757Z",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
       "flags": []
     },
     {
@@ -559,6 +601,48 @@
       "nav_date": "2026-12-30",
       "units_date": "2026-12-30",
       "fetched_at": "2026-12-30T20:01:17.757Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "HODL",
+      "name": "21shares Crypto Basket Index ETP",
+      "isin": "CH0445689208",
+      "currency": "USD",
+      "nav_per_share": 9.126,
+      "units_outstanding": 11210000,
+      "aum": 102298693.8351236,
+      "nav_date": "2026-12-30",
+      "units_date": "2026-12-30",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "HODLV",
+      "name": "21shares Crypto Basket Equal Weight ETP",
+      "isin": "CH1135202161",
+      "currency": "USD",
+      "nav_per_share": 17.036,
+      "units_outstanding": 630000,
+      "aum": 10732545.313866764,
+      "nav_date": "2026-12-30",
+      "units_date": "2026-12-30",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "HODLX",
+      "name": "21shares Crypto Basket 10 Core ETP",
+      "isin": "CH1135202179",
+      "currency": "USD",
+      "nav_per_share": 15.998,
+      "units_outstanding": 1805000,
+      "aum": 28875789.264828686,
+      "nav_date": "2026-12-30",
+      "units_date": "2026-12-30",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
       "flags": []
     },
     {
@@ -676,7 +760,7 @@
     {
       "issuer": "21shares",
       "ticker": "NEAR",
-      "name": "21shares NEAR Protocol Staking ETP",
+      "name": "21shares NEAR Protocol ETP",
       "isin": "CH1162108893",
       "currency": "USD",
       "nav_per_share": 7.192,
@@ -684,7 +768,7 @@
       "aum": 4890636.34855615,
       "nav_date": "2026-12-30",
       "units_date": "2026-12-30",
-      "fetched_at": "2026-12-30T20:01:17.757Z",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
       "flags": []
     },
     {
@@ -741,6 +825,20 @@
       "nav_date": "2026-12-30",
       "units_date": "2026-12-30",
       "fetched_at": "2026-12-30T20:01:17.757Z",
+      "flags": []
+    },
+    {
+      "issuer": "21shares",
+      "ticker": "STRC",
+      "name": "21shares Strategy Yield ETP",
+      "isin": "CH1528107811",
+      "currency": "USD",
+      "nav_per_share": 21.843,
+      "units_outstanding": 295000,
+      "aum": 6443624.89,
+      "nav_date": "2026-12-30",
+      "units_date": "2026-12-30",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
       "flags": []
     },
     {

@@ -564,7 +564,7 @@
     {
       "issuer": "21shares",
       "ticker": "GRAM",
-      "name": "21shares Gram Staking ETP",
+      "name": "21shares Gram ETP",
       "isin": "CH1297762812",
       "currency": "USD",
       "nav_per_share": 2.843,
@@ -572,7 +572,7 @@
       "aum": 5998790.42672923,
       "nav_date": "2026-12-28",
       "units_date": "2026-12-28",
-      "fetched_at": "2026-12-29T00:25:18.596Z",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
       "flags": []
     },
     {
@@ -746,7 +746,7 @@
     {
       "issuer": "21shares",
       "ticker": "NEAR",
-      "name": "21shares NEAR Protocol Staking ETP",
+      "name": "21shares NEAR Protocol ETP",
       "isin": "CH1162108893",
       "currency": "USD",
       "nav_per_share": 6.269,
@@ -754,7 +754,7 @@
       "aum": 4262902.30520929,
       "nav_date": "2026-12-28",
       "units_date": "2026-12-28",
-      "fetched_at": "2026-12-29T00:25:18.596Z",
+      "fetched_at": "2026-12-31T00:42:28.364Z",
       "flags": []
     },
     {
