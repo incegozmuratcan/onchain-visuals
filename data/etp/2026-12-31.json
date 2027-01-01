@@ -251,9 +251,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BTC"
     },
     {
@@ -268,9 +266,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BNB"
     },
     {
@@ -285,9 +281,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "LINK"
     },
     {
@@ -302,9 +296,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "DOT"
     },
     {
@@ -319,9 +311,7 @@
       "nav_date": "2026-12-31",
       "units_date": null,
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ]
+      "flags": []
     },
     {
       "issuer": "coinshares",
@@ -335,9 +325,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "GRAM"
     },
     {
@@ -352,9 +340,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "UNI"
     },
     {
@@ -369,9 +355,7 @@
       "nav_date": "2026-12-31",
       "units_date": null,
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ETH"
     },
     {
@@ -386,9 +370,7 @@
       "nav_date": "2026-12-31",
       "units_date": null,
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ETH"
     },
     {
@@ -403,9 +385,7 @@
       "nav_date": "2026-12-31",
       "units_date": null,
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BTC"
     },
     {
@@ -420,9 +400,7 @@
       "nav_date": "2026-12-31",
       "units_date": null,
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "BTC"
     },
     {
@@ -437,9 +415,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ATM"
     },
     {
@@ -454,9 +430,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "POL"
     },
     {
@@ -471,9 +445,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ADA"
     },
     {
@@ -488,9 +460,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "SEI"
     },
     {
@@ -505,9 +475,7 @@
       "nav_date": "2026-12-31",
       "units_date": null,
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ADA;AVAX;DOT;ETH;LINK;NEAR;POL;SOL;TRX;XLM"
     },
     {
@@ -522,9 +490,7 @@
       "nav_date": "2026-12-31",
       "units_date": null,
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ADA;BTC;ETH;LINK;NEAR;SOL;TRX;UNI;XLM;XRP"
     },
     {
@@ -539,9 +505,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ETH"
     },
     {
@@ -556,9 +520,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "HYPE"
     },
     {
@@ -573,9 +535,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "LTC"
     },
     {
@@ -607,9 +567,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ALG"
     },
     {
@@ -624,9 +582,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "SOL"
     },
     {
@@ -641,9 +597,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "XRP"
     },
     {
@@ -658,9 +612,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "XTZ"
     },
     {
@@ -675,9 +627,7 @@
       "nav_date": "2026-12-31",
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T20:01:19.861Z",
-      "flags": [
-        "new_fund"
-      ],
+      "flags": [],
       "asset": "ZEC"
     },
     {
@@ -833,6 +783,134 @@
       "units_date": "2026-12-31",
       "fetched_at": "2026-12-31T21:41:12.346Z",
       "flags": []
+    },
+    {
+      "issuer": "wisdomtree",
+      "ticker": "ADAW SW",
+      "name": "WisdomTree Physical Cardano",
+      "isin": null,
+      "currency": "USD",
+      "nav_per_share": null,
+      "units_outstanding": null,
+      "aum": 1816589.246,
+      "nav_date": "2026-12-31",
+      "units_date": "2026-12-31",
+      "fetched_at": "2027-01-01T20:01:06.381Z",
+      "flags": [],
+      "flow": 0,
+      "asset": "ada"
+    },
+    {
+      "issuer": "wisdomtree",
+      "ticker": "BTCW SW",
+      "name": "WisdomTree Physical Bitcoin",
+      "isin": null,
+      "currency": "USD",
+      "nav_per_share": null,
+      "units_outstanding": null,
+      "aum": 1078146253.194,
+      "nav_date": "2026-12-31",
+      "units_date": "2026-12-31",
+      "fetched_at": "2027-01-01T20:01:06.381Z",
+      "flags": [],
+      "flow": 0,
+      "asset": "btc"
+    },
+    {
+      "issuer": "wisdomtree",
+      "ticker": "DOTW SW",
+      "name": "WisdomTree Physical Polkadot",
+      "isin": null,
+      "currency": "USD",
+      "nav_per_share": null,
+      "units_outstanding": null,
+      "aum": 463294.716,
+      "nav_date": "2026-12-31",
+      "units_date": "2026-12-31",
+      "fetched_at": "2027-01-01T20:01:06.381Z",
+      "flags": [],
+      "flow": 0,
+      "asset": "dot"
+    },
+    {
+      "issuer": "wisdomtree",
+      "ticker": "ETHW SW",
+      "name": "WisdomTree Physical Ethereum",
+      "isin": null,
+      "currency": "USD",
+      "nav_per_share": null,
+      "units_outstanding": null,
+      "aum": 162247896.222,
+      "nav_date": "2026-12-31",
+      "units_date": "2026-12-31",
+      "fetched_at": "2027-01-01T20:01:06.381Z",
+      "flags": [],
+      "flow": 0,
+      "asset": "eth"
+    },
+    {
+      "issuer": "wisdomtree",
+      "ticker": "LIST SW",
+      "name": "WisdomTree Physical Lido Staked Ether",
+      "isin": null,
+      "currency": "USD",
+      "nav_per_share": null,
+      "units_outstanding": null,
+      "aum": 625748.5769999999,
+      "nav_date": "2026-12-31",
+      "units_date": "2026-12-31",
+      "fetched_at": "2027-01-01T20:01:06.381Z",
+      "flags": [],
+      "flow": 0,
+      "asset": "eth"
+    },
+    {
+      "issuer": "wisdomtree",
+      "ticker": "SOLW SW",
+      "name": "WisdomTree Physical Solana",
+      "isin": null,
+      "currency": "USD",
+      "nav_per_share": null,
+      "units_outstanding": null,
+      "aum": 33462747.082,
+      "nav_date": "2026-12-31",
+      "units_date": "2026-12-31",
+      "fetched_at": "2027-01-01T20:01:06.381Z",
+      "flags": [],
+      "flow": 0,
+      "asset": "sol"
+    },
+    {
+      "issuer": "wisdomtree",
+      "ticker": "XLMW SW",
+      "name": "WisdomTree Physical Stellar Lumens",
+      "isin": null,
+      "currency": "USD",
+      "nav_per_share": null,
+      "units_outstanding": null,
+      "aum": 33344235.228000004,
+      "nav_date": "2026-12-31",
+      "units_date": "2026-12-31",
+      "fetched_at": "2027-01-01T20:01:06.381Z",
+      "flags": [],
+      "flow": 0,
+      "asset": "xlm"
+    },
+    {
+      "issuer": "wisdomtree",
+      "ticker": "XRPW SW",
+      "name": "WisdomTree Physical XRP",
+      "isin": null,
+      "currency": "USD",
+      "nav_per_share": null,
+      "units_outstanding": null,
+      "aum": 39609317.102,
+      "nav_date": "2026-12-31",
+      "units_date": "2026-12-31",
+      "fetched_at": "2027-01-01T20:01:06.381Z",
+      "flags": [],
+      "flow": 0,
+      "asset": "xrp"
     }
   ]
 }
