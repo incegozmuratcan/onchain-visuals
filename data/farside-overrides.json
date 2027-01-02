@@ -23,6 +23,10 @@
       "_source": "21Shares TBIT page: shares outstanding 81,770,000 on 2026-12-16 unchanged vs 2026-12-15 (81.77M); NAV $14.50, AUM $1,185,606,502.88 -> flow 0.0",
       "tbit": 0.0,
       "arkb": 0.0
+    },
+    "2026-12-31": {
+      "_source": "ByKaranteli (bykaranteli.com/etf/btc/2026-12: BRRR 0; day total -32.34M) + InflowScan (inflowscan.com/flows/2026-12-31: BRRR $0; day total -31.8M); Farside day total -32.4M",
+      "brrr": 0.0
     }
   }
 }

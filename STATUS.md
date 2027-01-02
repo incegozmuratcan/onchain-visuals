@@ -40,6 +40,7 @@ Instant alerts (`mode: instant`) are off. `INSTANT_CHAINS` in `lib/mint-burn/rul
 
 ## Son yapılanlar
 
+- 2027-01-02: data/farside-overrides.json fills the blank BTC BRRR cell for 2026-12-31 with 0.0 (ByKaranteli + InflowScan), unblocking the 2026-12-31 ETF daily card and the 2026 ETF yearly card.
 - 2026-12-30: Protocol Revenue cards show Pumpfun instead of pump.fun.
 - 2026-12-30: Card preview mode added to scripts/x-share-card.mjs with --preview flag; skips share gate, never posts to X, writes PNG to artifacts and optional --out path. Build passed, tests unchanged (2 pre-existing TBIT failures).
 - 2026-12-30: On request, İçerik can have Kripto Uzmanı verify its ideas on the Mac (`~/.hermes/bin/dogrulat`); BOTS.md updated.
